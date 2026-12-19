@@ -26,3 +26,7 @@ learning/
 
 # 逐行講解教材的工具資料夾（擷取、暫存執行、產出頁面），不進版控
 docs/walkthrough_tools/
+
+# Power BI 專案（.pbip）的資料快取和個人設定。repo 已經有 .gitignore，Power BI 就不會自己產生這兩行
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
