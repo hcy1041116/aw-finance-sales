@@ -1,0 +1,175 @@
+# 設計文件：AdventureWorks 財務與銷售儀表板
+
+這份文件說明專案要做什麼、資料怎麼流、模型長什麼樣子、指標的口徑，以及怎麼驗證數字是對的。只講設計，Power BI 的操作步驟在 [powerbi.md](powerbi.md)，每個決定的完整理由在 [ADR](adr/)，名詞定義在 [GLOSSARY.md](../GLOSSARY.md)。文中的數字都來自 AdventureWorksDW 官方 CSV 的實際執行結果。
+
+## 1. 目標與範圍
+
+**要解決的問題**：管理階層要看四件事：公司賺不賺錢（損益表）、有沒有照預算走（預算達成）、東西賣到哪裡（銷售分析）、業務員有沒有達成目標（配額達成率）。資料散在好幾張事實表，幣別不同、科目是父子結構、會計期間要自己編、預算和配額的範圍都不完整。要把它整理成**口徑清楚、和原始資料對得上帳**的報表。
+
+| | 做了的 | 還沒做（見第 7 節） |
+|---|---|---|
+| 資料 | 財務（實際、預算）、網路和經銷銷售、業務配額、匯率，共 16 張官方表 | 資產負債表科目、預測情境（原始資料沒有） |
+| 處理 | Python 補表頭、中文標籤、會計期間、科目樹；對帳測試 | |
+| 儀表板 | Claude 儀表板 5 頁（讀 `out/*.json`） | |
+| Power BI | 建置文件：Power Query、模型、DAX、頁面、RLS、發布；DAX 邏輯用 pandas 重算過 | 在 Power BI Desktop 實際建置和驗收 |
+
+**怎樣算成功**
+
+- 整理後的筆數和金額合計等於官方原始資料（`tests/`）
+- 每個會計年度的損益恆等式成立
+- Power BI 文件的量值邏輯，用 pandas 重算出來和儀表板的數字一致（57 項）
+- Power BI 報表的驗收數字（`powerbi.md` 第 8 節）逐項一致（下一階段）
+
+## 2. 架構總覽
+
+```mermaid
+flowchart LR
+  gh["microsoft/sql-server-samples<br/>16 張表 + 建表 SQL"]
+  data[("data/<br/>官方 CSV<br/>無表頭")]
+  gh -->|fetch_data.py<br/>檢查 SHA-256| data
+  data -->|load.py<br/>欄名取自建表 SQL| py{{"共用邏輯<br/>periods()、pnl_accounts()"}}
+  py -->|aw_export.py<br/>彙總、換匯| out[("out/*.json")]
+  py -->|pbi_export.py<br/>明細 + 中文標籤 + 2 張維度表| pbi[("pbi/*.csv")]
+  out --> dash["Claude 儀表板<br/>5 頁"]
+  pbi --> pq["Power BI<br/>Power Query → 星型模型 → DAX"]
+  pbi -->|check_pbi_model.py<br/>pandas 照 DAX 重算| chk{"57 項比對"}
+  dash -. 頁面數字<br/>checks/page_values_*.json .-> chk
+```
+
+- **兩條路、同一份口徑**：儀表板讀 Python 彙總好的 JSON；Power BI 讀明細 CSV，換算和指標自己做（[ADR-0009](adr/0009-python-prepares-powerbi-computes.md)）。會計期間和科目樹兩段邏輯兩邊共用同一份程式。
+- **用第三份實作對答案**：Power BI 還沒實際建置之前，先用 pandas 照 DAX 的邏輯重算，和儀表板頁面上的數字比（[ADR-0010](adr/0010-verify-dax-logic-with-pandas.md)）。
+- **資料版本鎖住**：官方檔案更新時 `fetch_data.py` 會報錯，不會默默換資料（[ADR-0001](adr/0001-adventureworksdw-official-csv.md)）。
+
+## 3. 資料流
+
+| 步驟 | 輸入 | 做什麼 | 輸出 |
+|---|---|---|---|
+| 下載 | GitHub 上的官方檔案 | 下載、檢查 SHA-256 | `data/` 17 個檔案 |
+| 讀取 | `data/*.csv` | 用建表 SQL 補欄名；每列欄位數不對就報錯；`Key`、`Amount` 這類欄位轉成數字 | pandas DataFrame |
+| 會計期間 | FactFinance 的 39 個日期 | 依先後編 FY2011–FY2013、P01–P12；結帳調整併入 P12（[ADR-0002](adr/0002-fiscal-periods-by-date-order.md)） | 財務期間 39 列 |
+| 科目樹 | DimAccount 99 個科目 | 取本期淨利底下 48 個；算對淨利方向、報表順序、縮排（[ADR-0004](adr/0004-pnl-accounts-and-direction.md)） | 損益科目 48 列 |
+| 儀表板 | 上面全部 | 換匯、彙總到 會計年度 × 期間 × 組織 × 部門 × 情境 × 科目 等粒度 | `out/` 5 個 JSON |
+| Power BI | 上面全部 | 補表頭、留需要的欄位、加中文標籤，事實表不彙總 | `pbi/` 16 個 CSV |
+
+### 一筆財務資料怎麼變成損益表上的數字
+
+```mermaid
+flowchart TB
+  r["FactFinance 一列<br/>法國、2012-01-29、科目 60 薪資<br/>Amount（歐元）"]
+  r -->|DateKey 對 財務期間| p["FY2012 P02"]
+  r -->|OrganizationKey → 幣別 EUR<br/>CurrencyKey + DateKey 對 FactCurrencyRate| u["美元金額 = Amount × AverageRate"]
+  u -->|× 對淨利方向（薪資 = -1）| s["帶號金額"]
+  s -->|PATHCONTAINS：薪資在 營業費用 底下| opex["營業費用 = -(底下帶號金額的加總)<br/>顯示為正數"]
+  s -->|也在 營業利益、本期淨利 底下| ni["營業利益、本期淨利<br/>直接加總帶號金額"]
+```
+
+## 4. 資料模型
+
+Power BI 的星型模型。財務和銷售是兩個獨立的星，沒有共用的維度；銷售和配額共用 DimDate 和 DimEmployee。
+
+```mermaid
+erDiagram
+  FiscalPeriod ||--o{ FactFinance : DateKey
+  DimOrganization ||--o{ FactFinance : OrganizationKey
+  DimDepartmentGroup ||--o{ FactFinance : DepartmentGroupKey
+  DimScenario ||--o{ FactFinance : ScenarioKey
+  PnlAccount ||--o{ FactFinance : AccountKey
+  DimDate ||--o{ FactSales : OrderDateKey
+  DimProduct ||--o{ FactSales : ProductKey
+  DimSalesTerritory ||--o{ FactSales : SalesTerritoryKey
+  DimEmployee ||--o{ FactSales : EmployeeKey
+  DimDate ||--o{ FactSalesQuota : DateKey
+  DimEmployee ||--o{ FactSalesQuota : EmployeeKey
+```
+
+圖裡的 FiscalPeriod 是「財務期間」表、PnlAccount 是「損益科目」表；不建關聯的「報表列」不在圖上。
+
+| 表 | 一列是什麼 | 列數 |
+|---|---|---|
+| FactFinance | 一個組織 × 部門 × 情境 × 科目 × 日期的金額（Power Query 只留損益科目） | 原始 39,409；損益 29,846 |
+| FactSales | 一張訂單的一行（網路 + 經銷合併） | 60,398 + 60,855 |
+| FactSalesQuota | 一位業務員一季的配額 | 163 |
+| 財務期間 | 一個財務日期 | 39 |
+| 損益科目 | 一個損益科目 | 48 |
+| 報表列 | 損益科目的複本，不建關聯，當損益表矩陣的列 | 48 |
+| DimDate | 一天（2005–2014） | 3,652 |
+
+- **財務不接 DimDate**：財務日期不是真的月份，接的是財務期間（[ADR-0002](adr/0002-fiscal-periods-by-date-order.md)）。
+- **DimDate 和 DimEmployee 是銷售和配額共用的維度**：同一張圖可以依業務員和季比較配額和實際。
+- **兩個「區域」**：財務的區域在 DimOrganization，銷售的區域在 DimSalesTerritory。歐洲在財務是法國和德國，在銷售還多了英國。不要用同一個篩選器。
+- **單向篩選**：所有關聯都是多對一、單向。所以配額期間實際要用維度的欄位分組（[ADR-0007](adr/0007-quota-actual-only-in-quota-quarters.md)）。
+- **RLS**：依區域限制 DimOrganization 和 DimSalesTerritory。配額頁不在範圍內（`powerbi.md` 第 6 節）。
+
+## 5. 指標口徑
+
+| 指標 | 口徑 | 決定 |
+|---|---|---|
+| 財務金額 | 美元，當天平均匯率換算；組織全額計入，不依持股比例 | [ADR-0003](adr/0003-convert-to-usd-at-daily-average-rate.md)、[ADR-0005](adr/0005-no-ownership-adjustment.md) |
+| 損益表每一列 | 底下所有科目的帶號金額加總，再轉回這一列的方向 | [ADR-0004](adr/0004-pnl-accounts-and-direction.md) |
+| 去年（財務） | 年度序減 1，保留期間的篩選 | [ADR-0002](adr/0002-fiscal-periods-by-date-order.md) |
+| 預算比較 | FY2011、有預算的 6 個組織、到營業利益；實際數只取同一個範圍 | [ADR-0006](adr/0006-budget-comparison-scope.md) |
+| 銷售毛利 | 銷售額 − 產品成本，和損益表的毛利不同口徑 | |
+| 去年（銷售） | `SAMEPERIODLASTYEAR`，年度只看 2011–2013 | [ADR-0008](adr/0008-sales-years-2011-2013.md) |
+| 配額達成率 | 只算有配額那幾季的經銷銷售額 ÷ 配額 | [ADR-0007](adr/0007-quota-actual-only-in-quota-quarters.md) |
+
+彙總檔和 CSV 都不在列層級四捨五入，避免加總時累積誤差；只有顯示時才格式化。
+
+## 6. 驗證
+
+三層，各抓不同的錯：
+
+| 層 | 工具 | 檢查什麼 | 抓不到什麼 |
+|---|---|---|---|
+| 對帳 | `tests/test_exports.py` | 筆數、金額合計等於原始資料；缺匯率 0 筆；損益恆等式；預算範圍；維度鍵都對得到 | 口徑選錯（例如配額分子多算 Q4，帳還是平的） |
+| 邏輯 | `check_pbi_model.py` | pandas 照 DAX 重算 57 個數字，和儀表板頁面的數字比 | DAX 語法、Power BI 操作；沒被比對的量值（差異率、累計、占營收） |
+| 實測 | Power BI Desktop | `powerbi.md` 第 8 節 12 個驗收數字 | （下一階段） |
+
+```mermaid
+flowchart LR
+  raw[("官方原始資料")] --- t1{"對帳<br/>pytest 9 個"} --- agg[("out/、pbi/")]
+  agg --- t2{"邏輯<br/>57 項"} --- page[("儀表板頁面數字")]
+  agg --- t3{"實測<br/>12 項驗收"} --- pbix[("Power BI 報表")]
+  style t3 stroke-dasharray: 5 5
+```
+
+本機實測（2026-12-19）：資料 17 個檔案 SHA-256 一致、`pytest` 9 個通過、`check_pbi_model.py` 57 項一致。
+
+## 7. 已知限制與下一步
+
+**資料本身的限制**（報表上要寫明，口徑沒辦法修）
+
+- **組織是陸續加入的**：法國、德國從 FY2012 才有財務資料，澳洲從 FY2013。FY2013 營業收入淨額成長 26.6%，扣掉澳洲是 20.9%；營業費用成長 32.8%，扣掉澳洲是 25.8%。「費用成長快於營收」的結論不變。
+- **2013 年的經銷銷售沒有 12 月**：2013 年經銷成長 19.1% 是 11 個月比 12 個月；兩年都只比 1–11 月是 31.5%（[ADR-0008](adr/0008-sales-years-2011-2013.md)）。
+- **預算只有一年、6 個組織、到營業利益**（[ADR-0006](adr/0006-budget-comparison-scope.md)）。
+- **配額沒有 2011 Q2，2013 年只到 Q3**（[ADR-0007](adr/0007-quota-actual-only-in-quota-quarters.md)）。
+- **金額不是合併報表**：沒有依持股比例或合併原則處理（[ADR-0005](adr/0005-no-ownership-adjustment.md)）。
+
+**驗證的限制**
+
+- Power BI 還沒在 Desktop 實際建過：DAX、M 語法和操作步驟都還沒驗（`powerbi.md` 的【未實測】【未查證】）。
+- `checks/page_values_*.json` 沒有程式能重新產生，儀表板改版後要重讀（[ADR-0010](adr/0010-verify-dax-logic-with-pandas.md)）。
+- 指標口徑有三份實作，改口徑要三份一起改。
+
+**下一步**
+
+1. 照 `powerbi.md` 在 Power BI Desktop 建一次，第 8 節的驗收數字逐項核對，把【未實測】換成實測結果
+2. 把上面「資料本身的限制」寫進報表的說明
+3. 教學教材
+
+## 8. 相關文件
+
+| 文件 | 內容 |
+|---|---|
+| [powerbi.md](powerbi.md) | Power BI 建置文件：Power Query、模型、DAX、頁面、RLS、發布、驗收數字 |
+| [ADR-0001](adr/0001-adventureworksdw-official-csv.md) | 資料來源用 AdventureWorksDW 官方 CSV，用 SHA-256 鎖住版本 |
+| [ADR-0002](adr/0002-fiscal-periods-by-date-order.md) | 會計期間依財務日期的先後編號，結帳調整併入 P12 |
+| [ADR-0003](adr/0003-convert-to-usd-at-daily-average-rate.md) | 外幣金額用當天的平均匯率換成美元 |
+| [ADR-0004](adr/0004-pnl-accounts-and-direction.md) | 損益只取本期淨利底下的科目，正負號用「對淨利方向」 |
+| [ADR-0005](adr/0005-no-ownership-adjustment.md) | 不依持股比例調整 |
+| [ADR-0006](adr/0006-budget-comparison-scope.md) | 預算比較只在有預算的範圍裡比 |
+| [ADR-0007](adr/0007-quota-actual-only-in-quota-quarters.md) | 配額達成率的分子只算有配額的那幾季 |
+| [ADR-0008](adr/0008-sales-years-2011-2013.md) | 銷售頁的年度只保留 2011–2013 |
+| [ADR-0009](adr/0009-python-prepares-powerbi-computes.md) | Python 只準備檔案，換算、模型和指標都在 Power BI 做 |
+| [ADR-0010](adr/0010-verify-dax-logic-with-pandas.md) | 用 pandas 照 DAX 公式重算，和儀表板的數字比對 |
+| [GLOSSARY.md](../GLOSSARY.md) | 專案的名詞 |
+| [LESSONS.md](../LESSONS.md) | 踩過的坑 |

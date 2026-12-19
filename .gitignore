@@ -10,3 +10,19 @@ data/*.sql
 # 程式產生的檔案，用 aw_export.py、pbi_export.py 重新產生
 out/
 pbi/
+.ruff_cache/
+
+# 本機的 agent skills，不進版控
+.agents/
+.claude/
+skills-lock.json
+
+# 和 agent 合作的規則、個人筆記，不公開
+AGENTS.md
+CLAUDE.md
+docs/agents/
+docs/specs/
+learning/
+
+# 逐行講解教材的工具資料夾（擷取、暫存執行、產出頁面），不進版控
+docs/walkthrough_tools/
