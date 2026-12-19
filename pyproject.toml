@@ -1,0 +1,17 @@
+[project]
+name = "aw-finance-sales"
+version = "0.1.0"
+description = "AdventureWorksDW 財務與銷售儀表板：資料整理、對帳測試與 Power BI 建置文件"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

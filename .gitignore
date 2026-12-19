@@ -1,0 +1,12 @@
+__pycache__/
+*.py[oc]
+.venv/
+.pytest_cache/
+
+# 官方原始資料（約 50 MB），用 fetch_data.py 下載；授權檔要留著
+data/*.csv
+data/*.sql
+
+# 程式產生的檔案，用 aw_export.py、pbi_export.py 重新產生
+out/
+pbi/
