@@ -4,10 +4,10 @@
   "position": {
     "x": 648,
     "y": 264,
-    "z": 36000,
+    "z": 39000,
     "width": 296,
-    "height": 212,
-    "tabOrder": 36000
+    "height": 208,
+    "tabOrder": 39000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -84,6 +84,19 @@
               }
             },
             "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'各產品類別'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
               "expr": {
                 "Literal": {
                   "Value": "'各產品類別'"

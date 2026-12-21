@@ -3,11 +3,11 @@
   "name": "model_nav",
   "position": {
     "x": 600,
-    "y": 12,
-    "z": 49000,
+    "y": 16,
+    "z": 53000,
     "width": 656,
-    "height": 36,
-    "tabOrder": 49000
+    "height": 32,
+    "tabOrder": 53000
   },
   "visual": {
     "visualType": "pageNavigator",

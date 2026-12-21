@@ -3,11 +3,11 @@
   "name": "pnl_opex",
   "position": {
     "x": 752,
-    "y": 492,
-    "z": 15000,
+    "y": 488,
+    "z": 16000,
     "width": 504,
-    "height": 212,
-    "tabOrder": 15000
+    "height": 208,
+    "tabOrder": 16000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -84,6 +84,19 @@
               }
             },
             "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'營業費用結構'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
               "expr": {
                 "Literal": {
                   "Value": "'營業費用結構'"

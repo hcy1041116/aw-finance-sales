@@ -4,10 +4,10 @@
   "position": {
     "x": 960,
     "y": 264,
-    "z": 37000,
+    "z": 40000,
     "width": 296,
-    "height": 212,
-    "tabOrder": 37000
+    "height": 208,
+    "tabOrder": 40000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -84,6 +84,19 @@
               }
             },
             "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'各區域'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
               "expr": {
                 "Literal": {
                   "Value": "'各區域'"

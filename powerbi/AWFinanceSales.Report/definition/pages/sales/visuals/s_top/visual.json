@@ -3,11 +3,11 @@
   "name": "s_top",
   "position": {
     "x": 336,
-    "y": 492,
-    "z": 39000,
+    "y": 488,
+    "z": 42000,
     "width": 920,
-    "height": 212,
-    "tabOrder": 39000
+    "height": 208,
+    "tabOrder": 42000
   },
   "visual": {
     "visualType": "tableEx",
@@ -165,6 +165,19 @@
               }
             },
             "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'子類別銷售額（依銷售額排序）'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
               "expr": {
                 "Literal": {
                   "Value": "'子類別銷售額（依銷售額排序）'"

@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 264,
-    "z": 13000,
+    "z": 14000,
     "width": 712,
-    "height": 440,
-    "tabOrder": 13000
+    "height": 432,
+    "tabOrder": 14000
   },
   "visual": {
     "visualType": "tableEx",
@@ -89,6 +89,21 @@
               "queryRef": "FactFinance.損益金額 差異率",
               "nativeQueryRef": "損益金額 差異率",
               "displayName": "差異率"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactFinance"
+                    }
+                  },
+                  "Property": "損益差異 評估"
+                }
+              },
+              "queryRef": "FactFinance.損益差異 評估",
+              "nativeQueryRef": "損益差異 評估",
+              "displayName": "影響"
             },
             {
               "field": {
@@ -358,6 +373,36 @@
                 }
               }
             ],
+            "metadata": "FactFinance.損益差異 評估"
+          }
+        },
+        {
+          "properties": {
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FactFinance"
+                        }
+                      },
+                      "Property": "報表列 底色"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
             "metadata": "FactFinance.占營收"
           }
         },
@@ -420,6 +465,36 @@
             ],
             "metadata": "FactFinance.損益金額 差異率"
           }
+        },
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FactFinance"
+                        }
+                      },
+                      "Property": "損益差異 顏色"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "FactFinance.損益差異 評估"
+          }
         }
       ]
     },
@@ -437,7 +512,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'損益表（差異：綠色對淨利有利，紅色不利）'"
+                  "Value": "'損益表　金額單位：美元'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'損益表　金額單位：美元'"
                 }
               }
             }

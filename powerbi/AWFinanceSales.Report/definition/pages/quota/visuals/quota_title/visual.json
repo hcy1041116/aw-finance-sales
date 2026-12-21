@@ -3,11 +3,11 @@
   "name": "quota_title",
   "position": {
     "x": 24,
-    "y": 60,
-    "z": 42000,
+    "y": 56,
+    "z": 45000,
     "width": 600,
-    "height": 64,
-    "tabOrder": 42000
+    "height": 40,
+    "tabOrder": 45000
   },
   "visual": {
     "visualType": "textbox",
@@ -24,19 +24,6 @@
                       "fontFamily": "Segoe UI Semibold",
                       "fontSize": "24px",
                       "color": "#252423"
-                    }
-                  }
-                ],
-                "horizontalTextAlignment": "left"
-              },
-              {
-                "textRuns": [
-                  {
-                    "value": "配額達成率 = 有配額那幾季的經銷銷售額 ÷ 配額　2013 年的配額只到 Q3",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "12px",
-                      "color": "#605E5C"
                     }
                   }
                 ],

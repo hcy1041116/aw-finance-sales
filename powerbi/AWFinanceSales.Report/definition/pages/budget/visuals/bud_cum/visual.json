@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "bud_cum",
   "position": {
-    "x": 544,
-    "y": 264,
-    "z": 23000,
-    "width": 712,
-    "height": 212,
-    "tabOrder": 23000
+    "x": 960,
+    "y": 488,
+    "z": 25000,
+    "width": 296,
+    "height": 208,
+    "tabOrder": 25000
   },
   "visual": {
     "visualType": "lineChart",
@@ -83,7 +83,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'累計營業收入淨額：實際 vs 預算'"
+                  "Value": "'累計營收：實際 vs 預算'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'累計營收：實際 vs 預算'"
                 }
               }
             }

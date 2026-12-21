@@ -3,11 +3,11 @@
   "name": "s_channel",
   "position": {
     "x": 872,
-    "y": 60,
-    "z": 30000,
+    "y": 56,
+    "z": 33000,
     "width": 184,
     "height": 64,
-    "tabOrder": 30000
+    "tabOrder": 33000
   },
   "visual": {
     "visualType": "slicer",

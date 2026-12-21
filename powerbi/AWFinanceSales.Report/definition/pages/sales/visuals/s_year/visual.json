@@ -3,11 +3,11 @@
   "name": "s_year",
   "position": {
     "x": 672,
-    "y": 60,
-    "z": 29000,
+    "y": 56,
+    "z": 32000,
     "width": 184,
     "height": 64,
-    "tabOrder": 29000
+    "tabOrder": 32000
   },
   "visual": {
     "visualType": "slicer",

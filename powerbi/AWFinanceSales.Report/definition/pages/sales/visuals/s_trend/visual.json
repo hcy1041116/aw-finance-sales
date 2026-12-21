@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 264,
-    "z": 35000,
+    "z": 38000,
     "width": 608,
-    "height": 212,
-    "tabOrder": 35000
+    "height": 208,
+    "tabOrder": 38000
   },
   "visual": {
     "visualType": "lineChart",
@@ -81,6 +81,19 @@
               }
             },
             "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'每月銷售額'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
               "expr": {
                 "Literal": {
                   "Value": "'每月銷售額'"

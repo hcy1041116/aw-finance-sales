@@ -3,11 +3,11 @@
   "name": "pnl_region",
   "position": {
     "x": 872,
-    "y": 60,
-    "z": 5000,
+    "y": 56,
+    "z": 6000,
     "width": 184,
     "height": 64,
-    "tabOrder": 5000
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "slicer",

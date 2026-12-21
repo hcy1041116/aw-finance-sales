@@ -33,6 +33,12 @@ table FactSalesQuota
 	measure '配額達成率 顏色' = IF ( ISBLANK ( [配額達成率] ), "#605E5C", IF ( [配額達成率] >= 1, "#107C10", "#D13438" ) )
 		lineageTag: 3b6c831f-d300-5dd6-853e-507e7eed8e43
 
+	/// 業務配額頁的標題
+	measure '配額 重點' =
+			VAR y = SELECTEDVALUE ( DimDate[CalendarYear] )
+			RETURN y & " 年 " & [業務員數] & " 位業務員中 " & [達成人數] & " 位達成配額，整體達成率 " & FORMAT ( [配額達成率], "0.0%" )
+		lineageTag: fbaac62b-77e7-562f-9922-aa11da6a1a58
+
 	measure '配額達成率 文字' = "配額 " & FORMAT ( [配額] / 1000, "$#,0" ) & "K　實際 " & FORMAT ( [配額期間實際] / 1000, "$#,0" ) & "K"
 		lineageTag: ab233d07-9048-5d0a-ba8f-b13340bcad0a
 

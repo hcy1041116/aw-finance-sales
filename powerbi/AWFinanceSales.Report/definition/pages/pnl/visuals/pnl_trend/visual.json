@@ -4,10 +4,10 @@
   "position": {
     "x": 752,
     "y": 264,
-    "z": 14000,
+    "z": 15000,
     "width": 504,
-    "height": 212,
-    "tabOrder": 14000
+    "height": 208,
+    "tabOrder": 15000
   },
   "visual": {
     "visualType": "lineChart",
@@ -81,6 +81,19 @@
               }
             },
             "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'各期間營業收入淨額'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
               "expr": {
                 "Literal": {
                   "Value": "'各期間營業收入淨額'"

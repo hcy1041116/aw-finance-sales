@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 136,
-    "z": 44000,
+    "z": 48000,
     "width": 400,
     "height": 112,
-    "tabOrder": 44000
+    "tabOrder": 48000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -236,6 +236,19 @@
               "expr": {
                 "Literal": {
                   "Value": "16D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'整體配額達成率'"
                 }
               }
             }

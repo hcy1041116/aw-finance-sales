@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 136,
-    "z": 7000,
+    "z": 8000,
     "width": 192,
     "height": 112,
-    "tabOrder": 7000
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -250,6 +250,19 @@
               "expr": {
                 "Literal": {
                   "Value": "16D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'營業收入淨額'"
                 }
               }
             }

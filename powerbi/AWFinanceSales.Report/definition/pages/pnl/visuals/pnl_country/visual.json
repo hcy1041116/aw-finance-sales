@@ -3,11 +3,11 @@
   "name": "pnl_country",
   "position": {
     "x": 1072,
-    "y": 60,
-    "z": 6000,
+    "y": 56,
+    "z": 7000,
     "width": 184,
     "height": 64,
-    "tabOrder": 6000
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "slicer",

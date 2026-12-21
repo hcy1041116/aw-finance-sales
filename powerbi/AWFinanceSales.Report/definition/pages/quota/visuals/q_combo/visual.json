@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 264,
-    "z": 47000,
+    "z": 51000,
     "width": 504,
-    "height": 440,
-    "tabOrder": 47000
+    "height": 432,
+    "tabOrder": 51000
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -81,6 +81,19 @@
               }
             },
             "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'每季配額與實際（所有年度）'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
               "expr": {
                 "Literal": {
                   "Value": "'每季配額與實際（所有年度）'"

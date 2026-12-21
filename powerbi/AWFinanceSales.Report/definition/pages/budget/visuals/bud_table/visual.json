@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 264,
-    "z": 22000,
-    "width": 504,
-    "height": 440,
-    "tabOrder": 22000
+    "z": 24000,
+    "width": 608,
+    "height": 432,
+    "tabOrder": 24000
   },
   "visual": {
     "visualType": "tableEx",
@@ -89,6 +89,21 @@
               "queryRef": "FactFinance.預算差異率",
               "nativeQueryRef": "預算差異率",
               "displayName": "差異率"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactFinance"
+                    }
+                  },
+                  "Property": "預算差異 評估"
+                }
+              },
+              "queryRef": "FactFinance.預算差異 評估",
+              "nativeQueryRef": "預算差異 評估",
+              "displayName": "影響"
             }
           ]
         }
@@ -318,6 +333,36 @@
         },
         {
           "properties": {
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FactFinance"
+                        }
+                      },
+                      "Property": "報表列 底色"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "FactFinance.預算差異 評估"
+          }
+        },
+        {
+          "properties": {
             "fontColor": {
               "solid": {
                 "color": {
@@ -375,6 +420,36 @@
             ],
             "metadata": "FactFinance.預算差異率"
           }
+        },
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FactFinance"
+                        }
+                      },
+                      "Property": "預算差異 顏色"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "FactFinance.預算差異 評估"
+          }
         }
       ]
     },
@@ -390,6 +465,19 @@
               }
             },
             "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'預算差異表（實際 − 預算）'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
               "expr": {
                 "Literal": {
                   "Value": "'預算差異表（實際 − 預算）'"

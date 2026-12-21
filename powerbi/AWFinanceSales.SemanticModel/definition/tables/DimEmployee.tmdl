@@ -38,6 +38,14 @@ table DimEmployee
 		summarizeBy: none
 		sourceColumn: 業務員
 
+	column 職稱 =
+			SWITCH ( DimEmployee[Title], "Sales Representative", "業務代表",
+			    "North American Sales Manager", "北美業務經理", "European Sales Manager", "歐洲業務經理",
+			    "Pacific Sales Manager", "亞太業務經理", DimEmployee[Title] )
+		dataType: string
+		lineageTag: 06401a1a-c711-5b94-81fd-291c5228eb61
+		summarizeBy: none
+
 	partition DimEmployee = m
 		mode: import
 		source =

@@ -173,20 +173,33 @@ GOOD, BAD, NEUTRAL = "#107C10", "#D13438", "#605E5C"
 
 
 def delta_text(m: str, good_when_up: bool = True) -> list[tuple[str, str, str, str]]:
-    """KPI 卡片下方的「較去年 +26.6%」和它的顏色（有利綠、不利紅；費用增加算不利）。"""
+    """KPI 卡片的「較去年 +26.6%　有利」和顏色。顏色之外再寫「有利／不利」：紅綠色在綠色弱的人眼中差異只有 7.2，不能只靠顏色。"""
     sign = "" if good_when_up else "-"
     return [(f"{m} 較去年", f"""VAR ly = [{m} 去年]
-RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較", "較去年 " & FORMAT ( DIVIDE ( [{m}] - ly, ly ), "+0.0%;-0.0%;0.0%" ) )""", "", "KPI 卡片下方的比較文字"),
+VAR g = DIVIDE ( [{m}] - ly, ly )
+VAR f = {sign}g
+RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較",
+    "較去年 " & FORMAT ( g, "+0.0%;-0.0%;0.0%" ) & IF ( f > 0, "　有利", IF ( f < 0, "　不利", "" ) ) )""", "", "KPI 卡片的比較文字"),
             (f"{m} 較去年 顏色", f"""VAR ly = [{m} 去年]
-VAR g = {sign}DIVIDE ( [{m}] - ly, ly )
-RETURN IF ( ISBLANK ( ly ) || g = 0, "{NEUTRAL}", IF ( g > 0, "{GOOD}", "{BAD}" ) )""", "", "")]
+VAR f = {sign}DIVIDE ( [{m}] - ly, ly )
+RETURN IF ( ISBLANK ( ly ) || f = 0, "{NEUTRAL}", IF ( f > 0, "{GOOD}", "{BAD}" ) )""", "", "")]
 
 
-def last_year_text(m: str) -> list[tuple[str, str, str, str]]:
-    """比率類 KPI 下方的「去年 69.9%」，用中性色。"""
+def ratio_text(m: str) -> list[tuple[str, str, str, str]]:
+    """比率類 KPI（毛利率、營業利益率）：和去年差幾個百分點，越高越有利。"""
     return [(f"{m} 較去年", f"""VAR ly = [{m} 去年]
-RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較", "去年 " & FORMAT ( ly, "0.0%" ) )""", "", ""),
-            (f"{m} 較去年 顏色", f'"{NEUTRAL}"', "", "")]
+VAR d = [{m}] - ly
+RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較",
+    "去年 " & FORMAT ( ly, "0.0%" ) & IF ( d > 0, "　有利", IF ( d < 0, "　不利", "" ) ) )""", "", ""),
+            (f"{m} 較去年 顏色", f"""VAR ly = [{m} 去年]
+VAR d = [{m}] - ly
+RETURN IF ( ISBLANK ( ly ) || d = 0, "{NEUTRAL}", IF ( d > 0, "{GOOD}", "{BAD}" ) )""", "", "")]
+
+
+def last_year(m: str) -> str:
+    return f"""VAR y = MAX ( 財務期間[年度序] )
+RETURN CALCULATE ( [{m}], REMOVEFILTERS ( 財務期間[會計年度] ), 財務期間[年度序] = y - 1 )"""
+
 
 KPI = {"營業收入淨額": 50, "毛利": 49, "營業費用": 58, "營業利益": 48, "本期淨利": 47}
 
@@ -225,7 +238,8 @@ RETURN
           ("實際（預算範圍）", """VAR orgs = CALCULATETABLE ( VALUES ( FactFinance[OrganizationKey] ), DimScenario[情境] = "預算" )
 RETURN CALCULATE ( [損益金額], DimScenario[情境] = "實際", KEEPFILTERS ( TREATAS ( orgs, DimOrganization[OrganizationKey] ) ) )""",
            MONEY, "實際只取有編預算的組織（美國五區和加拿大），兩邊才能比較"),
-          ("預算差異", "[實際（預算範圍）] - [預算]", MONEY, ""),
+          ("預算差異", "IF ( ISBLANK ( [預算] ), BLANK (), [實際（預算範圍）] - [預算] )", MONEY,
+           "沒有編預算的科目（營業外收支、所得稅）是空白，不是實際數"),
           ("累計 實際（預算範圍）", """VAR p = MAX ( 財務期間[期間序] )
 RETURN CALCULATE ( [實際（預算範圍）], REMOVEFILTERS ( 財務期間[期間], 財務期間[期間序] ), 財務期間[期間序] <= p )""", MONEY, ""),
           ("累計 預算", """VAR p = MAX ( 財務期間[期間序] )
@@ -234,16 +248,40 @@ RETURN CALCULATE ( [預算], REMOVEFILTERS ( 財務期間[期間], 財務期間[
           ("差異有利", "SIGN ( [預算差異] ) * SELECTEDVALUE ( 報表列[對淨利方向] )", "0",
            "差異對淨利是否有利：收入多是有利，費用多是不利")]
     m += delta_text("營業收入淨額") + delta_text("營業費用", good_when_up=False) + delta_text("營業利益") \
-        + delta_text("本期淨利") + last_year_text("毛利率") + last_year_text("營業利益率")
+        + delta_text("本期淨利") + ratio_text("毛利率") + ratio_text("營業利益率")
     m += [("損益差異 顏色", f"""VAR d = [損益金額 差異]
 VAR s = SELECTEDVALUE ( 報表列[對淨利方向] )
 RETURN IF ( ISBLANK ( d ) || d = 0, "{NEUTRAL}", IF ( d * s > 0, "{GOOD}", "{BAD}" ) )""", "", "損益表差異欄的字色：對淨利有利綠、不利紅"),
           ("預算差異 顏色", f"""VAR d = [預算差異]
 VAR s = SELECTEDVALUE ( 報表列[對淨利方向] )
 RETURN IF ( ISBLANK ( d ) || d = 0, "{NEUTRAL}", IF ( d * s > 0, "{GOOD}", "{BAD}" ) )""", "", ""),
+          ("損益差異 評估", """VAR d = [損益金額 差異]
+VAR s = SELECTEDVALUE ( 報表列[對淨利方向] )
+RETURN IF ( ISBLANK ( d ) || d = 0, BLANK (), IF ( d * s > 0, "有利", "不利" ) )""", "", "表格的「影響」欄：顏色之外再用文字說明"),
+          ("預算差異 評估", """VAR d = [預算差異]
+VAR s = SELECTEDVALUE ( 報表列[對淨利方向] )
+RETURN IF ( ISBLANK ( d ) || d = 0, BLANK (), IF ( d * s > 0, "有利", "不利" ) )""", "", ""),
+          ("損益表 重點", """VAR fy = SELECTEDVALUE ( 財務期間[會計年度] )
+VAR g = [營業收入淨額 年增率]
+VAR ge = [營業費用 年增率]
+RETURN
+    IF ( ISBLANK ( [營業收入淨額 去年] ), fy & " 是第一個會計年度，沒有前一年可比較",
+        "營收 " & FORMAT ( g, "+0.0%;-0.0%" ) & "、營業費用 " & FORMAT ( ge, "+0.0%;-0.0%" )
+            & IF ( ge > g, "，費用成長較快", "，營收成長較快" )
+            & "；營業利益率 " & FORMAT ( [營業利益率], "0.0%" ) & "（去年 " & FORMAT ( [營業利益率 去年], "0.0%" ) & "）" )""",
+           "", "損益表頁的標題：一句話講結論，跟著篩選器變"),
+          ("預算 重點", """VAR op = CALCULATE ( DIVIDE ( [實際（預算範圍）], [預算] ), 報表列[科目鍵] = 48 )
+VAR rev = CALCULATE ( [預算差異率], 報表列[科目鍵] = 50 )
+VAR ex = CALCULATE ( [預算差異率], 報表列[科目鍵] = 58 )
+RETURN "營業利益只達成預算的 " & FORMAT ( op, "0.0%" )
+    & "：營收比預算" & IF ( rev < 0, "少 ", "多 " ) & FORMAT ( ABS ( rev ), "0.0%" )
+    & "，營業費用比預算" & IF ( ex < 0, "少 ", "多 " ) & FORMAT ( ABS ( ex ), "0.0%" )""", "", "預算頁的標題"),
           ("報表列 底色", 'IF ( SELECTEDVALUE ( 報表列[縮排] ) = 0, "#F3F4F6", "#FFFFFF" )', "", "主要科目（沒有縮排的列）上淺灰底"),
           ("預算達成", f"""VAR b = [預算]
-RETURN IF ( ISBLANK ( b ), BLANK (), "預算 " & FORMAT ( b / 1000000, "$#,0.00" ) & "M　達成 " & FORMAT ( DIVIDE ( [實際（預算範圍）], b ), "0.0%" ) )""", "", "預算頁 KPI 下方的文字"),
+VAR f = [差異有利]
+RETURN IF ( ISBLANK ( b ), BLANK (), "預算 " & FORMAT ( b / 1000000, "$#,0.00" ) & "M　差異 "
+    & FORMAT ( [預算差異率], "+0.0%;-0.0%;0.0%" ) & IF ( f > 0, "　有利", IF ( f < 0, "　不利", "" ) ) )""", "",
+           "預算頁 KPI 下方的文字。不寫「達成 108.8%」：費用超出預算是不利，「達成」會讓人以為是好事"),
           ("預算達成 顏色", f'IF ( [差異有利] > 0, "{GOOD}", IF ( [差異有利] < 0, "{BAD}", "{NEUTRAL}" ) )', "", "")]
     return m
 
@@ -259,7 +297,14 @@ SALES_MEASURES = [
     ("經銷銷售額", 'CALCULATE ( [銷售額], FactSales[通路] = "經銷" )', MONEY, ""),
     ("銷售數量 去年", "CALCULATE ( [銷售數量], SAMEPERIODLASTYEAR ( DimDate[Date] ) )", "#,0", ""),
     ("銷售毛利率 去年", "CALCULATE ( [銷售毛利率], SAMEPERIODLASTYEAR ( DimDate[Date] ) )", PCT, ""),
-] + delta_text("銷售額") + delta_text("銷售數量") + last_year_text("銷售毛利率")
+    ("銷售 重點", """VAR y = SELECTEDVALUE ( DimDate[CalendarYear] )
+VAR web = CALCULATE ( [銷售額 年增率], FactSales[通路] = "網路" )
+VAR rs = CALCULATE ( [銷售額 年增率], FactSales[通路] = "經銷" )
+RETURN y & " 年銷售額較去年 " & FORMAT ( [銷售額 年增率], "+0.0%;-0.0%" )
+    & "：網路 " & FORMAT ( web, "+0.0%;-0.0%" ) & "、經銷 " & FORMAT ( rs, "+0.0%;-0.0%" ) & "（經銷只到 2013 年 11 月）"
+""", "",
+     "銷售頁的標題"),
+] + delta_text("銷售額") + delta_text("銷售數量") + ratio_text("銷售毛利率")
 QUOTA_MEASURES = [
     ("配額", "SUM ( FactSalesQuota[SalesAmountQuota] )", MONEY_K, ""),
     ("配額期間實際", """SUMX (
@@ -271,6 +316,9 @@ QUOTA_MEASURES = [
     ("達成人數", "COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), [配額達成率] >= 1 ) )", "0", "配額達成率 100% 以上的業務員"),
     ("達成人數 文字", '"共 " & [業務員數] & " 位業務員"', "", ""),
     ("配額達成率 顏色", f'IF ( ISBLANK ( [配額達成率] ), "{NEUTRAL}", IF ( [配額達成率] >= 1, "{GOOD}", "{BAD}" ) )', "", ""),
+    ("配額 重點", """VAR y = SELECTEDVALUE ( DimDate[CalendarYear] )
+RETURN y & " 年 " & [業務員數] & " 位業務員中 " & [達成人數] & " 位達成配額，整體達成率 " & FORMAT ( [配額達成率], "0.0%" )""",
+     "", "業務配額頁的標題"),
     ("配額達成率 文字", f'"配額 " & FORMAT ( [配額] / 1000, "$#,0" ) & "K　實際 " & FORMAT ( [配額期間實際] / 1000, "$#,0" ) & "K"', "", ""),
 ]
 MEASURES = {"FactFinance": finance_measures(), "FactSales": SALES_MEASURES, "FactSalesQuota": QUOTA_MEASURES}
@@ -340,6 +388,12 @@ def table_tmdl(name: str, m: str, cols: list[tuple[str, str]]) -> str:
                 f"\t\tlineageTag: {tag(name, '年季')}", "\t\tsummarizeBy: none", "\t\tsortByColumn: 年季序", "",
                 "\tcolumn 年季序 = DimDate[CalendarYear] * 10 + DimDate[CalendarQuarter]", "\t\tdataType: int64",
                 "\t\tisHidden", f"\t\tlineageTag: {tag(name, '年季序')}", "\t\tsummarizeBy: none", ""]
+    if name == "DimEmployee":
+        out += ["\tcolumn 職稱 =",
+                "\t\t\tSWITCH ( DimEmployee[Title], \"Sales Representative\", \"業務代表\",",
+                "\t\t\t    \"North American Sales Manager\", \"北美業務經理\", \"European Sales Manager\", \"歐洲業務經理\",",
+                "\t\t\t    \"Pacific Sales Manager\", \"亞太業務經理\", DimEmployee[Title] )", "\t\tdataType: string",
+                f"\t\tlineageTag: {tag(name, '職稱')}", "\t\tsummarizeBy: none", ""]
     if name == "損益科目":
         out += [daxq("\tcolumn 路徑 = PATH ( 損益科目[科目鍵], 損益科目[上層鍵] )"), "\t\tdataType: string", "\t\tisHidden",
                 f"\t\tlineageTag: {tag(name, '路徑')}", "\t\tsummarizeBy: none", ""]

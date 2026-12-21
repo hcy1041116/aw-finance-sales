@@ -42,36 +42,56 @@ table FactSales
 		formatString: 0.0%;-0.0%;0.0%
 		lineageTag: bbfdd8fc-172f-54b2-bd95-9d3cbbc0f251
 
-	/// KPI 卡片下方的比較文字
+	/// 銷售頁的標題
+	measure '銷售 重點' =
+			VAR y = SELECTEDVALUE ( DimDate[CalendarYear] )
+			VAR web = CALCULATE ( [銷售額 年增率], FactSales[通路] = "網路" )
+			VAR rs = CALCULATE ( [銷售額 年增率], FactSales[通路] = "經銷" )
+			RETURN y & " 年銷售額較去年 " & FORMAT ( [銷售額 年增率], "+0.0%;-0.0%" )
+			    & "：網路 " & FORMAT ( web, "+0.0%;-0.0%" ) & "、經銷 " & FORMAT ( rs, "+0.0%;-0.0%" ) & "（經銷只到 2013 年 11 月）"
+		lineageTag: a5c70823-b473-5057-b032-1381502ab83a
+
+	/// KPI 卡片的比較文字
 	measure '銷售額 較去年' =
 			VAR ly = [銷售額 去年]
-			RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較", "較去年 " & FORMAT ( DIVIDE ( [銷售額] - ly, ly ), "+0.0%;-0.0%;0.0%" ) )
+			VAR g = DIVIDE ( [銷售額] - ly, ly )
+			VAR f = g
+			RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較",
+			    "較去年 " & FORMAT ( g, "+0.0%;-0.0%;0.0%" ) & IF ( f > 0, "　有利", IF ( f < 0, "　不利", "" ) ) )
 		lineageTag: d6ed1108-afde-5be9-9b7c-e0209dede3bb
 
 	measure '銷售額 較去年 顏色' =
 			VAR ly = [銷售額 去年]
-			VAR g = DIVIDE ( [銷售額] - ly, ly )
-			RETURN IF ( ISBLANK ( ly ) || g = 0, "#605E5C", IF ( g > 0, "#107C10", "#D13438" ) )
+			VAR f = DIVIDE ( [銷售額] - ly, ly )
+			RETURN IF ( ISBLANK ( ly ) || f = 0, "#605E5C", IF ( f > 0, "#107C10", "#D13438" ) )
 		lineageTag: 09d250a7-e0f8-5f2c-b394-9b063c10d42f
 
-	/// KPI 卡片下方的比較文字
+	/// KPI 卡片的比較文字
 	measure '銷售數量 較去年' =
 			VAR ly = [銷售數量 去年]
-			RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較", "較去年 " & FORMAT ( DIVIDE ( [銷售數量] - ly, ly ), "+0.0%;-0.0%;0.0%" ) )
+			VAR g = DIVIDE ( [銷售數量] - ly, ly )
+			VAR f = g
+			RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較",
+			    "較去年 " & FORMAT ( g, "+0.0%;-0.0%;0.0%" ) & IF ( f > 0, "　有利", IF ( f < 0, "　不利", "" ) ) )
 		lineageTag: 76f02abf-97d4-5036-aad9-e9243dcdbab9
 
 	measure '銷售數量 較去年 顏色' =
 			VAR ly = [銷售數量 去年]
-			VAR g = DIVIDE ( [銷售數量] - ly, ly )
-			RETURN IF ( ISBLANK ( ly ) || g = 0, "#605E5C", IF ( g > 0, "#107C10", "#D13438" ) )
+			VAR f = DIVIDE ( [銷售數量] - ly, ly )
+			RETURN IF ( ISBLANK ( ly ) || f = 0, "#605E5C", IF ( f > 0, "#107C10", "#D13438" ) )
 		lineageTag: 8579e2df-ebd0-56e3-a32c-1ef0fa44d8fa
 
 	measure '銷售毛利率 較去年' =
 			VAR ly = [銷售毛利率 去年]
-			RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較", "去年 " & FORMAT ( ly, "0.0%" ) )
+			VAR d = [銷售毛利率] - ly
+			RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較",
+			    "去年 " & FORMAT ( ly, "0.0%" ) & IF ( d > 0, "　有利", IF ( d < 0, "　不利", "" ) ) )
 		lineageTag: b3c59ad7-83ea-5ab7-84e8-4f63746cd39c
 
-	measure '銷售毛利率 較去年 顏色' = "#605E5C"
+	measure '銷售毛利率 較去年 顏色' =
+			VAR ly = [銷售毛利率 去年]
+			VAR d = [銷售毛利率] - ly
+			RETURN IF ( ISBLANK ( ly ) || d = 0, "#605E5C", IF ( d > 0, "#107C10", "#D13438" ) )
 		lineageTag: 8ecf0c45-b644-51bc-b9a2-130159eeb31b
 
 	column ProductKey

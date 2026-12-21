@@ -3,11 +3,11 @@
   "name": "s_channel_bar",
   "position": {
     "x": 24,
-    "y": 492,
-    "z": 38000,
+    "y": 488,
+    "z": 41000,
     "width": 296,
-    "height": 212,
-    "tabOrder": 38000
+    "height": 208,
+    "tabOrder": 41000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -84,6 +84,19 @@
               }
             },
             "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'各通路'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
               "expr": {
                 "Literal": {
                   "Value": "'各通路'"

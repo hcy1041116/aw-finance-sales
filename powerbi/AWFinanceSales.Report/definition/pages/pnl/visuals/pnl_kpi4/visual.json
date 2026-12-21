@@ -4,10 +4,10 @@
   "position": {
     "x": 856,
     "y": 136,
-    "z": 11000,
+    "z": 12000,
     "width": 192,
     "height": 112,
-    "tabOrder": 11000
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -236,6 +236,19 @@
               "expr": {
                 "Literal": {
                   "Value": "16D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'營業利益率'"
                 }
               }
             }

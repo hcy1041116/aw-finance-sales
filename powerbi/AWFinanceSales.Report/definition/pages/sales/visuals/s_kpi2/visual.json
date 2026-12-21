@@ -4,10 +4,10 @@
   "position": {
     "x": 856,
     "y": 136,
-    "z": 34000,
+    "z": 37000,
     "width": 400,
     "height": 112,
-    "tabOrder": 34000
+    "tabOrder": 37000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -236,6 +236,19 @@
               "expr": {
                 "Literal": {
                   "Value": "16D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'銷售數量'"
                 }
               }
             }

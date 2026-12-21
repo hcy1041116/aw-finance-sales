@@ -3,11 +3,11 @@
   "name": "q_year",
   "position": {
     "x": 1072,
-    "y": 60,
-    "z": 43000,
+    "y": 56,
+    "z": 47000,
     "width": 184,
     "height": 64,
-    "tabOrder": 43000
+    "tabOrder": 47000
   },
   "visual": {
     "visualType": "slicer",

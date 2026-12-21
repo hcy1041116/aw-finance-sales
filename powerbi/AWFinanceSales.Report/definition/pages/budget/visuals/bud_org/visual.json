@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "bud_org",
   "position": {
-    "x": 544,
-    "y": 492,
-    "z": 24000,
-    "width": 400,
-    "height": 212,
-    "tabOrder": 24000
+    "x": 648,
+    "y": 264,
+    "z": 26000,
+    "width": 608,
+    "height": 208,
+    "tabOrder": 26000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -119,7 +119,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'各組織營業利益差異'"
+                  "Value": "'各組織營業利益差異（紅色：低於預算）'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'各組織營業利益差異（紅色：低於預算）'"
                 }
               }
             }
