@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "pnl_opex",
   "position": {
-    "x": 650,
-    "y": 210,
-    "z": 11000,
-    "width": 610,
-    "height": 240,
-    "tabOrder": 11000
+    "x": 648,
+    "y": 276,
+    "z": 14000,
+    "width": 608,
+    "height": 300,
+    "tabOrder": 14000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "報表列.科目",
-              "nativeQueryRef": "科目"
+              "nativeQueryRef": "科目",
+              "displayName": "科目"
             }
           ]
         },
@@ -45,7 +46,8 @@
                 }
               },
               "queryRef": "FactFinance.損益金額",
-              "nativeQueryRef": "損益金額"
+              "nativeQueryRef": "損益金額",
+              "displayName": "金額"
             }
           ]
         }

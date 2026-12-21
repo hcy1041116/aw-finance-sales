@@ -165,8 +165,28 @@ RELATIONSHIPS = [
 SORT_BY = {("財務期間", "會計年度"): "年度序", ("財務期間", "期間"): "期間序"}
 HIDDEN_EXTRA = {("損益科目", "上層鍵"), ("損益科目", "路徑")}
 
-MONEY = r"\$#,0;(\$#,0);\$#,0"
+MONEY = r"\$#,0;-\$#,0;\$0"   # 完整金額；卡片和圖表標籤在報表裡用「顯示單位：百萬」縮成 $39.96M
+MONEY_K = MONEY
 PCT = "0.0%;-0.0%;0.0%"
+PCT_SIGNED = "+0.0%;-0.0%;0.0%"
+GOOD, BAD, NEUTRAL = "#107C10", "#D13438", "#605E5C"
+
+
+def delta_text(m: str, good_when_up: bool = True) -> list[tuple[str, str, str, str]]:
+    """KPI 卡片下方的「較去年 +26.6%」和它的顏色（有利綠、不利紅；費用增加算不利）。"""
+    sign = "" if good_when_up else "-"
+    return [(f"{m} 較去年", f"""VAR ly = [{m} 去年]
+RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較", "較去年 " & FORMAT ( DIVIDE ( [{m}] - ly, ly ), "+0.0%;-0.0%;0.0%" ) )""", "", "KPI 卡片下方的比較文字"),
+            (f"{m} 較去年 顏色", f"""VAR ly = [{m} 去年]
+VAR g = {sign}DIVIDE ( [{m}] - ly, ly )
+RETURN IF ( ISBLANK ( ly ) || g = 0, "{NEUTRAL}", IF ( g > 0, "{GOOD}", "{BAD}" ) )""", "", "")]
+
+
+def last_year_text(m: str) -> list[tuple[str, str, str, str]]:
+    """比率類 KPI 下方的「去年 69.9%」，用中性色。"""
+    return [(f"{m} 較去年", f"""VAR ly = [{m} 去年]
+RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較", "去年 " & FORMAT ( ly, "0.0%" ) )""", "", ""),
+            (f"{m} 較去年 顏色", f'"{NEUTRAL}"', "", "")]
 
 KPI = {"營業收入淨額": 50, "毛利": 49, "營業費用": 58, "營業利益": 48, "本期淨利": 47}
 
@@ -196,10 +216,10 @@ RETURN
         m.append((f"{name} 去年", last_year(name), fmt,
                   "會計年度不是真的日期，不能用 SAMEPERIODLASTYEAR：改成年度序減 1，保留期間的篩選"))
         if not name.endswith("率"):
-            m.append((f"{name} 年增率", f"DIVIDE ( [{name}] - [{name} 去年], [{name} 去年] )", PCT, ""))
+            m.append((f"{name} 年增率", f"DIVIDE ( [{name}] - [{name} 去年], [{name} 去年] )", PCT_SIGNED, ""))
     m += [("損益金額 去年", last_year("損益金額"), MONEY, ""),
           ("損益金額 差異", "[損益金額] - [損益金額 去年]", MONEY, ""),
-          ("損益金額 差異率", "DIVIDE ( [損益金額 差異], ABS ( [損益金額 去年] ) )", PCT, ""),
+          ("損益金額 差異率", "DIVIDE ( [損益金額 差異], ABS ( [損益金額 去年] ) )", PCT_SIGNED, ""),
           ("占營收", "DIVIDE ( [損益金額], [營業收入淨額] )", PCT, ""),
           ("預算", 'CALCULATE ( [損益金額], DimScenario[情境] = "預算" )', MONEY, ""),
           ("實際（預算範圍）", """VAR orgs = CALCULATETABLE ( VALUES ( FactFinance[OrganizationKey] ), DimScenario[情境] = "預算" )
@@ -210,9 +230,21 @@ RETURN CALCULATE ( [損益金額], DimScenario[情境] = "實際", KEEPFILTERS (
 RETURN CALCULATE ( [實際（預算範圍）], REMOVEFILTERS ( 財務期間[期間], 財務期間[期間序] ), 財務期間[期間序] <= p )""", MONEY, ""),
           ("累計 預算", """VAR p = MAX ( 財務期間[期間序] )
 RETURN CALCULATE ( [預算], REMOVEFILTERS ( 財務期間[期間], 財務期間[期間序] ), 財務期間[期間序] <= p )""", MONEY, ""),
-          ("預算差異率", "DIVIDE ( [預算差異], ABS ( [預算] ) )", PCT, ""),
+          ("預算差異率", "DIVIDE ( [預算差異], ABS ( [預算] ) )", PCT_SIGNED, ""),
           ("差異有利", "SIGN ( [預算差異] ) * SELECTEDVALUE ( 報表列[對淨利方向] )", "0",
            "差異對淨利是否有利：收入多是有利，費用多是不利")]
+    m += delta_text("營業收入淨額") + delta_text("營業費用", good_when_up=False) + delta_text("營業利益") \
+        + delta_text("本期淨利") + last_year_text("毛利率") + last_year_text("營業利益率")
+    m += [("損益差異 顏色", f"""VAR d = [損益金額 差異]
+VAR s = SELECTEDVALUE ( 報表列[對淨利方向] )
+RETURN IF ( ISBLANK ( d ) || d = 0, "{NEUTRAL}", IF ( d * s > 0, "{GOOD}", "{BAD}" ) )""", "", "損益表差異欄的字色：對淨利有利綠、不利紅"),
+          ("預算差異 顏色", f"""VAR d = [預算差異]
+VAR s = SELECTEDVALUE ( 報表列[對淨利方向] )
+RETURN IF ( ISBLANK ( d ) || d = 0, "{NEUTRAL}", IF ( d * s > 0, "{GOOD}", "{BAD}" ) )""", "", ""),
+          ("報表列 底色", 'IF ( SELECTEDVALUE ( 報表列[縮排] ) = 0, "#F3F4F6", "#FFFFFF" )', "", "主要科目（沒有縮排的列）上淺灰底"),
+          ("預算達成", f"""VAR b = [預算]
+RETURN IF ( ISBLANK ( b ), BLANK (), "預算 " & FORMAT ( b / 1000000, "$#,0.00" ) & "M　達成 " & FORMAT ( DIVIDE ( [實際（預算範圍）], b ), "0.0%" ) )""", "", "預算頁 KPI 下方的文字"),
+          ("預算達成 顏色", f'IF ( [差異有利] > 0, "{GOOD}", IF ( [差異有利] < 0, "{BAD}", "{NEUTRAL}" ) )', "", "")]
     return m
 
 
@@ -223,24 +255,32 @@ SALES_MEASURES = [
     ("銷售毛利率", "DIVIDE ( [銷售毛利], [銷售額] )", PCT, ""),
     ("銷售數量", "SUM ( FactSales[OrderQuantity] )", "#,0", ""),
     ("銷售額 去年", "CALCULATE ( [銷售額], SAMEPERIODLASTYEAR ( DimDate[Date] ) )", MONEY, ""),
-    ("銷售額 年增率", "DIVIDE ( [銷售額] - [銷售額 去年], [銷售額 去年] )", PCT, ""),
+    ("銷售額 年增率", "DIVIDE ( [銷售額] - [銷售額 去年], [銷售額 去年] )", PCT_SIGNED, ""),
     ("經銷銷售額", 'CALCULATE ( [銷售額], FactSales[通路] = "經銷" )', MONEY, ""),
-]
+    ("銷售數量 去年", "CALCULATE ( [銷售數量], SAMEPERIODLASTYEAR ( DimDate[Date] ) )", "#,0", ""),
+    ("銷售毛利率 去年", "CALCULATE ( [銷售毛利率], SAMEPERIODLASTYEAR ( DimDate[Date] ) )", PCT, ""),
+] + delta_text("銷售額") + delta_text("銷售數量") + last_year_text("銷售毛利率")
 QUOTA_MEASURES = [
-    ("配額", "SUM ( FactSalesQuota[SalesAmountQuota] )", MONEY, ""),
+    ("配額", "SUM ( FactSalesQuota[SalesAmountQuota] )", MONEY_K, ""),
     ("配額期間實際", """SUMX (
     SUMMARIZE ( FactSalesQuota, DimEmployee[EmployeeKey], DimDate[CalendarYear], DimDate[CalendarQuarter] ),
     CALCULATE ( [經銷銷售額] )
-)""", MONEY, "只算有配額的那幾季：2013 年的配額只到 Q3，直接用年度的經銷銷售額會多算 Q4"),
+)""", MONEY_K, "只算有配額的那幾季：2013 年的配額只到 Q3，直接用年度的經銷銷售額會多算 Q4"),
     ("配額達成率", "DIVIDE ( [配額期間實際], [配額] )", PCT, ""),
+    ("業務員數", "COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), NOT ISBLANK ( [配額] ) ) )", "0", ""),
+    ("達成人數", "COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), [配額達成率] >= 1 ) )", "0", "配額達成率 100% 以上的業務員"),
+    ("達成人數 文字", '"共 " & [業務員數] & " 位業務員"', "", ""),
+    ("配額達成率 顏色", f'IF ( ISBLANK ( [配額達成率] ), "{NEUTRAL}", IF ( [配額達成率] >= 1, "{GOOD}", "{BAD}" ) )', "", ""),
+    ("配額達成率 文字", f'"配額 " & FORMAT ( [配額] / 1000, "$#,0" ) & "K　實際 " & FORMAT ( [配額期間實際] / 1000, "$#,0" ) & "K"', "", ""),
 ]
 MEASURES = {"FactFinance": finance_measures(), "FactSales": SALES_MEASURES, "FactSalesQuota": QUOTA_MEASURES}
 
 REPORT_ROWS_DAX = """SELECTCOLUMNS ( 損益科目, "科目鍵", 損益科目[科目鍵], "科目", 損益科目[科目],
     "對淨利方向", 損益科目[對淨利方向], "報表順序", 損益科目[報表順序],
-    "縮排", 損益科目[縮排], "小計", 損益科目[小計] )"""
+    "縮排", 損益科目[縮排], "小計", 損益科目[小計],
+    "科目顯示", REPT ( "　", 損益科目[縮排] ) & 損益科目[科目] )"""
 REPORT_ROWS_COLS = [("科目鍵", "int64"), ("科目", "string"), ("對淨利方向", "int64"), ("報表順序", "int64"),
-                    ("縮排", "int64"), ("小計", "boolean")]
+                    ("縮排", "int64"), ("小計", "boolean"), ("科目顯示", "string")]
 
 ROLES = {"北美": "北美", "歐洲": "歐洲", "亞太": "亞太"}
 
@@ -279,7 +319,7 @@ def measure_tmdl(table: str, name: str, dax: str, fmt: str, desc: str) -> str:
     dax = daxq(dax)
     head = (f"\t/// {desc}\n" if desc else "") + f"\tmeasure {q(name)} ="
     body = f"{head}\n{indent(dax, 3)}" if "\n" in dax else f"{head} {dax}"
-    props = [f"\t\tformatString: {fmt}", f"\t\tlineageTag: {tag(table, 'measure', name)}"]
+    props = ([f"\t\tformatString: {fmt}"] if fmt else []) + [f"\t\tlineageTag: {tag(table, 'measure', name)}"]
     if name.startswith("_"):
         props.insert(0, "\t\tisHidden")
     return body + "\n" + "\n".join(props)
@@ -312,7 +352,7 @@ def report_rows_tmdl() -> str:
     out = ["table 報表列", f"\tlineageTag: {tag('報表列')}", ""]
     for col, dt in REPORT_ROWS_COLS:
         c = column_tmdl("報表列", col, dt, calc_table=True)
-        if col == "科目":
+        if col in ("科目", "科目顯示"):
             c += "\n\t\tsortByColumn: 報表順序"
         out += [c, ""]
     out += ["\tpartition 報表列 = calculated", "\t\tmode: import", "\t\tsource =", indent(daxq(REPORT_ROWS_DAX), 3), ""]
@@ -387,20 +427,30 @@ def build_model():
 SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/item/report/definition"
 
 
-def build_report(pages: list[dict]):
+def build_report(pages: list[dict], theme: dict):
     rp = OUT / f"{NAME}.Report"
     write_json(rp / "definition.pbir", {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definitionProperties/2.0.0/schema.json",
         "version": "4.0", "datasetReference": {"byPath": {"path": f"../{NAME}.SemanticModel"}}})
     d = rp / "definition"
     write_json(d / "version.json", {"$schema": f"{SCHEMA}/versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
-    write_json(d / "report.json", {"$schema": f"{SCHEMA}/report/2.0.0/schema.json", "themeCollection": {}})
+    # 自訂主題：檔名加內容雜湊，Power BI 依檔名快取主題，內容改了檔名就跟著換
+    import hashlib
+    body = json.dumps(theme, ensure_ascii=False, indent=2)
+    tname = f"AWFinance-{hashlib.sha1(body.encode()).hexdigest()[:8]}.json"
+    theme = {**theme, "name": tname}
+    write_json(rp / "StaticResources" / "RegisteredResources" / tname, theme)
+    write_json(d / "report.json", {
+        "$schema": f"{SCHEMA}/report/2.0.0/schema.json",
+        "themeCollection": {"customTheme": {"name": tname, "reportVersionAtImport": "5.55", "type": "RegisteredResources"}},
+        "resourcePackages": [{"name": "RegisteredResources", "type": "RegisteredResources",
+                              "items": [{"name": tname, "path": tname, "type": "CustomTheme"}]}]})
     write_json(d / "pages" / "pages.json", {"$schema": f"{SCHEMA}/pagesMetadata/1.0.0/schema.json",
                                              "pageOrder": [p["name"] for p in pages], "activePageName": pages[0]["name"]})
     for p in pages:
         pd_ = d / "pages" / p["name"]
         page = {"$schema": f"{SCHEMA}/page/2.0.0/schema.json", "name": p["name"], "displayName": p["displayName"],
-                "displayOption": "FitToPage", "height": 720, "width": 1280}
+                "displayOption": p.get("displayOption", "FitToPage"), "height": p.get("height", 720), "width": 1280}
         if p.get("filters"):
             page["filterConfig"] = {"filters": p["filters"]}
         if p.get("interactions"):
@@ -424,9 +474,9 @@ def main():
         if not args.force:
             raise SystemExit("powerbi/ 已經存在。這是一次性的起手式；確定要覆蓋 Power BI 裡的修改就加 --force")
         shutil.rmtree(OUT)
-    from pbip_pages import pages  # 報表頁面定義放在另一個檔案
+    from pbip_pages import THEME, pages  # 報表頁面和主題定義放在另一個檔案
     build_model()
-    build_report(pages())
+    build_report(pages(), THEME)
     build_pbip()
     print(f"寫好 {OUT}")
 

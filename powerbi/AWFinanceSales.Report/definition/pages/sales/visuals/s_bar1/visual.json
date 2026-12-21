@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "s_bar1",
   "position": {
-    "x": 855,
-    "y": 210,
-    "z": 30000,
-    "width": 200,
-    "height": 240,
-    "tabOrder": 30000
+    "x": 960,
+    "y": 276,
+    "z": 39000,
+    "width": 296,
+    "height": 280,
+    "tabOrder": 39000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "DimSalesTerritory.區域",
-              "nativeQueryRef": "區域"
+              "nativeQueryRef": "區域",
+              "displayName": "區域"
             }
           ]
         },
@@ -45,7 +46,8 @@
                 }
               },
               "queryRef": "FactSales.銷售額",
-              "nativeQueryRef": "銷售額"
+              "nativeQueryRef": "銷售額",
+              "displayName": "銷售額"
             }
           ]
         }

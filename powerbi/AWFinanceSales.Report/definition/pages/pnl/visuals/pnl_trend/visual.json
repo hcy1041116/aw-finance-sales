@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "pnl_trend",
   "position": {
-    "x": 20,
-    "y": 210,
-    "z": 10000,
-    "width": 620,
-    "height": 240,
-    "tabOrder": 10000
+    "x": 24,
+    "y": 276,
+    "z": 13000,
+    "width": 608,
+    "height": 300,
+    "tabOrder": 13000
   },
   "visual": {
     "visualType": "lineChart",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "財務期間.期間",
-              "nativeQueryRef": "期間"
+              "nativeQueryRef": "期間",
+              "displayName": "期間"
             }
           ]
         },
@@ -45,7 +46,8 @@
                 }
               },
               "queryRef": "FactFinance.營業收入淨額",
-              "nativeQueryRef": "營業收入淨額"
+              "nativeQueryRef": "營業收入淨額",
+              "displayName": "本年"
             },
             {
               "field": {
@@ -59,7 +61,8 @@
                 }
               },
               "queryRef": "FactFinance.營業收入淨額 去年",
-              "nativeQueryRef": "營業收入淨額 去年"
+              "nativeQueryRef": "營業收入淨額 去年",
+              "displayName": "去年"
             }
           ]
         }

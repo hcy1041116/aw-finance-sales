@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "bud_cum",
   "position": {
-    "x": 20,
-    "y": 130,
-    "z": 16000,
-    "width": 620,
-    "height": 270,
-    "tabOrder": 16000
+    "x": 24,
+    "y": 276,
+    "z": 23000,
+    "width": 608,
+    "height": 300,
+    "tabOrder": 23000
   },
   "visual": {
     "visualType": "lineChart",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "財務期間.期間",
-              "nativeQueryRef": "期間"
+              "nativeQueryRef": "期間",
+              "displayName": "期間"
             }
           ]
         },
@@ -45,7 +46,8 @@
                 }
               },
               "queryRef": "FactFinance.累計 實際（預算範圍）",
-              "nativeQueryRef": "累計 實際（預算範圍）"
+              "nativeQueryRef": "累計 實際（預算範圍）",
+              "displayName": "實際累計"
             },
             {
               "field": {
@@ -59,7 +61,8 @@
                 }
               },
               "queryRef": "FactFinance.累計 預算",
-              "nativeQueryRef": "累計 預算"
+              "nativeQueryRef": "累計 預算",
+              "displayName": "預算累計"
             }
           ]
         }
@@ -80,7 +83,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'累計營業收入淨額'"
+                  "Value": "'累計營業收入淨額：實際 vs 預算'"
                 }
               }
             }

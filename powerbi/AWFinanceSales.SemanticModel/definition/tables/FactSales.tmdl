@@ -2,16 +2,16 @@ table FactSales
 	lineageTag: 17b0c957-f1de-5463-be8d-4cc2901d2b66
 
 	measure '銷售額' = SUM ( FactSales[SalesAmount] )
-		formatString: \$#,0;(\$#,0);\$#,0
+		formatString: \$#,0;-\$#,0;\$0
 		lineageTag: adbe0650-bc97-5a04-ac08-568f3e4b783a
 
 	measure '產品成本' = SUM ( FactSales[TotalProductCost] )
-		formatString: \$#,0;(\$#,0);\$#,0
+		formatString: \$#,0;-\$#,0;\$0
 		lineageTag: a122782e-bc22-530e-bb68-1db0e99a2c16
 
 	/// 銷售額減產品成本，和損益表的毛利不同口徑
 	measure '銷售毛利' = [銷售額] - [產品成本]
-		formatString: \$#,0;(\$#,0);\$#,0
+		formatString: \$#,0;-\$#,0;\$0
 		lineageTag: b6442e4f-90d5-5659-9694-0de19b63ab09
 
 	measure '銷售毛利率' = DIVIDE ( [銷售毛利], [銷售額] )
@@ -23,16 +23,56 @@ table FactSales
 		lineageTag: 21c3808e-a135-533e-9677-c197761177ad
 
 	measure '銷售額 去年' = CALCULATE ( [銷售額], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
-		formatString: \$#,0;(\$#,0);\$#,0
+		formatString: \$#,0;-\$#,0;\$0
 		lineageTag: 11449cc6-a801-52d7-b7a3-80724b3ebca3
 
 	measure '銷售額 年增率' = DIVIDE ( [銷售額] - [銷售額 去年], [銷售額 去年] )
-		formatString: 0.0%;-0.0%;0.0%
+		formatString: +0.0%;-0.0%;0.0%
 		lineageTag: 087eac1a-e5f3-5e7f-bfec-5f78dc6d58bf
 
 	measure '經銷銷售額' = CALCULATE ( [銷售額], FactSales[通路] = "經銷" )
-		formatString: \$#,0;(\$#,0);\$#,0
+		formatString: \$#,0;-\$#,0;\$0
 		lineageTag: 9c97190c-a854-5671-8fb9-eeda5335b1fd
+
+	measure '銷售數量 去年' = CALCULATE ( [銷售數量], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+		formatString: #,0
+		lineageTag: 505f6deb-ee8e-5879-a9a5-a47eebe6f317
+
+	measure '銷售毛利率 去年' = CALCULATE ( [銷售毛利率], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: bbfdd8fc-172f-54b2-bd95-9d3cbbc0f251
+
+	/// KPI 卡片下方的比較文字
+	measure '銷售額 較去年' =
+			VAR ly = [銷售額 去年]
+			RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較", "較去年 " & FORMAT ( DIVIDE ( [銷售額] - ly, ly ), "+0.0%;-0.0%;0.0%" ) )
+		lineageTag: d6ed1108-afde-5be9-9b7c-e0209dede3bb
+
+	measure '銷售額 較去年 顏色' =
+			VAR ly = [銷售額 去年]
+			VAR g = DIVIDE ( [銷售額] - ly, ly )
+			RETURN IF ( ISBLANK ( ly ) || g = 0, "#605E5C", IF ( g > 0, "#107C10", "#D13438" ) )
+		lineageTag: 09d250a7-e0f8-5f2c-b394-9b063c10d42f
+
+	/// KPI 卡片下方的比較文字
+	measure '銷售數量 較去年' =
+			VAR ly = [銷售數量 去年]
+			RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較", "較去年 " & FORMAT ( DIVIDE ( [銷售數量] - ly, ly ), "+0.0%;-0.0%;0.0%" ) )
+		lineageTag: 76f02abf-97d4-5036-aad9-e9243dcdbab9
+
+	measure '銷售數量 較去年 顏色' =
+			VAR ly = [銷售數量 去年]
+			VAR g = DIVIDE ( [銷售數量] - ly, ly )
+			RETURN IF ( ISBLANK ( ly ) || g = 0, "#605E5C", IF ( g > 0, "#107C10", "#D13438" ) )
+		lineageTag: 8579e2df-ebd0-56e3-a32c-1ef0fa44d8fa
+
+	measure '銷售毛利率 較去年' =
+			VAR ly = [銷售毛利率 去年]
+			RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較", "去年 " & FORMAT ( ly, "0.0%" ) )
+		lineageTag: b3c59ad7-83ea-5ab7-84e8-4f63746cd39c
+
+	measure '銷售毛利率 較去年 顏色' = "#605E5C"
+		lineageTag: 8ecf0c45-b644-51bc-b9a2-130159eeb31b
 
 	column ProductKey
 		dataType: int64
@@ -75,14 +115,14 @@ table FactSales
 
 	column SalesAmount
 		dataType: double
-		formatString: \$#,0;(\$#,0);\$#,0
+		formatString: \$#,0;-\$#,0;\$0
 		lineageTag: f9ef349c-fe82-5c4a-9a37-27b5e463a4f4
 		summarizeBy: sum
 		sourceColumn: SalesAmount
 
 	column TotalProductCost
 		dataType: double
-		formatString: \$#,0;(\$#,0);\$#,0
+		formatString: \$#,0;-\$#,0;\$0
 		lineageTag: db0c728a-c3ac-5230-a2fb-fca2a41c993f
 		summarizeBy: sum
 		sourceColumn: TotalProductCost

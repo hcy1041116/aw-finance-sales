@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "s_channel",
   "position": {
-    "x": 230,
-    "y": 10,
-    "z": 21000,
-    "width": 200,
-    "height": 80,
-    "tabOrder": 21000
+    "x": 872,
+    "y": 60,
+    "z": 32000,
+    "width": 184,
+    "height": 64,
+    "tabOrder": 32000
   },
   "visual": {
     "visualType": "slicer",

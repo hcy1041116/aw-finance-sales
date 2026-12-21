@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "bud_org",
   "position": {
-    "x": 650,
-    "y": 130,
-    "z": 17000,
-    "width": 610,
-    "height": 270,
-    "tabOrder": 17000
+    "x": 648,
+    "y": 276,
+    "z": 24000,
+    "width": 608,
+    "height": 300,
+    "tabOrder": 24000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "DimOrganization.組織",
-              "nativeQueryRef": "組織"
+              "nativeQueryRef": "組織",
+              "displayName": "組織"
             }
           ]
         },
@@ -45,7 +46,8 @@
                 }
               },
               "queryRef": "FactFinance.預算差異",
-              "nativeQueryRef": "預算差異"
+              "nativeQueryRef": "預算差異",
+              "displayName": "差異"
             }
           ]
         }
@@ -70,6 +72,39 @@
       }
     },
     "drillFilterOtherVisuals": true,
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FactFinance"
+                        }
+                      },
+                      "Property": "預算差異 顏色"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "title": [
         {
@@ -84,7 +119,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'各組織營業利益差異'"
+                  "Value": "'各組織營業利益差異（實際 − 預算）'"
                 }
               }
             }

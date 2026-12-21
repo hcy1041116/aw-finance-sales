@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "bud_dept",
   "position": {
-    "x": 850,
-    "y": 410,
-    "z": 19000,
-    "width": 410,
-    "height": 300,
-    "tabOrder": 19000
+    "x": 856,
+    "y": 592,
+    "z": 26000,
+    "width": 400,
+    "height": 360,
+    "tabOrder": 26000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "DimDepartmentGroup.部門",
-              "nativeQueryRef": "部門"
+              "nativeQueryRef": "部門",
+              "displayName": "部門"
             }
           ]
         },
@@ -45,7 +46,8 @@
                 }
               },
               "queryRef": "FactFinance.預算差異",
-              "nativeQueryRef": "預算差異"
+              "nativeQueryRef": "預算差異",
+              "displayName": "差異"
             }
           ]
         }
@@ -70,6 +72,39 @@
       }
     },
     "drillFilterOtherVisuals": true,
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FactFinance"
+                        }
+                      },
+                      "Property": "預算差異 顏色"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "title": [
         {
@@ -84,7 +119,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'各部門營業費用差異'"
+                  "Value": "'各部門營業費用差異（實際 − 預算）'"
                 }
               }
             }

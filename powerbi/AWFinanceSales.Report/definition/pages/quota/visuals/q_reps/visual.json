@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "q_reps",
   "position": {
-    "x": 20,
-    "y": 380,
-    "z": 35000,
-    "width": 1240,
-    "height": 330,
-    "tabOrder": 35000
+    "x": 24,
+    "y": 552,
+    "z": 50000,
+    "width": 1232,
+    "height": 420,
+    "tabOrder": 50000
   },
   "visual": {
     "visualType": "tableEx",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "DimEmployee.業務員",
-              "nativeQueryRef": "業務員"
+              "nativeQueryRef": "業務員",
+              "displayName": "業務員"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "DimEmployee.Title",
-              "nativeQueryRef": "Title"
+              "nativeQueryRef": "Title",
+              "displayName": "職稱"
             },
             {
               "field": {
@@ -55,7 +57,8 @@
                 }
               },
               "queryRef": "FactSalesQuota.配額",
-              "nativeQueryRef": "配額"
+              "nativeQueryRef": "配額",
+              "displayName": "配額"
             },
             {
               "field": {
@@ -69,7 +72,8 @@
                 }
               },
               "queryRef": "FactSalesQuota.配額期間實際",
-              "nativeQueryRef": "配額期間實際"
+              "nativeQueryRef": "配額期間實際",
+              "displayName": "實際"
             },
             {
               "field": {
@@ -83,7 +87,8 @@
                 }
               },
               "queryRef": "FactSalesQuota.配額達成率",
-              "nativeQueryRef": "配額達成率"
+              "nativeQueryRef": "配額達成率",
+              "displayName": "達成率"
             }
           ]
         }
@@ -108,6 +113,91 @@
       }
     },
     "drillFilterOtherVisuals": true,
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FactSalesQuota"
+                        }
+                      },
+                      "Property": "配額達成率 顏色"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "FactSalesQuota.配額達成率"
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "title": [
         {
@@ -122,7 +212,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'業務員達成率'"
+                  "Value": "'業務員達成率（所選年度）'"
                 }
               }
             }

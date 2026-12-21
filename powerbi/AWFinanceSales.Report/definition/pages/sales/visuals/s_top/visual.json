@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "s_top",
   "position": {
-    "x": 20,
-    "y": 460,
-    "z": 32000,
-    "width": 1240,
-    "height": 250,
-    "tabOrder": 32000
+    "x": 336,
+    "y": 572,
+    "z": 41000,
+    "width": 920,
+    "height": 320,
+    "tabOrder": 41000
   },
   "visual": {
     "visualType": "tableEx",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "DimProduct.子類別",
-              "nativeQueryRef": "子類別"
+              "nativeQueryRef": "子類別",
+              "displayName": "子類別"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "FactSales.銷售額",
-              "nativeQueryRef": "銷售額"
+              "nativeQueryRef": "銷售額",
+              "displayName": "銷售額"
             },
             {
               "field": {
@@ -55,7 +57,8 @@
                 }
               },
               "queryRef": "FactSales.銷售毛利率",
-              "nativeQueryRef": "銷售毛利率"
+              "nativeQueryRef": "銷售毛利率",
+              "displayName": "銷售毛利率"
             },
             {
               "field": {
@@ -69,7 +72,8 @@
                 }
               },
               "queryRef": "FactSales.銷售額 年增率",
-              "nativeQueryRef": "銷售額 年增率"
+              "nativeQueryRef": "銷售額 年增率",
+              "displayName": "年增率"
             }
           ]
         }
@@ -94,6 +98,61 @@
       }
     },
     "drillFilterOtherVisuals": true,
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "autoSizeColumnWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "title": [
         {
@@ -108,7 +167,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'子類別銷售額'"
+                  "Value": "'子類別銷售額（依銷售額排序）'"
                 }
               }
             }

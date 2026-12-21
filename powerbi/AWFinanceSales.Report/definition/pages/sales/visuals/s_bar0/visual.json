@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "s_bar0",
   "position": {
-    "x": 650,
-    "y": 210,
-    "z": 29000,
-    "width": 200,
-    "height": 240,
-    "tabOrder": 29000
+    "x": 648,
+    "y": 276,
+    "z": 38000,
+    "width": 296,
+    "height": 280,
+    "tabOrder": 38000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -20,14 +20,15 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "FactSales"
+                      "Entity": "DimProduct"
                     }
                   },
-                  "Property": "通路"
+                  "Property": "產品類別"
                 }
               },
-              "queryRef": "FactSales.通路",
-              "nativeQueryRef": "通路"
+              "queryRef": "DimProduct.產品類別",
+              "nativeQueryRef": "產品類別",
+              "displayName": "產品類別"
             }
           ]
         },
@@ -45,7 +46,8 @@
                 }
               },
               "queryRef": "FactSales.銷售額",
-              "nativeQueryRef": "銷售額"
+              "nativeQueryRef": "銷售額",
+              "displayName": "銷售額"
             }
           ]
         }
@@ -84,7 +86,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'各通路'"
+                  "Value": "'各產品類別'"
                 }
               }
             }

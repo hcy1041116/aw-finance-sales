@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "s_trend",
   "position": {
-    "x": 20,
-    "y": 210,
-    "z": 28000,
-    "width": 620,
-    "height": 240,
-    "tabOrder": 28000
+    "x": 24,
+    "y": 276,
+    "z": 37000,
+    "width": 608,
+    "height": 280,
+    "tabOrder": 37000
   },
   "visual": {
     "visualType": "lineChart",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "DimDate.MonthNumberOfYear",
-              "nativeQueryRef": "MonthNumberOfYear"
+              "nativeQueryRef": "MonthNumberOfYear",
+              "displayName": "月"
             }
           ]
         },
@@ -45,7 +46,8 @@
                 }
               },
               "queryRef": "FactSales.銷售額",
-              "nativeQueryRef": "銷售額"
+              "nativeQueryRef": "銷售額",
+              "displayName": "本年"
             },
             {
               "field": {
@@ -59,7 +61,8 @@
                 }
               },
               "queryRef": "FactSales.銷售額 去年",
-              "nativeQueryRef": "銷售額 去年"
+              "nativeQueryRef": "銷售額 去年",
+              "displayName": "去年"
             }
           ]
         }

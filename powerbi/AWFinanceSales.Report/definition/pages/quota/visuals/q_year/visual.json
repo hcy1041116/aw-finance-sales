@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "q_year",
   "position": {
-    "x": 20,
-    "y": 10,
-    "z": 33000,
-    "width": 200,
-    "height": 80,
-    "tabOrder": 33000
+    "x": 1072,
+    "y": 60,
+    "z": 45000,
+    "width": 184,
+    "height": 64,
+    "tabOrder": 45000
   },
   "visual": {
     "visualType": "slicer",

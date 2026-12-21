@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "q_combo",
   "position": {
-    "x": 20,
-    "y": 100,
-    "z": 34000,
-    "width": 1240,
-    "height": 270,
-    "tabOrder": 34000
+    "x": 24,
+    "y": 276,
+    "z": 49000,
+    "width": 1232,
+    "height": 260,
+    "tabOrder": 49000
   },
   "visual": {
-    "visualType": "lineClusteredColumnComboChart",
+    "visualType": "clusteredColumnChart",
     "query": {
       "queryState": {
         "Category": {
@@ -42,16 +42,13 @@
                       "Entity": "FactSalesQuota"
                     }
                   },
-                  "Property": "配額"
+                  "Property": "配額期間實際"
                 }
               },
-              "queryRef": "FactSalesQuota.配額",
-              "nativeQueryRef": "配額"
-            }
-          ]
-        },
-        "Y2": {
-          "projections": [
+              "queryRef": "FactSalesQuota.配額期間實際",
+              "nativeQueryRef": "配額期間實際",
+              "displayName": "實際"
+            },
             {
               "field": {
                 "Measure": {
@@ -60,11 +57,12 @@
                       "Entity": "FactSalesQuota"
                     }
                   },
-                  "Property": "配額期間實際"
+                  "Property": "配額"
                 }
               },
-              "queryRef": "FactSalesQuota.配額期間實際",
-              "nativeQueryRef": "配額期間實際"
+              "queryRef": "FactSalesQuota.配額",
+              "nativeQueryRef": "配額",
+              "displayName": "配額"
             }
           ]
         }
@@ -85,7 +83,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'每季配額與實際'"
+                  "Value": "'每季配額與實際（所有年度）'"
                 }
               }
             }
