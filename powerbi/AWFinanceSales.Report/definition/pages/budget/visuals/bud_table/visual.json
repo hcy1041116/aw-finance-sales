@@ -98,11 +98,11 @@
                       "Entity": "FactFinance"
                     }
                   },
-                  "Property": "預算差異 評估"
+                  "Property": "預算差異 影響"
                 }
               },
-              "queryRef": "FactFinance.預算差異 評估",
-              "nativeQueryRef": "預算差異 評估",
+              "queryRef": "FactFinance.預算差異 影響",
+              "nativeQueryRef": "預算差異 影響",
               "displayName": "影響"
             }
           ]
@@ -358,97 +358,65 @@
                 }
               }
             ],
-            "metadata": "FactFinance.預算差異 評估"
+            "metadata": "FactFinance.預算差異 影響"
           }
-        },
+        }
+      ],
+      "columnFormatting": [
         {
           "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "FactFinance"
-                        }
-                      },
-                      "Property": "預算差異 顏色"
+            "dataBars": {
+              "positiveColor": {
+                "solid": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'#A0D1FF'"
+                      }
                     }
+                  }
+                }
+              },
+              "negativeColor": {
+                "solid": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'#F5C4AF'"
+                      }
+                    }
+                  }
+                }
+              },
+              "axisColor": {
+                "solid": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'#E6E6E6'"
+                      }
+                    }
+                  }
+                }
+              },
+              "reverseDirection": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              },
+              "hideText": {
+                "expr": {
+                  "Literal": {
+                    "Value": "true"
                   }
                 }
               }
             }
           },
           "selector": {
-            "data": [
-              {
-                "dataViewWildcard": {
-                  "matchingOption": 1
-                }
-              }
-            ],
-            "metadata": "FactFinance.預算差異"
-          }
-        },
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "FactFinance"
-                        }
-                      },
-                      "Property": "預算差異 顏色"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "dataViewWildcard": {
-                  "matchingOption": 1
-                }
-              }
-            ],
-            "metadata": "FactFinance.預算差異率"
-          }
-        },
-        {
-          "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "FactFinance"
-                        }
-                      },
-                      "Property": "預算差異 顏色"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "dataViewWildcard": {
-                  "matchingOption": 1
-                }
-              }
-            ],
-            "metadata": "FactFinance.預算差異 評估"
+            "metadata": "FactFinance.預算差異 影響"
           }
         }
       ]
@@ -467,7 +435,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'預算差異表（實際 − 預算）'"
+                  "Value": "'預算差異表（實際 − 預算）　影響：藍色有利，橘色不利'"
                 }
               }
             }
@@ -480,7 +448,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'預算差異表（實際 − 預算）'"
+                  "Value": "'預算差異表（實際 − 預算）　影響：藍色有利，橘色不利'"
                 }
               }
             }

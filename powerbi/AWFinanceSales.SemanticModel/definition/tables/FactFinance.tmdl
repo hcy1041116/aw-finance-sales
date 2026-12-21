@@ -4,7 +4,7 @@ table FactFinance
 	/// 每一列依對淨利方向帶正負號後加總：收入為正，成本費用為負
 	measure '_帶號金額' = SUMX ( FactFinance, FactFinance[美元金額] * RELATED ( '損益科目'[對淨利方向] ) )
 		isHidden
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: ccfd9e83-4b48-5c4c-97de-4e8c9b6677b2
 
 	/// 損益表矩陣用：每一列是它底下所有科目的加總，再轉回這一列自己的方向
@@ -13,32 +13,32 @@ table FactFinance
 			VAR d = SELECTEDVALUE ( '報表列'[對淨利方向] )
 			RETURN
 			    d * CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], r ) ) )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: bae07fd4-b967-5fb6-9797-a1427a3bcd2b
 
 	/// 科目 50 底下所有科目的加總
 	measure '營業收入淨額' = CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], 50 ) ) )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 5715d4d2-55ca-527e-9d77-e13030f0ee16
 
 	/// 科目 49 底下所有科目的加總
 	measure '毛利' = CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], 49 ) ) )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: e04d6aa5-3d3f-5f43-a8b2-51e4a2e81a7e
 
 	/// 科目 58 底下所有科目的加總
 	measure '營業費用' = - CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], 58 ) ) )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: f7b7f107-50b7-5dec-817b-bb9ce8aad08c
 
 	/// 科目 48 底下所有科目的加總
 	measure '營業利益' = CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], 48 ) ) )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 69f37e5c-46e2-5f7f-92de-419bdf0e57d4
 
 	/// 科目 47 底下所有科目的加總
 	measure '本期淨利' = CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], 47 ) ) )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 335e33ab-690b-530f-a468-ad43e544feab
 
 	measure '毛利率' = DIVIDE ( [毛利], [營業收入淨額] )
@@ -53,7 +53,7 @@ table FactFinance
 	measure '營業收入淨額 去年' =
 			VAR y = MAX ( '財務期間'[年度序] )
 			RETURN CALCULATE ( [營業收入淨額], REMOVEFILTERS ( '財務期間'[會計年度] ), '財務期間'[年度序] = y - 1 )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: a9b7ed75-1ad5-5864-ba89-dc88084f4ef1
 
 	measure '營業收入淨額 年增率' = DIVIDE ( [營業收入淨額] - [營業收入淨額 去年], [營業收入淨額 去年] )
@@ -64,7 +64,7 @@ table FactFinance
 	measure '營業費用 去年' =
 			VAR y = MAX ( '財務期間'[年度序] )
 			RETURN CALCULATE ( [營業費用], REMOVEFILTERS ( '財務期間'[會計年度] ), '財務期間'[年度序] = y - 1 )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: be821add-0133-57d6-836f-26a53c684012
 
 	measure '營業費用 年增率' = DIVIDE ( [營業費用] - [營業費用 去年], [營業費用 去年] )
@@ -75,7 +75,7 @@ table FactFinance
 	measure '營業利益 去年' =
 			VAR y = MAX ( '財務期間'[年度序] )
 			RETURN CALCULATE ( [營業利益], REMOVEFILTERS ( '財務期間'[會計年度] ), '財務期間'[年度序] = y - 1 )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: ac7dbc3c-a639-5154-9927-c39cc896e4f3
 
 	measure '營業利益 年增率' = DIVIDE ( [營業利益] - [營業利益 去年], [營業利益 去年] )
@@ -86,7 +86,7 @@ table FactFinance
 	measure '本期淨利 去年' =
 			VAR y = MAX ( '財務期間'[年度序] )
 			RETURN CALCULATE ( [本期淨利], REMOVEFILTERS ( '財務期間'[會計年度] ), '財務期間'[年度序] = y - 1 )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: b8bfd6d2-2011-5630-babf-23b06296513e
 
 	measure '本期淨利 年增率' = DIVIDE ( [本期淨利] - [本期淨利 去年], [本期淨利 去年] )
@@ -110,11 +110,11 @@ table FactFinance
 	measure '損益金額 去年' =
 			VAR y = MAX ( '財務期間'[年度序] )
 			RETURN CALCULATE ( [損益金額], REMOVEFILTERS ( '財務期間'[會計年度] ), '財務期間'[年度序] = y - 1 )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 9286e2a4-e682-5a7e-8ad8-866005e44392
 
 	measure '損益金額 差異' = [損益金額] - [損益金額 去年]
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 98ebe299-5e1e-5ec4-a69f-2d70a2ed8033
 
 	measure '損益金額 差異率' = DIVIDE ( [損益金額 差異], ABS ( [損益金額 去年] ) )
@@ -126,31 +126,31 @@ table FactFinance
 		lineageTag: 86a4641c-3aa3-52d6-9095-9518dd0e5ecf
 
 	measure '預算' = CALCULATE ( [損益金額], DimScenario[情境] = "預算" )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: d1a15582-a8e6-583c-a93d-06de96681525
 
 	/// 實際只取有編預算的組織（美國五區和加拿大），兩邊才能比較
 	measure '實際（預算範圍）' =
 			VAR orgs = CALCULATETABLE ( VALUES ( FactFinance[OrganizationKey] ), DimScenario[情境] = "預算" )
 			RETURN CALCULATE ( [損益金額], DimScenario[情境] = "實際", KEEPFILTERS ( TREATAS ( orgs, DimOrganization[OrganizationKey] ) ) )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: c7b9902b-2fec-5a8a-8f27-eda52a211f79
 
 	/// 沒有編預算的科目（營業外收支、所得稅）是空白，不是實際數
 	measure '預算差異' = IF ( ISBLANK ( [預算] ), BLANK (), [實際（預算範圍）] - [預算] )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 97cafb04-c2bf-5d00-a0c8-d7c61d295154
 
 	measure '累計 實際（預算範圍）' =
 			VAR p = MAX ( '財務期間'[期間序] )
 			RETURN CALCULATE ( [實際（預算範圍）], REMOVEFILTERS ( '財務期間'[期間], '財務期間'[期間序] ), '財務期間'[期間序] <= p )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 73508d07-64f8-5f2d-ba96-40cd22717da0
 
 	measure '累計 預算' =
 			VAR p = MAX ( '財務期間'[期間序] )
 			RETURN CALCULATE ( [預算], REMOVEFILTERS ( '財務期間'[期間], '財務期間'[期間序] ), '財務期間'[期間序] <= p )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: b60aedac-26b7-5eec-99f0-a7993fd45167
 
 	measure '預算差異率' = DIVIDE ( [預算差異], ABS ( [預算] ) )
@@ -162,117 +162,14 @@ table FactFinance
 		formatString: 0
 		lineageTag: cf3bf8be-5dd1-5688-b694-bb03d635334e
 
-	/// KPI 卡片的比較文字
-	measure '營業收入淨額 較去年' =
-			VAR ly = [營業收入淨額 去年]
-			VAR g = DIVIDE ( [營業收入淨額] - ly, ly )
-			VAR f = g
-			RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較",
-			    "較去年 " & FORMAT ( g, "+0.0%;-0.0%;0.0%" ) & IF ( f > 0, "　有利", IF ( f < 0, "　不利", "" ) ) )
-		lineageTag: 1a2d3cb2-98f2-5294-8495-42af97491d45
+	/// 差異換算成對淨利的影響：正數有利、負數不利（費用增加是負數）。表格裡的藍、橘長條畫的是這個
+	measure '損益差異 影響' = [損益金額 差異] * SELECTEDVALUE ( '報表列'[對淨利方向] )
+		formatString: \$#,0;(\$#,0);\$0
+		lineageTag: 514e456e-71f4-54e8-94ed-c9731404f3c3
 
-	measure '營業收入淨額 較去年 顏色' =
-			VAR ly = [營業收入淨額 去年]
-			VAR f = DIVIDE ( [營業收入淨額] - ly, ly )
-			RETURN IF ( ISBLANK ( ly ) || f = 0, "#605E5C", IF ( f > 0, "#107C10", "#D13438" ) )
-		lineageTag: edfdf4dd-4dca-531f-8a72-606d0fc4bb40
-
-	/// KPI 卡片的比較文字
-	measure '營業費用 較去年' =
-			VAR ly = [營業費用 去年]
-			VAR g = DIVIDE ( [營業費用] - ly, ly )
-			VAR f = -g
-			RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較",
-			    "較去年 " & FORMAT ( g, "+0.0%;-0.0%;0.0%" ) & IF ( f > 0, "　有利", IF ( f < 0, "　不利", "" ) ) )
-		lineageTag: a38ec248-31e2-5a7a-badd-e7ef7192ebdc
-
-	measure '營業費用 較去年 顏色' =
-			VAR ly = [營業費用 去年]
-			VAR f = -DIVIDE ( [營業費用] - ly, ly )
-			RETURN IF ( ISBLANK ( ly ) || f = 0, "#605E5C", IF ( f > 0, "#107C10", "#D13438" ) )
-		lineageTag: 4aefa2df-2d63-5809-8176-b4366009eabb
-
-	/// KPI 卡片的比較文字
-	measure '營業利益 較去年' =
-			VAR ly = [營業利益 去年]
-			VAR g = DIVIDE ( [營業利益] - ly, ly )
-			VAR f = g
-			RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較",
-			    "較去年 " & FORMAT ( g, "+0.0%;-0.0%;0.0%" ) & IF ( f > 0, "　有利", IF ( f < 0, "　不利", "" ) ) )
-		lineageTag: 6b2b19c6-0a0f-5bc5-9701-0e4f19d3d23b
-
-	measure '營業利益 較去年 顏色' =
-			VAR ly = [營業利益 去年]
-			VAR f = DIVIDE ( [營業利益] - ly, ly )
-			RETURN IF ( ISBLANK ( ly ) || f = 0, "#605E5C", IF ( f > 0, "#107C10", "#D13438" ) )
-		lineageTag: 309a2e4b-35d8-5d63-831f-537dcd38a7df
-
-	/// KPI 卡片的比較文字
-	measure '本期淨利 較去年' =
-			VAR ly = [本期淨利 去年]
-			VAR g = DIVIDE ( [本期淨利] - ly, ly )
-			VAR f = g
-			RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較",
-			    "較去年 " & FORMAT ( g, "+0.0%;-0.0%;0.0%" ) & IF ( f > 0, "　有利", IF ( f < 0, "　不利", "" ) ) )
-		lineageTag: 74d88980-f1eb-59c4-9441-7a84c10c1d4d
-
-	measure '本期淨利 較去年 顏色' =
-			VAR ly = [本期淨利 去年]
-			VAR f = DIVIDE ( [本期淨利] - ly, ly )
-			RETURN IF ( ISBLANK ( ly ) || f = 0, "#605E5C", IF ( f > 0, "#107C10", "#D13438" ) )
-		lineageTag: 14fccc70-1fbe-5ecf-bcab-7484734022ed
-
-	measure '毛利率 較去年' =
-			VAR ly = [毛利率 去年]
-			VAR d = [毛利率] - ly
-			RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較",
-			    "去年 " & FORMAT ( ly, "0.0%" ) & IF ( d > 0, "　有利", IF ( d < 0, "　不利", "" ) ) )
-		lineageTag: 38275502-d945-5740-ac05-90a46c924af7
-
-	measure '毛利率 較去年 顏色' =
-			VAR ly = [毛利率 去年]
-			VAR d = [毛利率] - ly
-			RETURN IF ( ISBLANK ( ly ) || d = 0, "#605E5C", IF ( d > 0, "#107C10", "#D13438" ) )
-		lineageTag: 9a848e8b-e797-51bd-bd96-5639619d065c
-
-	measure '營業利益率 較去年' =
-			VAR ly = [營業利益率 去年]
-			VAR d = [營業利益率] - ly
-			RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較",
-			    "去年 " & FORMAT ( ly, "0.0%" ) & IF ( d > 0, "　有利", IF ( d < 0, "　不利", "" ) ) )
-		lineageTag: 7394ee1e-18f7-5b06-8912-f6399f33780d
-
-	measure '營業利益率 較去年 顏色' =
-			VAR ly = [營業利益率 去年]
-			VAR d = [營業利益率] - ly
-			RETURN IF ( ISBLANK ( ly ) || d = 0, "#605E5C", IF ( d > 0, "#107C10", "#D13438" ) )
-		lineageTag: 3f109ec8-fbb4-5722-9f96-7a4716b216b5
-
-	/// 損益表差異欄的字色：對淨利有利綠、不利紅
-	measure '損益差異 顏色' =
-			VAR d = [損益金額 差異]
-			VAR s = SELECTEDVALUE ( '報表列'[對淨利方向] )
-			RETURN IF ( ISBLANK ( d ) || d = 0, "#605E5C", IF ( d * s > 0, "#107C10", "#D13438" ) )
-		lineageTag: ac1e3460-bcc4-5398-ace3-a077d4bba0f4
-
-	measure '預算差異 顏色' =
-			VAR d = [預算差異]
-			VAR s = SELECTEDVALUE ( '報表列'[對淨利方向] )
-			RETURN IF ( ISBLANK ( d ) || d = 0, "#605E5C", IF ( d * s > 0, "#107C10", "#D13438" ) )
-		lineageTag: 7d113f3b-3883-5c35-b01f-d841f09b4e55
-
-	/// 表格的「影響」欄：顏色之外再用文字說明
-	measure '損益差異 評估' =
-			VAR d = [損益金額 差異]
-			VAR s = SELECTEDVALUE ( '報表列'[對淨利方向] )
-			RETURN IF ( ISBLANK ( d ) || d = 0, BLANK (), IF ( d * s > 0, "有利", "不利" ) )
-		lineageTag: f6767e26-215a-5f61-b93b-ff0ba175d1ff
-
-	measure '預算差異 評估' =
-			VAR d = [預算差異]
-			VAR s = SELECTEDVALUE ( '報表列'[對淨利方向] )
-			RETURN IF ( ISBLANK ( d ) || d = 0, BLANK (), IF ( d * s > 0, "有利", "不利" ) )
-		lineageTag: c685c30a-2b11-5e35-b451-67b171487f7d
+	measure '預算差異 影響' = [預算差異] * SELECTEDVALUE ( '報表列'[對淨利方向] )
+		formatString: \$#,0;(\$#,0);\$0
+		lineageTag: d7a1a3c6-dfdf-5ff1-9f40-e73ff9419d4b
 
 	/// 損益表頁的標題：一句話講結論，跟著篩選器變
 	measure '損益表 重點' =
@@ -296,20 +193,51 @@ table FactFinance
 			    & "，營業費用比預算" & IF ( ex < 0, "少 ", "多 " ) & FORMAT ( ABS ( ex ), "0.0%" )
 		lineageTag: f1630ea9-c4a7-5b49-8ccc-8994ea2726bc
 
+	/// 預算橋中間三步：營收、銷貨成本、營業費用的差異對營業利益的影響
+	measure '橋 影響' =
+			VAR s = SELECTEDVALUE ( '預算橋'[順序] )
+			VAR k = SELECTEDVALUE ( '預算橋'[科目鍵] )
+			RETURN IF ( s >= 2 && s <= 4, CALCULATE ( [預算差異 影響], '報表列'[科目鍵] = k ) )
+		formatString: \$#,0;(\$#,0);\$0
+		lineageTag: a2436195-4796-5c42-84a9-d9a0a691870a
+
+	/// 變數不要叫 start、before：都是 DAX 的保留字，會整個量值語法錯誤
+	measure '橋 前一步累計' =
+			VAR s = SELECTEDVALUE ( '預算橋'[順序] )
+			VAR budget_op = CALCULATE ( [預算], '報表列'[科目鍵] = 48 )
+			VAR prior = SUMX ( FILTER ( ALL ( '預算橋' ), '預算橋'[順序] >= 2 && '預算橋'[順序] < s ),
+			    VAR k = '預算橋'[科目鍵] RETURN CALCULATE ( [預算差異 影響], '報表列'[科目鍵] = k ) )
+			RETURN budget_op + prior
+		formatString: \$#,0;(\$#,0);\$0
+		lineageTag: 8e9fa6cc-71f8-50b9-baa7-496696ce5e20
+
+	/// 堆疊柱狀圖底下看不見的那一段，把差異的柱子抬到對的高度
+	measure '橋 基底' =
+			VAR d = [橋 影響]
+			VAR c = [橋 前一步累計]
+			RETURN IF ( NOT ISBLANK ( d ), MIN ( c, c + d ) )
+		formatString: \$#,0;(\$#,0);\$0
+		lineageTag: 1fe2f1b8-67d4-5983-aa78-ca6b6415b415
+
+	/// 預算橋頭尾的灰色柱子：預算營業利益、實際營業利益
+	measure '橋 預算或實際' =
+			VAR s = SELECTEDVALUE ( '預算橋'[順序] )
+			RETURN SWITCH ( s, 1, CALCULATE ( [預算], '報表列'[科目鍵] = 48 ), 5, CALCULATE ( [實際（預算範圍）], '報表列'[科目鍵] = 48 ) )
+		formatString: \$#,0;(\$#,0);\$0
+		lineageTag: 40f19780-23b2-5f9a-9ef0-aecd6d29626c
+
+	measure '橋 有利' = VAR d = [橋 影響] RETURN IF ( d > 0, d )
+		formatString: \$#,0;(\$#,0);\$0
+		lineageTag: b483bbf3-2d85-587f-b1e6-8e0c9c9064f8
+
+	/// 不利的差異畫成往下的柱子，標籤加負號
+	measure '橋 不利' = VAR d = [橋 影響] RETURN IF ( d < 0, -d )
+		formatString: -\$#,0;-\$#,0;\$0
+		lineageTag: 981a96c2-2514-573d-b5c7-b88f4641f727
+
 	/// 主要科目（沒有縮排的列）上淺灰底
 	measure '報表列 底色' = IF ( SELECTEDVALUE ( '報表列'[縮排] ) = 0, "#F3F4F6", "#FFFFFF" )
 		lineageTag: bc3ee0b3-fce4-5f61-972b-1952db442a60
-
-	/// 預算頁 KPI 下方的文字。不寫「達成 108.8%」：費用超出預算是不利，「達成」會讓人以為是好事
-	measure '預算達成' =
-			VAR b = [預算]
-			VAR f = [差異有利]
-			RETURN IF ( ISBLANK ( b ), BLANK (), "預算 " & FORMAT ( b / 1000000, "$#,0.00" ) & "M　差異 "
-			    & FORMAT ( [預算差異率], "+0.0%;-0.0%;0.0%" ) & IF ( f > 0, "　有利", IF ( f < 0, "　不利", "" ) ) )
-		lineageTag: 38102642-ccc9-5c73-b08d-bf224d0518bb
-
-	measure '預算達成 顏色' = IF ( [差異有利] > 0, "#107C10", IF ( [差異有利] < 0, "#D13438", "#605E5C" ) )
-		lineageTag: 16099a38-9916-5d2c-890e-9649722aec53
 
 	column FinanceKey
 		dataType: int64
@@ -355,7 +283,7 @@ table FactFinance
 
 	column Amount
 		dataType: double
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 877157c7-bf8f-5439-b86e-444c8539039d
 		summarizeBy: sum
 		sourceColumn: Amount
@@ -369,7 +297,7 @@ table FactFinance
 
 	column '美元金額'
 		dataType: double
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: bcd65fc8-a3e7-568b-ab49-de152ad4370f
 		summarizeBy: sum
 		sourceColumn: 美元金額

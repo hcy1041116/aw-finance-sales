@@ -1,0 +1,31 @@
+table 預算橋
+	lineageTag: 9a49c736-9974-5540-9d0b-664464b0acfa
+
+	column '順序'
+		dataType: int64
+		lineageTag: 98094371-8591-5fba-8fda-97de3fa057d2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [順序]
+
+	column '項目'
+		dataType: string
+		lineageTag: f4eb1a9f-d7b4-55a6-9afd-e4b4d9a94815
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [項目]
+		sortByColumn: 順序
+
+	column '科目鍵'
+		dataType: int64
+		isHidden
+		lineageTag: 7d1c497b-2bde-59e3-b860-8b667535b2a4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [科目鍵]
+
+	partition 預算橋 = calculated
+		mode: import
+		source =
+			DATATABLE ( "順序", INTEGER, "項目", STRING, "科目鍵", INTEGER,
+			    { { 1, "預算", 48 }, { 2, "營收", 50 }, { 3, "銷貨成本", 55 }, { 4, "營業費用", 58 }, { 5, "實際", 48 } } )

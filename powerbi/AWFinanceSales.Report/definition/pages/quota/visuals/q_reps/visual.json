@@ -89,6 +89,21 @@
               "queryRef": "FactSalesQuota.配額達成率",
               "nativeQueryRef": "配額達成率",
               "displayName": "達成率"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactSalesQuota"
+                    }
+                  },
+                  "Property": "配額差額"
+                }
+              },
+              "queryRef": "FactSalesQuota.配額差額",
+              "nativeQueryRef": "配額差額",
+              "displayName": "差額"
             }
           ]
         }
@@ -165,35 +180,63 @@
               }
             }
           }
-        },
+        }
+      ],
+      "columnFormatting": [
         {
           "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "FactSalesQuota"
-                        }
-                      },
-                      "Property": "配額達成率 顏色"
+            "dataBars": {
+              "positiveColor": {
+                "solid": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'#A0D1FF'"
+                      }
                     }
+                  }
+                }
+              },
+              "negativeColor": {
+                "solid": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'#F5C4AF'"
+                      }
+                    }
+                  }
+                }
+              },
+              "axisColor": {
+                "solid": {
+                  "color": {
+                    "expr": {
+                      "Literal": {
+                        "Value": "'#E6E6E6'"
+                      }
+                    }
+                  }
+                }
+              },
+              "reverseDirection": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              },
+              "hideText": {
+                "expr": {
+                  "Literal": {
+                    "Value": "true"
                   }
                 }
               }
             }
           },
           "selector": {
-            "data": [
-              {
-                "dataViewWildcard": {
-                  "matchingOption": 1
-                }
-              }
-            ],
-            "metadata": "FactSalesQuota.配額達成率"
+            "metadata": "FactSalesQuota.配額差額"
           }
         }
       ]
@@ -212,7 +255,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'業務員達成率（所選年度）'"
+                  "Value": "'業務員達成率（所選年度）　差額：藍色超過配額，橘色未達'"
                 }
               }
             }
@@ -225,7 +268,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'業務員達成率（所選年度）'"
+                  "Value": "'業務員達成率（所選年度）　差額：藍色超過配額，橘色未達'"
                 }
               }
             }

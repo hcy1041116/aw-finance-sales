@@ -3,9 +3,9 @@
   "name": "bud_org",
   "position": {
     "x": 648,
-    "y": 264,
+    "y": 488,
     "z": 26000,
-    "width": 608,
+    "width": 296,
     "height": 208,
     "tabOrder": 26000
   },
@@ -23,11 +23,11 @@
                       "Entity": "DimOrganization"
                     }
                   },
-                  "Property": "組織"
+                  "Property": "組織簡稱"
                 }
               },
-              "queryRef": "DimOrganization.組織",
-              "nativeQueryRef": "組織",
+              "queryRef": "DimOrganization.組織簡稱",
+              "nativeQueryRef": "組織簡稱",
               "displayName": "組織"
             }
           ]
@@ -42,12 +42,12 @@
                       "Entity": "FactFinance"
                     }
                   },
-                  "Property": "預算差異"
+                  "Property": "預算差異 影響"
                 }
               },
-              "queryRef": "FactFinance.預算差異",
-              "nativeQueryRef": "預算差異",
-              "displayName": "差異"
+              "queryRef": "FactFinance.預算差異 影響",
+              "nativeQueryRef": "預算差異 影響",
+              "displayName": "對營業利益的影響"
             }
           ]
         }
@@ -62,7 +62,7 @@
                     "Entity": "FactFinance"
                   }
                 },
-                "Property": "預算差異"
+                "Property": "預算差異 影響"
               }
             },
             "direction": "Ascending"
@@ -80,13 +80,54 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "FactFinance"
+                    "FillRule": {
+                      "Input": {
+                        "Measure": {
+                          "Expression": {
+                            "SourceRef": {
+                              "Entity": "FactFinance"
+                            }
+                          },
+                          "Property": "預算差異 影響"
                         }
                       },
-                      "Property": "預算差異 顏色"
+                      "FillRule": {
+                        "linearGradient3": {
+                          "min": {
+                            "color": {
+                              "Literal": {
+                                "Value": "'#E66C37'"
+                              }
+                            }
+                          },
+                          "mid": {
+                            "color": {
+                              "Literal": {
+                                "Value": "'#FAFAFA'"
+                              }
+                            },
+                            "value": {
+                              "Literal": {
+                                "Value": "0D"
+                              }
+                            }
+                          },
+                          "max": {
+                            "color": {
+                              "Literal": {
+                                "Value": "'#118DFF'"
+                              }
+                            }
+                          },
+                          "nullColoringStrategy": {
+                            "strategy": {
+                              "Literal": {
+                                "Value": "'asZero'"
+                              }
+                            }
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -119,7 +160,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'各組織營業利益差異（紅色：低於預算）'"
+                  "Value": "'各組織：對營業利益的影響'"
                 }
               }
             }
@@ -132,7 +173,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'各組織營業利益差異（紅色：低於預算）'"
+                  "Value": "'各組織：對營業利益的影響'"
                 }
               }
             }

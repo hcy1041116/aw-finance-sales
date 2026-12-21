@@ -45,6 +45,11 @@ table DimOrganization
 		summarizeBy: none
 		sourceColumn: 組織
 
+	column 組織簡稱 = SUBSTITUTE ( DimOrganization[組織], "美國", "" )
+		dataType: string
+		lineageTag: e87ed9b7-db51-5b09-989d-4427fa8621b3
+		summarizeBy: none
+
 	partition DimOrganization = m
 		mode: import
 		source =

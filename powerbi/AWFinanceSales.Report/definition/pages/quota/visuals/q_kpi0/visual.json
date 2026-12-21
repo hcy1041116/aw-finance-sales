@@ -62,6 +62,22 @@
           }
         }
       ],
+      "label": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
       "outline": [
         {
           "properties": {
@@ -110,17 +126,10 @@
           }
         }
       ],
-      "label": [
+      "referenceLabel": [
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
+            "value": {
               "expr": {
                 "Measure": {
                   "Expression": {
@@ -128,36 +137,153 @@
                       "Entity": "FactSalesQuota"
                     }
                   },
-                  "Property": "配額達成率 文字"
+                  "Property": "配額"
                 }
               }
             },
-            "fontSize": {
+            "backgroundShow": {
               "expr": {
                 "Literal": {
-                  "Value": "11D"
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 0
+                }
+              }
+            ],
+            "metadata": "FactSalesQuota.配額達成率",
+            "id": "field-52b8eacf-9c8a-5591-b67e-42063c7c7848",
+            "order": 0
+          }
+        },
+        {
+          "properties": {
+            "backgroundShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "referenceLabelTitle": [
+        {
+          "properties": {
+            "titleContentType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'custom'"
                 }
               }
             },
-            "fontColor": {
+            "titleText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'配額'"
+                }
+              }
+            },
+            "titleFontColor": {
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "FactSalesQuota"
-                        }
-                      },
-                      "Property": "配額達成率 顏色"
+                    "Literal": {
+                      "Value": "'#605E5C'"
                     }
                   }
+                }
+              }
+            },
+            "titleFontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactSalesQuota.配額達成率",
+            "id": "field-52b8eacf-9c8a-5591-b67e-42063c7c7848"
+          }
+        }
+      ],
+      "referenceLabelValue": [
+        {
+          "properties": {
+            "valueDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "valueFontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#252423'"
+                    }
+                  }
+                }
+              }
+            },
+            "valueFontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactSalesQuota.配額達成率",
+            "id": "field-52b8eacf-9c8a-5591-b67e-42063c7c7848"
+          }
+        }
+      ],
+      "divider": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
           },
           "selector": {
             "id": "default"
+          }
+        }
+      ],
+      "referenceLabelLayout": [
+        {
+          "properties": {
+            "style": {
+              "expr": {
+                "Literal": {
+                  "Value": "'sentence'"
+                }
+              }
+            },
+            "arrangement": {
+              "expr": {
+                "Literal": {
+                  "Value": "'rows'"
+                }
+              }
+            }
           }
         }
       ]

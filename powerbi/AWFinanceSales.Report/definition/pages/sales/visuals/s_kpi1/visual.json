@@ -62,6 +62,22 @@
           }
         }
       ],
+      "label": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
       "outline": [
         {
           "properties": {
@@ -110,17 +126,10 @@
           }
         }
       ],
-      "label": [
+      "referenceLabel": [
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
+            "value": {
               "expr": {
                 "Measure": {
                   "Expression": {
@@ -128,36 +137,153 @@
                       "Entity": "FactSales"
                     }
                   },
-                  "Property": "銷售毛利率 較去年"
+                  "Property": "銷售毛利率 去年"
                 }
               }
             },
-            "fontSize": {
+            "backgroundShow": {
               "expr": {
                 "Literal": {
-                  "Value": "11D"
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 0
+                }
+              }
+            ],
+            "metadata": "FactSales.銷售毛利率",
+            "id": "field-b3d562d8-0456-5323-8443-cbea84595fc7",
+            "order": 0
+          }
+        },
+        {
+          "properties": {
+            "backgroundShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "referenceLabelTitle": [
+        {
+          "properties": {
+            "titleContentType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'custom'"
                 }
               }
             },
-            "fontColor": {
+            "titleText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'去年'"
+                }
+              }
+            },
+            "titleFontColor": {
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "FactSales"
-                        }
-                      },
-                      "Property": "銷售毛利率 較去年 顏色"
+                    "Literal": {
+                      "Value": "'#605E5C'"
                     }
                   }
+                }
+              }
+            },
+            "titleFontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactSales.銷售毛利率",
+            "id": "field-b3d562d8-0456-5323-8443-cbea84595fc7"
+          }
+        }
+      ],
+      "referenceLabelValue": [
+        {
+          "properties": {
+            "valueDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "valueFontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#252423'"
+                    }
+                  }
+                }
+              }
+            },
+            "valueFontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactSales.銷售毛利率",
+            "id": "field-b3d562d8-0456-5323-8443-cbea84595fc7"
+          }
+        }
+      ],
+      "divider": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
           },
           "selector": {
             "id": "default"
+          }
+        }
+      ],
+      "referenceLabelLayout": [
+        {
+          "properties": {
+            "style": {
+              "expr": {
+                "Literal": {
+                  "Value": "'sentence'"
+                }
+              }
+            },
+            "arrangement": {
+              "expr": {
+                "Literal": {
+                  "Value": "'rows'"
+                }
+              }
+            }
           }
         }
       ]

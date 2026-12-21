@@ -25,7 +25,7 @@ PBI = ROOT / "pbi"
 OUT = ROOT / "powerbi"
 NAME = "AWFinanceSales"
 DATA_FOLDER = r"C:\path\to\aw-finance-sales\pbi" + "\\"
-CN_TABLES = ("損益科目", "財務期間", "報表列")
+CN_TABLES = ("損益科目", "財務期間", "報表列", "預算橋")
 
 
 def daxq(dax: str) -> str:
@@ -165,40 +165,10 @@ RELATIONSHIPS = [
 SORT_BY = {("財務期間", "會計年度"): "年度序", ("財務期間", "期間"): "期間序"}
 HIDDEN_EXTRA = {("損益科目", "上層鍵"), ("損益科目", "路徑")}
 
-MONEY = r"\$#,0;-\$#,0;\$0"   # 完整金額；卡片和圖表標籤在報表裡用「顯示單位：百萬」縮成 $39.96M
+MONEY = r"\$#,0;(\$#,0);\$0"   # 完整金額，負數加括號；卡片、圖表標籤在報表裡用「顯示單位：百萬」
 MONEY_K = MONEY
 PCT = "0.0%;-0.0%;0.0%"
 PCT_SIGNED = "+0.0%;-0.0%;0.0%"
-GOOD, BAD, NEUTRAL = "#107C10", "#D13438", "#605E5C"
-
-
-def delta_text(m: str, good_when_up: bool = True) -> list[tuple[str, str, str, str]]:
-    """KPI 卡片的「較去年 +26.6%　有利」和顏色。顏色之外再寫「有利／不利」：紅綠色在綠色弱的人眼中差異只有 7.2，不能只靠顏色。"""
-    sign = "" if good_when_up else "-"
-    return [(f"{m} 較去年", f"""VAR ly = [{m} 去年]
-VAR g = DIVIDE ( [{m}] - ly, ly )
-VAR f = {sign}g
-RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較",
-    "較去年 " & FORMAT ( g, "+0.0%;-0.0%;0.0%" ) & IF ( f > 0, "　有利", IF ( f < 0, "　不利", "" ) ) )""", "", "KPI 卡片的比較文字"),
-            (f"{m} 較去年 顏色", f"""VAR ly = [{m} 去年]
-VAR f = {sign}DIVIDE ( [{m}] - ly, ly )
-RETURN IF ( ISBLANK ( ly ) || f = 0, "{NEUTRAL}", IF ( f > 0, "{GOOD}", "{BAD}" ) )""", "", "")]
-
-
-def ratio_text(m: str) -> list[tuple[str, str, str, str]]:
-    """比率類 KPI（毛利率、營業利益率）：和去年差幾個百分點，越高越有利。"""
-    return [(f"{m} 較去年", f"""VAR ly = [{m} 去年]
-VAR d = [{m}] - ly
-RETURN IF ( ISBLANK ( ly ), "沒有前一年可比較",
-    "去年 " & FORMAT ( ly, "0.0%" ) & IF ( d > 0, "　有利", IF ( d < 0, "　不利", "" ) ) )""", "", ""),
-            (f"{m} 較去年 顏色", f"""VAR ly = [{m} 去年]
-VAR d = [{m}] - ly
-RETURN IF ( ISBLANK ( ly ) || d = 0, "{NEUTRAL}", IF ( d > 0, "{GOOD}", "{BAD}" ) )""", "", "")]
-
-
-def last_year(m: str) -> str:
-    return f"""VAR y = MAX ( 財務期間[年度序] )
-RETURN CALCULATE ( [{m}], REMOVEFILTERS ( 財務期間[會計年度] ), 財務期間[年度序] = y - 1 )"""
 
 
 KPI = {"營業收入淨額": 50, "毛利": 49, "營業費用": 58, "營業利益": 48, "本期淨利": 47}
@@ -247,20 +217,9 @@ RETURN CALCULATE ( [預算], REMOVEFILTERS ( 財務期間[期間], 財務期間[
           ("預算差異率", "DIVIDE ( [預算差異], ABS ( [預算] ) )", PCT_SIGNED, ""),
           ("差異有利", "SIGN ( [預算差異] ) * SELECTEDVALUE ( 報表列[對淨利方向] )", "0",
            "差異對淨利是否有利：收入多是有利，費用多是不利")]
-    m += delta_text("營業收入淨額") + delta_text("營業費用", good_when_up=False) + delta_text("營業利益") \
-        + delta_text("本期淨利") + ratio_text("毛利率") + ratio_text("營業利益率")
-    m += [("損益差異 顏色", f"""VAR d = [損益金額 差異]
-VAR s = SELECTEDVALUE ( 報表列[對淨利方向] )
-RETURN IF ( ISBLANK ( d ) || d = 0, "{NEUTRAL}", IF ( d * s > 0, "{GOOD}", "{BAD}" ) )""", "", "損益表差異欄的字色：對淨利有利綠、不利紅"),
-          ("預算差異 顏色", f"""VAR d = [預算差異]
-VAR s = SELECTEDVALUE ( 報表列[對淨利方向] )
-RETURN IF ( ISBLANK ( d ) || d = 0, "{NEUTRAL}", IF ( d * s > 0, "{GOOD}", "{BAD}" ) )""", "", ""),
-          ("損益差異 評估", """VAR d = [損益金額 差異]
-VAR s = SELECTEDVALUE ( 報表列[對淨利方向] )
-RETURN IF ( ISBLANK ( d ) || d = 0, BLANK (), IF ( d * s > 0, "有利", "不利" ) )""", "", "表格的「影響」欄：顏色之外再用文字說明"),
-          ("預算差異 評估", """VAR d = [預算差異]
-VAR s = SELECTEDVALUE ( 報表列[對淨利方向] )
-RETURN IF ( ISBLANK ( d ) || d = 0, BLANK (), IF ( d * s > 0, "有利", "不利" ) )""", "", ""),
+    m += [("損益差異 影響", "[損益金額 差異] * SELECTEDVALUE ( 報表列[對淨利方向] )", MONEY,
+           "差異換算成對淨利的影響：正數有利、負數不利（費用增加是負數）。表格裡的藍、橘長條畫的是這個"),
+          ("預算差異 影響", "[預算差異] * SELECTEDVALUE ( 報表列[對淨利方向] )", MONEY, ""),
           ("損益表 重點", """VAR fy = SELECTEDVALUE ( 財務期間[會計年度] )
 VAR g = [營業收入淨額 年增率]
 VAR ge = [營業費用 年增率]
@@ -276,13 +235,26 @@ VAR ex = CALCULATE ( [預算差異率], 報表列[科目鍵] = 58 )
 RETURN "營業利益只達成預算的 " & FORMAT ( op, "0.0%" )
     & "：營收比預算" & IF ( rev < 0, "少 ", "多 " ) & FORMAT ( ABS ( rev ), "0.0%" )
     & "，營業費用比預算" & IF ( ex < 0, "少 ", "多 " ) & FORMAT ( ABS ( ex ), "0.0%" )""", "", "預算頁的標題"),
+          ("橋 影響", """VAR s = SELECTEDVALUE ( 預算橋[順序] )
+VAR k = SELECTEDVALUE ( 預算橋[科目鍵] )
+RETURN IF ( s >= 2 && s <= 4, CALCULATE ( [預算差異 影響], 報表列[科目鍵] = k ) )""", MONEY,
+           "預算橋中間三步：營收、銷貨成本、營業費用的差異對營業利益的影響"),
+          ("橋 前一步累計", """VAR s = SELECTEDVALUE ( 預算橋[順序] )
+VAR budget_op = CALCULATE ( [預算], 報表列[科目鍵] = 48 )
+VAR prior = SUMX ( FILTER ( ALL ( 預算橋 ), 預算橋[順序] >= 2 && 預算橋[順序] < s ),
+    VAR k = 預算橋[科目鍵] RETURN CALCULATE ( [預算差異 影響], 報表列[科目鍵] = k ) )
+RETURN budget_op + prior""", MONEY, "變數不要叫 start、before：都是 DAX 的保留字，會整個量值語法錯誤"),
+          ("橋 基底", """VAR d = [橋 影響]
+VAR c = [橋 前一步累計]
+RETURN IF ( NOT ISBLANK ( d ), MIN ( c, c + d ) )""", MONEY,
+           "堆疊柱狀圖底下看不見的那一段，把差異的柱子抬到對的高度"),
+          ("橋 預算或實際", """VAR s = SELECTEDVALUE ( 預算橋[順序] )
+RETURN SWITCH ( s, 1, CALCULATE ( [預算], 報表列[科目鍵] = 48 ), 5, CALCULATE ( [實際（預算範圍）], 報表列[科目鍵] = 48 ) )""",
+           MONEY, "預算橋頭尾的灰色柱子：預算營業利益、實際營業利益"),
+          ("橋 有利", "VAR d = [橋 影響] RETURN IF ( d > 0, d )", MONEY, ""),
+          ("橋 不利", "VAR d = [橋 影響] RETURN IF ( d < 0, -d )", r"-\$#,0;-\$#,0;\$0", "不利的差異畫成往下的柱子，標籤加負號"),
           ("報表列 底色", 'IF ( SELECTEDVALUE ( 報表列[縮排] ) = 0, "#F3F4F6", "#FFFFFF" )', "", "主要科目（沒有縮排的列）上淺灰底"),
-          ("預算達成", f"""VAR b = [預算]
-VAR f = [差異有利]
-RETURN IF ( ISBLANK ( b ), BLANK (), "預算 " & FORMAT ( b / 1000000, "$#,0.00" ) & "M　差異 "
-    & FORMAT ( [預算差異率], "+0.0%;-0.0%;0.0%" ) & IF ( f > 0, "　有利", IF ( f < 0, "　不利", "" ) ) )""", "",
-           "預算頁 KPI 下方的文字。不寫「達成 108.8%」：費用超出預算是不利，「達成」會讓人以為是好事"),
-          ("預算達成 顏色", f'IF ( [差異有利] > 0, "{GOOD}", IF ( [差異有利] < 0, "{BAD}", "{NEUTRAL}" ) )', "", "")]
+          ]
     return m
 
 
@@ -304,7 +276,7 @@ RETURN y & " 年銷售額較去年 " & FORMAT ( [銷售額 年增率], "+0.0%;-0
     & "：網路 " & FORMAT ( web, "+0.0%;-0.0%" ) & "、經銷 " & FORMAT ( rs, "+0.0%;-0.0%" ) & "（經銷只到 2013 年 11 月）"
 """, "",
      "銷售頁的標題"),
-] + delta_text("銷售額") + delta_text("銷售數量") + ratio_text("銷售毛利率")
+]
 QUOTA_MEASURES = [
     ("配額", "SUM ( FactSalesQuota[SalesAmountQuota] )", MONEY_K, ""),
     ("配額期間實際", """SUMX (
@@ -315,13 +287,15 @@ QUOTA_MEASURES = [
     ("業務員數", "COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), NOT ISBLANK ( [配額] ) ) )", "0", ""),
     ("達成人數", "COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), [配額達成率] >= 1 ) )", "0", "配額達成率 100% 以上的業務員"),
     ("達成人數 文字", '"共 " & [業務員數] & " 位業務員"', "", ""),
-    ("配額達成率 顏色", f'IF ( ISBLANK ( [配額達成率] ), "{NEUTRAL}", IF ( [配額達成率] >= 1, "{GOOD}", "{BAD}" ) )', "", ""),
+    ("配額差額", "[配額期間實際] - [配額]", MONEY, "實際減配額：正數超過配額（藍），負數未達（橘）"),
     ("配額 重點", """VAR y = SELECTEDVALUE ( DimDate[CalendarYear] )
 RETURN y & " 年 " & [業務員數] & " 位業務員中 " & [達成人數] & " 位達成配額，整體達成率 " & FORMAT ( [配額達成率], "0.0%" )""",
      "", "業務配額頁的標題"),
-    ("配額達成率 文字", f'"配額 " & FORMAT ( [配額] / 1000, "$#,0" ) & "K　實際 " & FORMAT ( [配額期間實際] / 1000, "$#,0" ) & "K"', "", ""),
 ]
 MEASURES = {"FactFinance": finance_measures(), "FactSales": SALES_MEASURES, "FactSalesQuota": QUOTA_MEASURES}
+
+BRIDGE_DAX = """DATATABLE ( "順序", INTEGER, "項目", STRING, "科目鍵", INTEGER,
+    { { 1, "預算", 48 }, { 2, "營收", 50 }, { 3, "銷貨成本", 55 }, { 4, "營業費用", 58 }, { 5, "實際", 48 } } )"""
 
 REPORT_ROWS_DAX = """SELECTCOLUMNS ( 損益科目, "科目鍵", 損益科目[科目鍵], "科目", 損益科目[科目],
     "對淨利方向", 損益科目[對淨利方向], "報表順序", 損益科目[報表順序],
@@ -388,6 +362,9 @@ def table_tmdl(name: str, m: str, cols: list[tuple[str, str]]) -> str:
                 f"\t\tlineageTag: {tag(name, '年季')}", "\t\tsummarizeBy: none", "\t\tsortByColumn: 年季序", "",
                 "\tcolumn 年季序 = DimDate[CalendarYear] * 10 + DimDate[CalendarQuarter]", "\t\tdataType: int64",
                 "\t\tisHidden", f"\t\tlineageTag: {tag(name, '年季序')}", "\t\tsummarizeBy: none", ""]
+    if name == "DimOrganization":
+        out += ["\tcolumn 組織簡稱 = SUBSTITUTE ( DimOrganization[組織], \"美國\", \"\" )", "\t\tdataType: string",
+                f"\t\tlineageTag: {tag(name, '組織簡稱')}", "\t\tsummarizeBy: none", ""]
     if name == "DimEmployee":
         out += ["\tcolumn 職稱 =",
                 "\t\t\tSWITCH ( DimEmployee[Title], \"Sales Representative\", \"業務代表\",",
@@ -410,6 +387,17 @@ def report_rows_tmdl() -> str:
             c += "\n\t\tsortByColumn: 報表順序"
         out += [c, ""]
     out += ["\tpartition 報表列 = calculated", "\t\tmode: import", "\t\tsource =", indent(daxq(REPORT_ROWS_DAX), 3), ""]
+    return "\n".join(out)
+
+
+def bridge_tmdl() -> str:
+    out = ["table 預算橋", f"\tlineageTag: {tag('預算橋')}", ""]
+    for col, dt in [("順序", "int64"), ("項目", "string"), ("科目鍵", "int64")]:
+        c = column_tmdl("預算橋", col, dt, calc_table=True)
+        if col == "項目":
+            c += "\n\t\tsortByColumn: 順序"
+        out += [c, ""]
+    out += ["\tpartition 預算橋 = calculated", "\t\tmode: import", "\t\tsource =", indent(BRIDGE_DAX, 3), ""]
     return "\n".join(out)
 
 
@@ -466,13 +454,14 @@ def build_model():
     d = sm / "definition"
     write(d / "database.tmdl", "database\n\tcompatibilityLevel: 1600\n")
     tables = loaded_tables()
-    names = list(tables) + ["報表列"]
+    names = list(tables) + ["報表列", "預算橋"]
     write(d / "model.tmdl", model_tmdl(names))
     write(d / "expressions.tmdl", expressions_tmdl())
     write(d / "relationships.tmdl", relationships_tmdl())
     for name, (m, cols) in tables.items():
         write(d / "tables" / f"{name}.tmdl", table_tmdl(name, m, cols))
     write(d / "tables" / "報表列.tmdl", report_rows_tmdl())
+    write(d / "tables" / "預算橋.tmdl", bridge_tmdl())
     for r, text in roles_tmdl().items():
         write(d / "roles" / f"{r}.tmdl", text)
 

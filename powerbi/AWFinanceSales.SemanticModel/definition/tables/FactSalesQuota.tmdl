@@ -2,7 +2,7 @@ table FactSalesQuota
 	lineageTag: f2c4e813-5be0-575a-91dd-382d06a5f8f1
 
 	measure '配額' = SUM ( FactSalesQuota[SalesAmountQuota] )
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: ba646655-2b67-54d5-bc4b-60b92b2942b7
 
 	/// 只算有配額的那幾季：2013 年的配額只到 Q3，直接用年度的經銷銷售額會多算 Q4
@@ -11,7 +11,7 @@ table FactSalesQuota
 			    SUMMARIZE ( FactSalesQuota, DimEmployee[EmployeeKey], DimDate[CalendarYear], DimDate[CalendarQuarter] ),
 			    CALCULATE ( [經銷銷售額] )
 			)
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 43d6dcf8-4533-5e11-9246-d6298dbd9134
 
 	measure '配額達成率' = DIVIDE ( [配額期間實際], [配額] )
@@ -30,17 +30,16 @@ table FactSalesQuota
 	measure '達成人數 文字' = "共 " & [業務員數] & " 位業務員"
 		lineageTag: 839800d9-1a88-520c-b2f6-268759bbb889
 
-	measure '配額達成率 顏色' = IF ( ISBLANK ( [配額達成率] ), "#605E5C", IF ( [配額達成率] >= 1, "#107C10", "#D13438" ) )
-		lineageTag: 3b6c831f-d300-5dd6-853e-507e7eed8e43
+	/// 實際減配額：正數超過配額（藍），負數未達（橘）
+	measure '配額差額' = [配額期間實際] - [配額]
+		formatString: \$#,0;(\$#,0);\$0
+		lineageTag: e1919be6-6b03-5690-ac0e-cb9f39c85ee9
 
 	/// 業務配額頁的標題
 	measure '配額 重點' =
 			VAR y = SELECTEDVALUE ( DimDate[CalendarYear] )
 			RETURN y & " 年 " & [業務員數] & " 位業務員中 " & [達成人數] & " 位達成配額，整體達成率 " & FORMAT ( [配額達成率], "0.0%" )
 		lineageTag: fbaac62b-77e7-562f-9922-aa11da6a1a58
-
-	measure '配額達成率 文字' = "配額 " & FORMAT ( [配額] / 1000, "$#,0" ) & "K　實際 " & FORMAT ( [配額期間實際] / 1000, "$#,0" ) & "K"
-		lineageTag: ab233d07-9048-5d0a-ba8f-b13340bcad0a
 
 	column SalesQuotaKey
 		dataType: int64
@@ -77,7 +76,7 @@ table FactSalesQuota
 
 	column SalesAmountQuota
 		dataType: double
-		formatString: \$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: d67deca5-f72a-5c90-8f95-0b0130f6dbae
 		summarizeBy: sum
 		sourceColumn: SalesAmountQuota

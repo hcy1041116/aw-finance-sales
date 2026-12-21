@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "bud_dept",
   "position": {
-    "x": 648,
+    "x": 960,
     "y": 488,
     "z": 27000,
     "width": 296,
@@ -42,12 +42,12 @@
                       "Entity": "FactFinance"
                     }
                   },
-                  "Property": "預算差異"
+                  "Property": "預算差異 影響"
                 }
               },
-              "queryRef": "FactFinance.預算差異",
-              "nativeQueryRef": "預算差異",
-              "displayName": "差異"
+              "queryRef": "FactFinance.預算差異 影響",
+              "nativeQueryRef": "預算差異 影響",
+              "displayName": "對營業利益的影響"
             }
           ]
         }
@@ -62,10 +62,10 @@
                     "Entity": "FactFinance"
                   }
                 },
-                "Property": "預算差異"
+                "Property": "預算差異 影響"
               }
             },
-            "direction": "Descending"
+            "direction": "Ascending"
           }
         ],
         "isDefaultSort": false
@@ -80,13 +80,54 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "FactFinance"
+                    "FillRule": {
+                      "Input": {
+                        "Measure": {
+                          "Expression": {
+                            "SourceRef": {
+                              "Entity": "FactFinance"
+                            }
+                          },
+                          "Property": "預算差異 影響"
                         }
                       },
-                      "Property": "預算差異 顏色"
+                      "FillRule": {
+                        "linearGradient3": {
+                          "min": {
+                            "color": {
+                              "Literal": {
+                                "Value": "'#E66C37'"
+                              }
+                            }
+                          },
+                          "mid": {
+                            "color": {
+                              "Literal": {
+                                "Value": "'#FAFAFA'"
+                              }
+                            },
+                            "value": {
+                              "Literal": {
+                                "Value": "0D"
+                              }
+                            }
+                          },
+                          "max": {
+                            "color": {
+                              "Literal": {
+                                "Value": "'#118DFF'"
+                              }
+                            }
+                          },
+                          "nullColoringStrategy": {
+                            "strategy": {
+                              "Literal": {
+                                "Value": "'asZero'"
+                              }
+                            }
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -119,7 +160,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'各部門營業費用差異（紅色：超支）'"
+                  "Value": "'各部門費用：對營業利益的影響'"
                 }
               }
             }
@@ -132,7 +173,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'各部門營業費用差異（紅色：超支）'"
+                  "Value": "'各部門費用：對營業利益的影響'"
                 }
               }
             }

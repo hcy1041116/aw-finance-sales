@@ -64,3 +64,15 @@
 - 現象：用形狀放一句綁量值的結論，第一次顯示成藍底白字；把填色關掉之後，外面還有一圈細框。
 - 原因：形狀預設會填主題的第一個顏色，也有外框。`fill`、`outline` 的 `show: false` 只寫在 `{"id": "default"}` 那一筆時沒有生效（實測）。
 - 做法：填色設成頁面底色、透明度 100；外框在沒有 selector 和 `default` 兩筆都寫 `show: false`、透明度 100。文字的 `show` 放在沒有 selector 的那一筆，綁量值的文字放在 `default` 那一筆。
+
+## 2026-12-22 DAX 變數取名 start、before，整個量值語法錯誤
+
+- 現象：預算橋的量值寫 `VAR start = ...`、`VAR before = ...`，畫面顯示「Something's wrong with one or more fields」，查詢得到 `Failed to resolve name 'SYNTAXERROR'`；用到它的量值也一起壞掉。
+- 原因：`START`、`BEFORE` 是 DAX 的保留字（查詢語法的 `START AT`、視窗函數）。用 `DEFINE MEASURE` 在查詢裡單獨編譯，才看到真正的錯誤：`The syntax for 'before' is incorrect`。
+- 做法：變數改名 `budget_op`、`prior`。量值出錯時，先用 `DEFINE MEASURE 表[__t] = ... EVALUATE ROW(...)` 單獨編譯，拿到行號和原因。
+
+## 2026-12-22 卡片參考標籤的屬性名稱要查 Power BI 的主題 schema
+
+- 現象：參考標籤的標題設了 `text`、`titleText` 都沒有生效，顯示的還是量值全名；`backgroundShow: false` 寫在視覺效果上，灰底還在。
+- 原因：Microsoft 的報表設計文件沒有列這些屬性。正確名稱在 Power BI 的主題 schema（`reportThemeSchema-2.160.json` 的 `visual-cardVisual`）：自訂標題要 `titleContentType: custom` 加 `titleText`；值的格式是 `valueFontSize` 這類 `value` 前綴。
+- 做法：PBIR 的格式屬性不確定時，先查主題 schema，再看官方範例（微軟 GitHub 的 2026 範例 `.pbix` 解壓縮後就是 PBIR）。參考標籤的灰底改在主題的 `cardVisual.referenceLabel` 關掉才有效。

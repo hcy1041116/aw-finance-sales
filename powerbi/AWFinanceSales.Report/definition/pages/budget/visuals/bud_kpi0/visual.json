@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "FactFinance.實際（預算範圍）",
-              "nativeQueryRef": "實際（預算範圍）"
+              "nativeQueryRef": "實際（預算範圍）",
+              "displayName": "實際"
             }
           ]
         }
@@ -67,6 +68,22 @@
               "expr": {
                 "Literal": {
                   "Value": "2L"
+                }
+              }
+            }
+          },
+          "selector": {
+            "id": "default"
+          }
+        }
+      ],
+      "label": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -124,17 +141,10 @@
           }
         }
       ],
-      "label": [
+      "referenceLabel": [
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
+            "value": {
               "expr": {
                 "Measure": {
                   "Expression": {
@@ -142,36 +152,153 @@
                       "Entity": "FactFinance"
                     }
                   },
-                  "Property": "預算達成"
+                  "Property": "預算"
                 }
               }
             },
-            "fontSize": {
+            "backgroundShow": {
               "expr": {
                 "Literal": {
-                  "Value": "11D"
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 0
+                }
+              }
+            ],
+            "metadata": "FactFinance.實際（預算範圍）",
+            "id": "field-5ea26680-ad25-5c71-916c-85b9ff7dbdcb",
+            "order": 0
+          }
+        },
+        {
+          "properties": {
+            "backgroundShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "referenceLabelTitle": [
+        {
+          "properties": {
+            "titleContentType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'custom'"
                 }
               }
             },
-            "fontColor": {
+            "titleText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'預算'"
+                }
+              }
+            },
+            "titleFontColor": {
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "FactFinance"
-                        }
-                      },
-                      "Property": "預算達成 顏色"
+                    "Literal": {
+                      "Value": "'#605E5C'"
                     }
                   }
+                }
+              }
+            },
+            "titleFontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactFinance.實際（預算範圍）",
+            "id": "field-5ea26680-ad25-5c71-916c-85b9ff7dbdcb"
+          }
+        }
+      ],
+      "referenceLabelValue": [
+        {
+          "properties": {
+            "valueDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "valueFontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#252423'"
+                    }
+                  }
+                }
+              }
+            },
+            "valueFontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactFinance.實際（預算範圍）",
+            "id": "field-5ea26680-ad25-5c71-916c-85b9ff7dbdcb"
+          }
+        }
+      ],
+      "divider": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
           },
           "selector": {
             "id": "default"
+          }
+        }
+      ],
+      "referenceLabelLayout": [
+        {
+          "properties": {
+            "style": {
+              "expr": {
+                "Literal": {
+                  "Value": "'sentence'"
+                }
+              }
+            },
+            "arrangement": {
+              "expr": {
+                "Literal": {
+                  "Value": "'rows'"
+                }
+              }
+            }
           }
         }
       ]
@@ -190,7 +317,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'營業收入淨額 實際'"
+                  "Value": "'營業收入淨額（實際）'"
                 }
               }
             },
@@ -262,7 +389,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'營業收入淨額 實際'"
+                  "Value": "'營業收入淨額（實際）'"
                 }
               }
             }
