@@ -1,0 +1,61 @@
+table DimProduct
+	lineageTag: b58b6c3e-5191-574e-97e5-ef48ef54b99e
+
+	column ProductKey
+		dataType: int64
+		isHidden
+		lineageTag: eb16622a-00b6-5b42-971b-8f94afa9c601
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column EnglishProductName
+		dataType: string
+		lineageTag: 92bfa119-0183-5f79-9de9-27d7a2c10c5f
+		summarizeBy: none
+		sourceColumn: EnglishProductName
+
+	column ProductSubcategoryKey
+		dataType: int64
+		isHidden
+		lineageTag: d88a1e32-46df-578c-ad2a-58d6a5030af4
+		summarizeBy: none
+		sourceColumn: ProductSubcategoryKey
+
+	column '子類別'
+		dataType: string
+		lineageTag: 6805444e-8eb4-5b73-b96e-d93dc5b32b44
+		summarizeBy: none
+		sourceColumn: 子類別
+
+	column ProductCategoryKey
+		dataType: int64
+		isHidden
+		lineageTag: 5f6284dc-7cca-5c07-85c1-edce05e4378b
+		summarizeBy: none
+		sourceColumn: ProductCategoryKey
+
+	column EnglishProductCategoryName
+		dataType: string
+		lineageTag: e8a3d5f9-3ab0-5a33-ba15-99de04ca6679
+		summarizeBy: none
+		sourceColumn: EnglishProductCategoryName
+
+	column '產品類別'
+		dataType: string
+		lineageTag: c49c9985-b6d4-57c3-aaa3-3263f5a7e986
+		summarizeBy: none
+		sourceColumn: 產品類別
+
+	partition DimProduct = m
+		mode: import
+		source =
+			let
+			    WithSub = Table.NestedJoin(DimProductRaw, {"ProductSubcategoryKey"}, DimProductSubcategory, {"ProductSubcategoryKey"}, "sub", JoinKind.LeftOuter),
+			    SubCols = Table.ExpandTableColumn(WithSub, "sub", {"EnglishProductSubcategoryName", "ProductCategoryKey"}),
+			    WithCat = Table.NestedJoin(SubCols, {"ProductCategoryKey"}, DimProductCategory, {"ProductCategoryKey"}, "cat", JoinKind.LeftOuter),
+			    CatCols = Table.ExpandTableColumn(WithCat, "cat", {"EnglishProductCategoryName", "產品類別"}),
+			    Renamed = Table.RenameColumns(CatCols, {{"EnglishProductSubcategoryName", "子類別"}})
+			in
+			    Renamed
+
+	annotation PBI_ResultType = Table

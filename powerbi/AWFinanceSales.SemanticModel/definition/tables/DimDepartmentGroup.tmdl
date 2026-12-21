@@ -1,0 +1,37 @@
+table DimDepartmentGroup
+	lineageTag: f9371dfc-ec84-5887-9426-a21bdd671915
+
+	column DepartmentGroupKey
+		dataType: int64
+		isHidden
+		lineageTag: 9712066a-ff8f-5db3-987b-d5a9f9770d08
+		summarizeBy: none
+		sourceColumn: DepartmentGroupKey
+
+	column DepartmentGroupName
+		dataType: string
+		lineageTag: 5f1df2b5-7bc1-5e5c-94c8-35fd0e196fa5
+		summarizeBy: none
+		sourceColumn: DepartmentGroupName
+
+	column '部門'
+		dataType: string
+		lineageTag: 2b9c226d-a24e-5276-a4fe-2ffe3b0d71af
+		summarizeBy: none
+		sourceColumn: 部門
+
+	partition DimDepartmentGroup = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "DimDepartmentGroup.csv"),
+			                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {
+			        {"DepartmentGroupKey", Int64.Type},
+			        {"DepartmentGroupName", type text},
+			        {"部門", type text}})
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

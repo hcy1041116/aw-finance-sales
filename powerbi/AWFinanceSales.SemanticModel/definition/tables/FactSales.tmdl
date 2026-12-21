@@ -1,0 +1,115 @@
+table FactSales
+	lineageTag: 17b0c957-f1de-5463-be8d-4cc2901d2b66
+
+	measure '銷售額' = SUM ( FactSales[SalesAmount] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: adbe0650-bc97-5a04-ac08-568f3e4b783a
+
+	measure '產品成本' = SUM ( FactSales[TotalProductCost] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: a122782e-bc22-530e-bb68-1db0e99a2c16
+
+	/// 銷售額減產品成本，和損益表的毛利不同口徑
+	measure '銷售毛利' = [銷售額] - [產品成本]
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: b6442e4f-90d5-5659-9694-0de19b63ab09
+
+	measure '銷售毛利率' = DIVIDE ( [銷售毛利], [銷售額] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 2d4cffae-7e92-5767-b5df-600b99b32948
+
+	measure '銷售數量' = SUM ( FactSales[OrderQuantity] )
+		formatString: #,0
+		lineageTag: 21c3808e-a135-533e-9677-c197761177ad
+
+	measure '銷售額 去年' = CALCULATE ( [銷售額], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 11449cc6-a801-52d7-b7a3-80724b3ebca3
+
+	measure '銷售額 年增率' = DIVIDE ( [銷售額] - [銷售額 去年], [銷售額 去年] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 087eac1a-e5f3-5e7f-bfec-5f78dc6d58bf
+
+	measure '經銷銷售額' = CALCULATE ( [銷售額], FactSales[通路] = "經銷" )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 9c97190c-a854-5671-8fb9-eeda5335b1fd
+
+	column ProductKey
+		dataType: int64
+		isHidden
+		lineageTag: c133c47d-262a-5fff-9776-5a22febad848
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column OrderDateKey
+		dataType: int64
+		isHidden
+		lineageTag: 78e71069-8961-57ec-9274-cdeb9a22a0bc
+		summarizeBy: none
+		sourceColumn: OrderDateKey
+
+	column SalesTerritoryKey
+		dataType: int64
+		isHidden
+		lineageTag: ce17645a-f541-5d3d-8f36-a7a0e7d2f668
+		summarizeBy: none
+		sourceColumn: SalesTerritoryKey
+
+	column SalesOrderNumber
+		dataType: string
+		lineageTag: 8cdeabf2-61e2-5c0f-b1a9-6ea36583f996
+		summarizeBy: none
+		sourceColumn: SalesOrderNumber
+
+	column SalesOrderLineNumber
+		dataType: int64
+		lineageTag: de097c39-91dc-54b4-b0f1-b181995acab0
+		summarizeBy: none
+		sourceColumn: SalesOrderLineNumber
+
+	column OrderQuantity
+		dataType: int64
+		lineageTag: 9149f94b-321e-5707-9441-56664d85acfa
+		summarizeBy: sum
+		sourceColumn: OrderQuantity
+
+	column SalesAmount
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: f9ef349c-fe82-5c4a-9a37-27b5e463a4f4
+		summarizeBy: sum
+		sourceColumn: SalesAmount
+
+	column TotalProductCost
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: db0c728a-c3ac-5230-a2fb-fca2a41c993f
+		summarizeBy: sum
+		sourceColumn: TotalProductCost
+
+	column EmployeeKey
+		dataType: int64
+		isHidden
+		lineageTag: d2d72f12-4537-59f2-ba99-d7edb6b8c1e6
+		summarizeBy: none
+		sourceColumn: EmployeeKey
+
+	column '通路'
+		dataType: string
+		lineageTag: 073192d0-78e2-5c60-9177-f76b5efc69af
+		summarizeBy: none
+		sourceColumn: 通路
+
+	partition FactSales = m
+		mode: import
+		source =
+			let
+			    Internet = Table.AddColumn(FactInternetSales, "通路", each "網路", type text),
+			    Reseller = Table.AddColumn(FactResellerSales, "通路", each "經銷", type text),
+			    Combined = Table.Combine({Internet, Reseller}),
+			    // 只有經銷有 EmployeeKey，合併後重新指定型態，才能和 DimEmployee 建關聯
+			    Typed = Table.TransformColumnTypes(Combined, {{"EmployeeKey", Int64.Type}})
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

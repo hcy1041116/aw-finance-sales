@@ -1,0 +1,66 @@
+table DimOrganization
+	lineageTag: 93c5ef75-4c17-5500-acb0-76e57ad82c77
+
+	column OrganizationKey
+		dataType: int64
+		isHidden
+		lineageTag: bd555c7d-ed2e-5f87-8334-c10b8b911847
+		summarizeBy: none
+		sourceColumn: OrganizationKey
+
+	column OrganizationName
+		dataType: string
+		lineageTag: 9e289ff2-8844-5085-8a09-6db74b1feec7
+		summarizeBy: none
+		sourceColumn: OrganizationName
+
+	column CurrencyKey
+		dataType: int64
+		isHidden
+		lineageTag: c0a3d09b-cda3-5a69-8bc0-a9bded6611bf
+		summarizeBy: none
+		sourceColumn: CurrencyKey
+
+	column '幣別'
+		dataType: string
+		lineageTag: a4ec6ee5-8fd8-5704-8c49-17d730128da9
+		summarizeBy: none
+		sourceColumn: 幣別
+
+	column '區域'
+		dataType: string
+		lineageTag: 3f4181bf-0722-528e-bfcc-4cac003f1851
+		summarizeBy: none
+		sourceColumn: 區域
+
+	column '國家'
+		dataType: string
+		lineageTag: da2c7ccb-3fec-5bc8-91bd-818318530c15
+		summarizeBy: none
+		sourceColumn: 國家
+
+	column '組織'
+		dataType: string
+		lineageTag: f844394b-e94c-563c-bf0e-18089b3c2b57
+		summarizeBy: none
+		sourceColumn: 組織
+
+	partition DimOrganization = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "DimOrganization.csv"),
+			                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {
+			        {"OrganizationKey", Int64.Type},
+			        {"OrganizationName", type text},
+			        {"CurrencyKey", Int64.Type},
+			        {"幣別", type text},
+			        {"區域", type text},
+			        {"國家", type text},
+			        {"組織", type text}})
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

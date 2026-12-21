@@ -1,0 +1,134 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "q_reps",
+  "position": {
+    "x": 20,
+    "y": 380,
+    "z": 35000,
+    "width": 1240,
+    "height": 330,
+    "tabOrder": 35000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimEmployee"
+                    }
+                  },
+                  "Property": "業務員"
+                }
+              },
+              "queryRef": "DimEmployee.業務員",
+              "nativeQueryRef": "業務員"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimEmployee"
+                    }
+                  },
+                  "Property": "Title"
+                }
+              },
+              "queryRef": "DimEmployee.Title",
+              "nativeQueryRef": "Title"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactSalesQuota"
+                    }
+                  },
+                  "Property": "配額"
+                }
+              },
+              "queryRef": "FactSalesQuota.配額",
+              "nativeQueryRef": "配額"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactSalesQuota"
+                    }
+                  },
+                  "Property": "配額期間實際"
+                }
+              },
+              "queryRef": "FactSalesQuota.配額期間實際",
+              "nativeQueryRef": "配額期間實際"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactSalesQuota"
+                    }
+                  },
+                  "Property": "配額達成率"
+                }
+              },
+              "queryRef": "FactSalesQuota.配額達成率",
+              "nativeQueryRef": "配額達成率"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "FactSalesQuota"
+                  }
+                },
+                "Property": "配額達成率"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'業務員達成率'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

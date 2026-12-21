@@ -1,0 +1,78 @@
+table FactSalesQuota
+	lineageTag: f2c4e813-5be0-575a-91dd-382d06a5f8f1
+
+	measure '配額' = SUM ( FactSalesQuota[SalesAmountQuota] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: ba646655-2b67-54d5-bc4b-60b92b2942b7
+
+	/// 只算有配額的那幾季：2013 年的配額只到 Q3，直接用年度的經銷銷售額會多算 Q4
+	measure '配額期間實際' =
+			SUMX (
+			    SUMMARIZE ( FactSalesQuota, DimEmployee[EmployeeKey], DimDate[CalendarYear], DimDate[CalendarQuarter] ),
+			    CALCULATE ( [經銷銷售額] )
+			)
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 43d6dcf8-4533-5e11-9246-d6298dbd9134
+
+	measure '配額達成率' = DIVIDE ( [配額期間實際], [配額] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: bbf3247a-c9c1-562b-8877-5764b274d41a
+
+	column SalesQuotaKey
+		dataType: int64
+		isHidden
+		lineageTag: adf836b9-d2f8-5ee0-bcf7-4cb29b81d32c
+		summarizeBy: none
+		sourceColumn: SalesQuotaKey
+
+	column EmployeeKey
+		dataType: int64
+		isHidden
+		lineageTag: 9d93915c-48ae-57aa-9398-b9b09ddab510
+		summarizeBy: none
+		sourceColumn: EmployeeKey
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 2bbaf999-954e-55c2-b556-e0301cca0dc4
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column CalendarYear
+		dataType: int64
+		lineageTag: 4c7a4762-d6a4-5aa5-ad6b-3c3a8f3457f5
+		summarizeBy: none
+		sourceColumn: CalendarYear
+
+	column CalendarQuarter
+		dataType: int64
+		lineageTag: ecffe75a-f10a-51df-8158-9d4468c29638
+		summarizeBy: none
+		sourceColumn: CalendarQuarter
+
+	column SalesAmountQuota
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: d67deca5-f72a-5c90-8f95-0b0130f6dbae
+		summarizeBy: sum
+		sourceColumn: SalesAmountQuota
+
+	partition FactSalesQuota = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "FactSalesQuota.csv"),
+			                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {
+			        {"SalesQuotaKey", Int64.Type},
+			        {"EmployeeKey", Int64.Type},
+			        {"DateKey", Int64.Type},
+			        {"CalendarYear", Int64.Type},
+			        {"CalendarQuarter", Int64.Type},
+			        {"SalesAmountQuota", type number}})
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,58 @@
+table DimEmployee
+	lineageTag: 663e09bf-98f3-5f45-a056-4ccfc297b7e7
+
+	column EmployeeKey
+		dataType: int64
+		isHidden
+		lineageTag: bac9cfb2-2146-5c6c-ab40-61e1999df3b2
+		summarizeBy: none
+		sourceColumn: EmployeeKey
+
+	column FirstName
+		dataType: string
+		lineageTag: b866d99f-0450-5896-8047-e8d9ea007115
+		summarizeBy: none
+		sourceColumn: FirstName
+
+	column LastName
+		dataType: string
+		lineageTag: 3c3702a5-6343-5570-b39f-65a9651a5389
+		summarizeBy: none
+		sourceColumn: LastName
+
+	column Title
+		dataType: string
+		lineageTag: 364e648b-d30c-5786-b9f0-34f626eb955d
+		summarizeBy: none
+		sourceColumn: Title
+
+	column SalesPersonFlag
+		dataType: int64
+		lineageTag: 54989139-1e26-5ec3-b909-dcdbe3f81987
+		summarizeBy: none
+		sourceColumn: SalesPersonFlag
+
+	column '業務員'
+		dataType: string
+		lineageTag: fe127e9e-5c65-59cb-87e0-ed9a1df698ea
+		summarizeBy: none
+		sourceColumn: 業務員
+
+	partition DimEmployee = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "DimEmployee.csv"),
+			                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {
+			        {"EmployeeKey", Int64.Type},
+			        {"FirstName", type text},
+			        {"LastName", type text},
+			        {"Title", type text},
+			        {"SalesPersonFlag", Int64.Type},
+			        {"業務員", type text}})
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

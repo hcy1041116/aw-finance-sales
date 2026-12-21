@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "s_kpi3",
+  "position": {
+    "x": 950,
+    "y": 100,
+    "z": 27000,
+    "width": 300,
+    "height": 100,
+    "tabOrder": 27000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactSales"
+                    }
+                  },
+                  "Property": "銷售數量"
+                }
+              },
+              "queryRef": "FactSales.銷售數量",
+              "nativeQueryRef": "銷售數量",
+              "displayName": "銷售數量"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

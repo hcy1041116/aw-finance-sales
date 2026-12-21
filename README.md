@@ -62,6 +62,9 @@ check_pbi_model.py：以 pandas 照 DAX 公式重算 ◄───────┘
 | `check_pbi_model.py` | 照 `docs/powerbi.md` 的 Power Query 步驟與 DAX 量值，以 pandas 重算 57 個數字並與儀表板比對 |
 | `checks/page_values_*.json` | 從儀表板頁面讀出的數字（預設篩選、FY2012 北美） |
 | `docs/powerbi.md` | Power BI 建置文件：Power Query、模型、DAX、頁面、RLS、發布 |
+| `powerbi/` | Power BI 專案（`.pbip`）：語意模型（TMDL）和 5 頁報表（PBIR）。資料快取不進 repo，打開後按「重新整理」 |
+| `scripts/build_pbip.py` | 照 `docs/powerbi.md` 產生 `powerbi/` 的初版（一次性） |
+| `scripts/check_powerbi.py` | 連到開著的 Power BI Desktop，用模型裡的 DAX 量值和儀表板數字比對 116 項 |
 | `tests/` | 對帳測試：筆數、金額合計、損益恆等式、預算範圍、維度鍵完整性 |
 
 ---
@@ -95,7 +98,8 @@ uv run pytest -q             # 對帳測試
 ## 驗證
 
 - `tests/`：財務事實表的損益與非損益筆數加總等於 39,409；美國組織換匯後的金額等於原始金額；銷售額合計等於兩張銷售事實表的原始合計；每個會計年度都符合「毛利 = 營收 − 成本」「營業利益 = 毛利 − 費用」「淨利 = 營業利益 + 營業外收支 − 所得稅」；所有事實表的日期鍵與產品鍵都對得到維度表。
-- `check_pbi_model.py`：Power BI 文件中的量值邏輯（父子科目加總、會計年度去年、預算範圍、SAMEPERIODLASTYEAR、配額期間實際）以 pandas 重算 57 個數字，和儀表板顯示的數字一致。這只驗證公式邏輯；DAX 語法與 Power BI 操作仍需在 Power BI Desktop 實際建置時核對。
+- Power BI：`powerbi/` 的專案在 Power BI Desktop 重新整理後，用模型裡實際的 DAX 量值和儀表板頁面的數字比對 116 項，全部一致（`scripts/check_powerbi.py`，2026-12-22）。
+- `check_pbi_model.py`：Power BI 文件中的量值邏輯（父子科目加總、會計年度去年、預算範圍、SAMEPERIODLASTYEAR、配額期間實際）以 pandas 重算 57 個數字，和儀表板顯示的數字一致。這一層只驗證公式邏輯；DAX 語法由上一條在 Power BI 裡驗證。
 - 儀表板：每個顯示的數字都標記了資料來源，並由測試工具與來源資料逐一比對；另在桌面寬度、窄螢幕和深色模式下截圖檢查版面。
 
 ---

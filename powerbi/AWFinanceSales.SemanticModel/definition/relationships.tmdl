@@ -1,0 +1,43 @@
+relationship 653e1e75-1623-5060-905a-2abddb1f7529
+	fromColumn: FactFinance.DateKey
+	toColumn: '財務期間'.DateKey
+
+relationship f125ae98-b02c-5af9-b825-c02bc03de5b9
+	fromColumn: FactFinance.OrganizationKey
+	toColumn: DimOrganization.OrganizationKey
+
+relationship 6c8a9e2f-faab-5e42-a166-988ee667539e
+	fromColumn: FactFinance.DepartmentGroupKey
+	toColumn: DimDepartmentGroup.DepartmentGroupKey
+
+relationship 211b273b-3083-5d6a-9eb5-50baa7079e50
+	fromColumn: FactFinance.ScenarioKey
+	toColumn: DimScenario.ScenarioKey
+
+relationship 88301aac-fd82-5a35-b68a-7dc9bb3c4524
+	fromColumn: FactFinance.AccountKey
+	toColumn: '損益科目'.'科目鍵'
+
+relationship 302b62c8-401f-5f4b-9b12-d6a403a4f92e
+	fromColumn: FactSales.OrderDateKey
+	toColumn: DimDate.DateKey
+
+relationship b67ab375-b7ac-5aa8-a2cd-2f2ebf2e1ac9
+	fromColumn: FactSales.ProductKey
+	toColumn: DimProduct.ProductKey
+
+relationship f8bbf0fe-c5da-5a07-b438-e2eb7f8ed245
+	fromColumn: FactSales.SalesTerritoryKey
+	toColumn: DimSalesTerritory.SalesTerritoryKey
+
+relationship 308ec98a-660a-575a-b2ef-7cdb4d88d9a8
+	fromColumn: FactSales.EmployeeKey
+	toColumn: DimEmployee.EmployeeKey
+
+relationship 48bc67ac-e149-5ee1-95b5-72e8b5c00c9c
+	fromColumn: FactSalesQuota.DateKey
+	toColumn: DimDate.DateKey
+
+relationship 70b44bfc-96d4-594c-bea9-6e4f5333b334
+	fromColumn: FactSalesQuota.EmployeeKey
+	toColumn: DimEmployee.EmployeeKey

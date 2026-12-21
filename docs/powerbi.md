@@ -4,7 +4,9 @@
 
 分工：Python（`pbi_export.py`）只把官方 CSV 補上表頭、加上中文標籤，並產生兩張需要程式邏輯的維度表。匯率換算、合併事實表、星型模型和所有指標都放在 Power BI 裡做。
 
-> 標記說明：【未實測】表示還沒在 Power BI Desktop 實際操作過，【未查證】表示還沒對照官方文件。DAX 量值的邏輯已用 `check_pbi_model.py` 以 pandas 照公式重算，和儀表板頁面上的 57 個數字比對，全部一致。這只能證明公式的邏輯正確。DAX 和 Power Query M 的語法、Power BI 的操作都還沒在 Desktop 實測，第一次建置時要照第 8 節的驗收數字逐項核對。
+> 實測（2026-12-22，Power BI Desktop 2.161，Microsoft Store 版）：照這份文件的 Power Query、模型、DAX 和頁面，產生 Power BI 專案 `powerbi/AWFinanceSales.pbip`（`scripts/build_pbip.py`），在 Desktop 開啟、重新整理後，用模型裡實際的 DAX 量值和儀表板頁面的數字比對 116 項，全部一致（`uv run scripts/check_powerbi.py`）。實測發現 DAX 的中文表名要加單引號（`'財務期間'[年度序]`），本文件已改正。
+>
+> 標記說明：【未實測】表示還沒在 Power BI Desktop 實際操作過，【未查證】表示還沒對照官方文件。
 
 ## 1. 資料
 
@@ -29,6 +31,15 @@
 - **損益科目**：DimAccount 是父子結構，每個科目有自己的加減號。程式把每個科目一路往上到本期淨利的加減號相乘，得到「對淨利方向」：收入類是 +1，成本費用類是 -1。報表順序讓小計（毛利、營業利益、本期淨利）排在明細的後面。
 
 ## 2. Power Query
+
+實測時和下面寫法不一樣的地方（`powerbi/` 的專案檔用的是這些做法）：
+
+- **每張表明確指定型態**：在查詢裡用 `Table.TransformColumnTypes` 寫出每一欄的型態，不用「偵測資料類型」。合併的兩邊型態不同時（一邊整數、一邊文字），Power Query 不會報錯，只會一列都對不到。
+- **FactFinance 拆成兩個查詢**：`FactFinanceRaw` 只讀檔，`FactFinance` 只做合併。舊版 Power BI Desktop 不允許同一個查詢既讀資料來源、又參照其他查詢（`Formula.Firewall` 錯誤）；2026 年 7 月版之後預設放寬，但拆開在每個版本都能跑。
+- **`DimProductRaw`** 是讀 `DimProduct.csv` 的查詢，不載入模型；攤平後的查詢才叫 DimProduct。
+- **FactSales 合併後再指定 EmployeeKey 為整數**：只有經銷有這一欄。
+- **第一次重新整理會問隱私等級**：資料夾選「組織」（Organizational）。這個設定存在自己電腦的 Power BI 裡，不在專案檔裡，每台電腦第一次都要設。
+- 關掉「自動日期/時間」（檔案 → 選項 → 目前的檔案 → 資料載入）：已經有 DimDate，不需要 Power BI 替每個日期欄位產生隱藏的日期表。
 
 先建立一個文字參數 `DataFolder`，值填 `pbi/` 資料夾的完整路徑，結尾要加 `\`。每張表用同一個模式讀取：
 
@@ -126,7 +137,7 @@ in
 - 損益科目新增計算資料行：
 
 ```DAX
-路徑 = PATH ( 損益科目[科目鍵], 損益科目[上層鍵] )
+路徑 = PATH ( '損益科目'[科目鍵], '損益科目'[上層鍵] )
 ```
 
 本期淨利的上層鍵是空值，`pbi_export.py` 已處理。否則 PATH 會因為找不到上層科目而出錯。
@@ -134,9 +145,9 @@ in
 - 新增一張不建關聯的「報表列」表，當作損益表矩陣的列：
 
 ```DAX
-報表列 = SELECTCOLUMNS ( 損益科目, "科目鍵", 損益科目[科目鍵], "科目", 損益科目[科目],
-                        "對淨利方向", 損益科目[對淨利方向], "報表順序", 損益科目[報表順序],
-                        "縮排", 損益科目[縮排], "小計", 損益科目[小計] )
+報表列 = SELECTCOLUMNS ( '損益科目', "科目鍵", '損益科目'[科目鍵], "科目", '損益科目'[科目],
+                        "對淨利方向", '損益科目'[對淨利方向], "報表順序", '損益科目'[報表順序],
+                        "縮排", '損益科目'[縮排], "小計", '損益科目'[小計] )
 ```
 
 報表列[科目] 依 報表列[報表順序] 排序。
@@ -147,40 +158,40 @@ in
 
 ```DAX
 -- 每一列依「對淨利方向」帶正負號後加總：收入為正，成本費用為負
-_帶號金額 = SUMX ( FactFinance, FactFinance[美元金額] * RELATED ( 損益科目[對淨利方向] ) )
+_帶號金額 = SUMX ( FactFinance, FactFinance[美元金額] * RELATED ( '損益科目'[對淨利方向] ) )
 
 -- 損益表矩陣用：每一列（含小計）都是它底下所有科目的加總，再轉回這一列自己的方向，所以費用顯示為正數
 損益金額 =
-VAR r = SELECTEDVALUE ( 報表列[科目鍵] )
-VAR d = SELECTEDVALUE ( 報表列[對淨利方向] )
+VAR r = SELECTEDVALUE ( '報表列'[科目鍵] )
+VAR d = SELECTEDVALUE ( '報表列'[對淨利方向] )
 RETURN
-    d * CALCULATE ( [_帶號金額], FILTER ( ALL ( 損益科目 ), PATHCONTAINS ( 損益科目[路徑], r ) ) )
+    d * CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], r ) ) )
 
 -- KPI 卡片用：固定科目（50 營業收入淨額、49 毛利、58 營業費用、48 營業利益、47 本期淨利）
-營業收入淨額 = CALCULATE ( [_帶號金額], FILTER ( ALL ( 損益科目 ), PATHCONTAINS ( 損益科目[路徑], 50 ) ) )
-毛利 = CALCULATE ( [_帶號金額], FILTER ( ALL ( 損益科目 ), PATHCONTAINS ( 損益科目[路徑], 49 ) ) )
-營業費用 = - CALCULATE ( [_帶號金額], FILTER ( ALL ( 損益科目 ), PATHCONTAINS ( 損益科目[路徑], 58 ) ) )
-營業利益 = CALCULATE ( [_帶號金額], FILTER ( ALL ( 損益科目 ), PATHCONTAINS ( 損益科目[路徑], 48 ) ) )
-本期淨利 = CALCULATE ( [_帶號金額], FILTER ( ALL ( 損益科目 ), PATHCONTAINS ( 損益科目[路徑], 47 ) ) )
+營業收入淨額 = CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], 50 ) ) )
+毛利 = CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], 49 ) ) )
+營業費用 = - CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], 58 ) ) )
+營業利益 = CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], 48 ) ) )
+本期淨利 = CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], 47 ) ) )
 毛利率 = DIVIDE ( [毛利], [營業收入淨額] )
 營業利益率 = DIVIDE ( [營業利益], [營業收入淨額] )
 
 -- 去年：會計年度不是真的日期，不能用 SAMEPERIODLASTYEAR，改成年度序減 1，並保留期間的篩選
 營業收入淨額 去年 =
-VAR y = MAX ( 財務期間[年度序] )
-RETURN CALCULATE ( [營業收入淨額], REMOVEFILTERS ( 財務期間[會計年度] ), 財務期間[年度序] = y - 1 )
+VAR y = MAX ( '財務期間'[年度序] )
+RETURN CALCULATE ( [營業收入淨額], REMOVEFILTERS ( '財務期間'[會計年度] ), '財務期間'[年度序] = y - 1 )
 營業收入淨額 年增率 = DIVIDE ( [營業收入淨額] - [營業收入淨額 去年], [營業收入淨額 去年] )
 -- 營業費用、營業利益、本期淨利、損益金額的去年和年增率照同樣寫法，例如：
 損益金額 去年 =
-VAR y = MAX ( 財務期間[年度序] )
-RETURN CALCULATE ( [損益金額], REMOVEFILTERS ( 財務期間[會計年度] ), 財務期間[年度序] = y - 1 )
+VAR y = MAX ( '財務期間'[年度序] )
+RETURN CALCULATE ( [損益金額], REMOVEFILTERS ( '財務期間'[會計年度] ), '財務期間'[年度序] = y - 1 )
 損益金額 差異 = [損益金額] - [損益金額 去年]
 損益金額 差異率 = DIVIDE ( [損益金額 差異], ABS ( [損益金額 去年] ) )
 占營收 = DIVIDE ( [損益金額], [營業收入淨額] )
 ```
 
 - 損益表頁加上頁面層級篩選：DimScenario[情境] = 實際。
-- `REMOVEFILTERS ( 財務期間[會計年度] )` 不能省略：交叉分析篩選器篩的是會計年度，只換掉年度序的篩選，會計年度的篩選仍會留下，兩者衝突就會得到空白。
+- `REMOVEFILTERS ( '財務期間'[會計年度] )` 不能省略：交叉分析篩選器篩的是會計年度，只換掉年度序的篩選，會計年度的篩選仍會留下，兩者衝突就會得到空白。
 
 ### 預算
 
@@ -196,14 +207,14 @@ RETURN CALCULATE ( [損益金額], DimScenario[情境] = "實際", KEEPFILTERS (
 
 -- 累計（折線圖 X 軸是期間）：期間依期間序排序，兩欄的篩選都要先移除
 累計 實際（預算範圍） =
-VAR p = MAX ( 財務期間[期間序] )
-RETURN CALCULATE ( [實際（預算範圍）], REMOVEFILTERS ( 財務期間[期間], 財務期間[期間序] ), 財務期間[期間序] <= p )
+VAR p = MAX ( '財務期間'[期間序] )
+RETURN CALCULATE ( [實際（預算範圍）], REMOVEFILTERS ( '財務期間'[期間], '財務期間'[期間序] ), '財務期間'[期間序] <= p )
 累計 預算 =
-VAR p = MAX ( 財務期間[期間序] )
-RETURN CALCULATE ( [預算], REMOVEFILTERS ( 財務期間[期間], 財務期間[期間序] ), 財務期間[期間序] <= p )
+VAR p = MAX ( '財務期間'[期間序] )
+RETURN CALCULATE ( [預算], REMOVEFILTERS ( '財務期間'[期間], '財務期間'[期間序] ), '財務期間'[期間序] <= p )
 預算差異率 = DIVIDE ( [預算差異], ABS ( [預算] ) )
 -- 差異對淨利是否有利：收入多是有利，費用多是不利
-差異有利 = SIGN ( [預算差異] ) * SELECTEDVALUE ( 報表列[對淨利方向] )
+差異有利 = SIGN ( [預算差異] ) * SELECTEDVALUE ( '報表列'[對淨利方向] )
 ```
 
 預算只有 FY2011，範圍是美國五區和加拿大，而且沒有編營業外收支和所得稅，所以預算頁比到營業利益為止。預算頁加上頁面層級篩選：財務期間[會計年度] = FY2011。

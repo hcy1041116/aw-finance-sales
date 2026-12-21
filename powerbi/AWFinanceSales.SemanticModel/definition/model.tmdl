@@ -1,0 +1,29 @@
+model Model
+	culture: zh-TW
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: zh-TW
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["FactFinanceRaw", "FactCurrencyRate", "FactInternetSales", "FactResellerSales", "DimProductRaw", "DimProductSubcategory", "DimProductCategory", "DimOrganization", "DimDepartmentGroup", "DimScenario", "損益科目", "財務期間", "DimDate", "DimSalesTerritory", "DimEmployee", "FactSalesQuota", "FactFinance", "FactSales", "DimProduct", "報表列", "DataFolder"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table DimOrganization
+ref table DimDepartmentGroup
+ref table DimScenario
+ref table '損益科目'
+ref table '財務期間'
+ref table DimDate
+ref table DimSalesTerritory
+ref table DimEmployee
+ref table FactSalesQuota
+ref table FactFinance
+ref table FactSales
+ref table DimProduct
+ref table '報表列'
+
+ref role '北美'
+ref role '歐洲'
+ref role '亞太'

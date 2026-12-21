@@ -1,0 +1,37 @@
+table DimScenario
+	lineageTag: 3bdbc62a-6a47-54c5-9538-344602c2bd94
+
+	column ScenarioKey
+		dataType: int64
+		isHidden
+		lineageTag: cef462bf-494b-5123-ae3d-b16433a2c198
+		summarizeBy: none
+		sourceColumn: ScenarioKey
+
+	column ScenarioName
+		dataType: string
+		lineageTag: 6059e81e-cd41-5ff8-89a2-4ea1b1a097be
+		summarizeBy: none
+		sourceColumn: ScenarioName
+
+	column '情境'
+		dataType: string
+		lineageTag: 07254867-2191-516b-91a7-989a9e14fc0c
+		summarizeBy: none
+		sourceColumn: 情境
+
+	partition DimScenario = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "DimScenario.csv"),
+			                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {
+			        {"ScenarioKey", Int64.Type},
+			        {"ScenarioName", type text},
+			        {"情境", type text}})
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

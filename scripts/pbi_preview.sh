@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# 開發用：重開 Power BI Desktop 打開 powerbi/AWFinanceSales.pbip，停在指定的頁面，重新整理資料，擷取 Power BI 視窗。
+# 用法：scripts/pbi_preview.sh <頁面名稱，例如 pnl> <輸出 png>
+# 只會關掉這支腳本上一次開的 Power BI Desktop（PID 記在 .pbi_preview.pid），不碰使用者自己開的 Power BI。
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+page=$1; out=$2
+WT=$(powershell.exe -NoProfile -Command '$env:TEMP' | tr -d '\r'); W=$(wslpath "$WT")/awpbi
+python3 - "$ROOT" "$page" <<'PY'
+import json, sys, pathlib
+p = pathlib.Path(sys.argv[1]) / "powerbi/AWFinanceSales.Report/definition/pages/pages.json"
+d = json.loads(p.read_text(encoding="utf-8")); d["activePageName"] = sys.argv[2]
+p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+PY
+PIDFILE="$ROOT/.pbi_preview.pid"
+if [ -f "$PIDFILE" ]; then
+  old=$(cat "$PIDFILE")
+  # 只關上一次自己開的那個 PID，而且確認它還是 PBIDesktop
+  powershell.exe -NoProfile -Command "Get-Process -Id $old -ErrorAction SilentlyContinue | ? ProcessName -eq 'PBIDesktop' | Stop-Process -Force" >/dev/null 2>&1 || true
+  sleep 4
+fi
+before=$(powershell.exe -NoProfile -Command "(Get-Process PBIDesktop -ErrorAction SilentlyContinue).Id -join ','" | tr -d '\r')
+powershell.exe -NoProfile -Command "Start-Process 'C:\\path\\to\\aw-finance-sales\\powerbi\\AWFinanceSales.pbip'"
+new=""
+for i in $(seq 1 40); do
+  sleep 5
+  # 新出現、標題是這個專案的 PBIDesktop，就是這次開的
+  new=$(powershell.exe -NoProfile -Command "\$b='$before'.Split(','); (Get-Process PBIDesktop -ErrorAction SilentlyContinue | ? { \$b -notcontains [string]\$_.Id -and \$_.MainWindowTitle -like 'AWFinanceSales*' } | Select -First 1).Id" | tr -d '\r')
+  [ -n "$new" ] && break
+done
+[ -n "$new" ] || { echo "找不到這次開的 Power BI 視窗"; exit 1; }
+echo "$new" > "$PIDFILE"
+sleep 20
+uv run --project "$ROOT" python - <<'PY'
+import sys; sys.path.insert(0, "/path/to/aw-finance-sales/scripts")
+from check_powerbi import run
+print(run("tmsl", '{"refresh":{"type":"full","objects":[{"database":"__DB__"}]}}').strip())
+PY
+sleep 8
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$WT\\awpbi\\winshot.ps1" "$WT\\awpbi\\shot.png" "$new" | tr -d '\r'
+cp "$W/shot.png" "$out"

@@ -1,0 +1,92 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "s_trend",
+  "position": {
+    "x": 20,
+    "y": 210,
+    "z": 28000,
+    "width": 620,
+    "height": 240,
+    "tabOrder": 28000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimDate"
+                    }
+                  },
+                  "Property": "MonthNumberOfYear"
+                }
+              },
+              "queryRef": "DimDate.MonthNumberOfYear",
+              "nativeQueryRef": "MonthNumberOfYear"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactSales"
+                    }
+                  },
+                  "Property": "銷售額"
+                }
+              },
+              "queryRef": "FactSales.銷售額",
+              "nativeQueryRef": "銷售額"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactSales"
+                    }
+                  },
+                  "Property": "銷售額 去年"
+                }
+              },
+              "queryRef": "FactSales.銷售額 去年",
+              "nativeQueryRef": "銷售額 去年"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'每月銷售額'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

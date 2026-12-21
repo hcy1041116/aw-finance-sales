@@ -1,0 +1,66 @@
+table DimDate
+	lineageTag: b9a880c4-b909-5fa1-9d2a-f110042d2678
+	dataCategory: Time
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 1beec3a4-25f3-5146-9264-5623d8a59c36
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column Date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isKey
+		lineageTag: a0305e2a-53f8-5cfe-aaca-ed9cc13e4fde
+		summarizeBy: none
+		sourceColumn: Date
+
+	column MonthNumberOfYear
+		dataType: int64
+		lineageTag: b5033105-f0cb-5d14-9e5b-136f012db260
+		summarizeBy: none
+		sourceColumn: MonthNumberOfYear
+
+	column CalendarQuarter
+		dataType: int64
+		lineageTag: 6ae60c0a-e73f-5850-b632-d593a312dd20
+		summarizeBy: none
+		sourceColumn: CalendarQuarter
+
+	column CalendarYear
+		dataType: int64
+		lineageTag: 89b5acad-61ef-569a-9fc4-567e84dfeb41
+		summarizeBy: none
+		sourceColumn: CalendarYear
+
+	column 年季 = DimDate[CalendarYear] & " Q" & DimDate[CalendarQuarter]
+		dataType: string
+		lineageTag: 9f6200c5-3fea-5bdb-ba1f-8a8838696fd8
+		summarizeBy: none
+		sortByColumn: 年季序
+
+	column 年季序 = DimDate[CalendarYear] * 10 + DimDate[CalendarQuarter]
+		dataType: int64
+		isHidden
+		lineageTag: b9f595c8-c4b2-575a-a70a-9c0617a123da
+		summarizeBy: none
+
+	partition DimDate = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "DimDate.csv"),
+			                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {
+			        {"DateKey", Int64.Type},
+			        {"Date", type date},
+			        {"MonthNumberOfYear", Int64.Type},
+			        {"CalendarQuarter", Int64.Type},
+			        {"CalendarYear", Int64.Type}})
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

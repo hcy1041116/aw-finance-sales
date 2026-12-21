@@ -1,0 +1,92 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "pnl_trend",
+  "position": {
+    "x": 20,
+    "y": 210,
+    "z": 10000,
+    "width": 620,
+    "height": 240,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "財務期間"
+                    }
+                  },
+                  "Property": "期間"
+                }
+              },
+              "queryRef": "財務期間.期間",
+              "nativeQueryRef": "期間"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactFinance"
+                    }
+                  },
+                  "Property": "營業收入淨額"
+                }
+              },
+              "queryRef": "FactFinance.營業收入淨額",
+              "nativeQueryRef": "營業收入淨額"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactFinance"
+                    }
+                  },
+                  "Property": "營業收入淨額 去年"
+                }
+              },
+              "queryRef": "FactFinance.營業收入淨額 去年",
+              "nativeQueryRef": "營業收入淨額 去年"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'各期間營業收入淨額'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

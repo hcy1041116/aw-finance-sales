@@ -1,0 +1,6 @@
+role '北美'
+	modelPermission: read
+
+	tablePermission DimOrganization = [區域] = "北美"
+
+	tablePermission DimSalesTerritory = [區域] = "北美"

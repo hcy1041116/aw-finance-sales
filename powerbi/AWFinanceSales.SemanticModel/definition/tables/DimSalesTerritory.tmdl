@@ -1,0 +1,58 @@
+table DimSalesTerritory
+	lineageTag: 6dd6616f-35c5-5008-8b39-1d3f2ea5d8d8
+
+	column SalesTerritoryKey
+		dataType: int64
+		isHidden
+		lineageTag: 5793faa7-68a9-58a3-85dd-8d5bea201326
+		summarizeBy: none
+		sourceColumn: SalesTerritoryKey
+
+	column SalesTerritoryRegion
+		dataType: string
+		lineageTag: 70088cd0-b0bf-51a8-9877-fb423dcd670d
+		summarizeBy: none
+		sourceColumn: SalesTerritoryRegion
+
+	column SalesTerritoryCountry
+		dataType: string
+		lineageTag: b3c923b5-447d-5732-9ebe-cb51f146ac0a
+		summarizeBy: none
+		sourceColumn: SalesTerritoryCountry
+
+	column SalesTerritoryGroup
+		dataType: string
+		lineageTag: bf5855b3-8a8c-502c-915f-bcb8f3766eda
+		summarizeBy: none
+		sourceColumn: SalesTerritoryGroup
+
+	column '區域'
+		dataType: string
+		lineageTag: 6e366cd3-f12f-5866-beaf-62d1d3882ea8
+		summarizeBy: none
+		sourceColumn: 區域
+
+	column '國家'
+		dataType: string
+		lineageTag: 2fec6176-5777-5bfa-944f-09aaea5a1c83
+		summarizeBy: none
+		sourceColumn: 國家
+
+	partition DimSalesTerritory = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "DimSalesTerritory.csv"),
+			                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {
+			        {"SalesTerritoryKey", Int64.Type},
+			        {"SalesTerritoryRegion", type text},
+			        {"SalesTerritoryCountry", type text},
+			        {"SalesTerritoryGroup", type text},
+			        {"區域", type text},
+			        {"國家", type text}})
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

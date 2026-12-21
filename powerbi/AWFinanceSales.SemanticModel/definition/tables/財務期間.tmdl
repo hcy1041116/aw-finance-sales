@@ -1,0 +1,53 @@
+table '財務期間'
+	lineageTag: b346aafd-0e29-5aaa-9082-64cc3257f0f3
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 32436d02-e577-59c1-8f07-7a5be55643f4
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column '會計年度'
+		dataType: string
+		lineageTag: 034fdc96-9cdb-52a1-8f89-e5b53fc66966
+		summarizeBy: none
+		sourceColumn: 會計年度
+		sortByColumn: '年度序'
+
+	column '期間'
+		dataType: string
+		lineageTag: ebedd53f-ad60-51af-a34e-1d26ceee694e
+		summarizeBy: none
+		sourceColumn: 期間
+		sortByColumn: '期間序'
+
+	column '年度序'
+		dataType: int64
+		lineageTag: 94d78b0c-0d25-5ab3-b667-1c2d442eba58
+		summarizeBy: none
+		sourceColumn: 年度序
+
+	column '期間序'
+		dataType: int64
+		lineageTag: 37446899-cdf2-54cb-9c77-dc36be8c1839
+		summarizeBy: none
+		sourceColumn: 期間序
+
+	partition '財務期間' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "財務期間.csv"),
+			                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {
+			        {"DateKey", Int64.Type},
+			        {"會計年度", type text},
+			        {"期間", type text},
+			        {"年度序", Int64.Type},
+			        {"期間序", Int64.Type}})
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,124 @@
+expression DataFolder = "C:\path\to\aw-finance-sales\pbi\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: f7833862-0759-590d-ac84-ad2aa7b7e86a
+
+	annotation PBI_ResultType = Text
+
+expression FactFinanceRaw =
+		let
+		    Source = Csv.Document(File.Contents(DataFolder & "FactFinance.csv"),
+		                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Typed = Table.TransformColumnTypes(Promoted, {
+		        {"FinanceKey", Int64.Type},
+		        {"DateKey", Int64.Type},
+		        {"OrganizationKey", Int64.Type},
+		        {"DepartmentGroupKey", Int64.Type},
+		        {"ScenarioKey", Int64.Type},
+		        {"AccountKey", Int64.Type},
+		        {"Amount", type number}})
+		in
+		    Typed
+	lineageTag: 29765fae-54c4-5973-96ea-319eea66593f
+
+	annotation PBI_ResultType = Table
+
+expression FactCurrencyRate =
+		let
+		    Source = Csv.Document(File.Contents(DataFolder & "FactCurrencyRate.csv"),
+		                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Typed = Table.TransformColumnTypes(Promoted, {
+		        {"CurrencyKey", Int64.Type},
+		        {"DateKey", Int64.Type},
+		        {"AverageRate", type number}})
+		in
+		    Typed
+	lineageTag: 010d618d-044a-5497-90b0-5c69b04e609d
+
+	annotation PBI_ResultType = Table
+
+expression FactInternetSales =
+		let
+		    Source = Csv.Document(File.Contents(DataFolder & "FactInternetSales.csv"),
+		                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Typed = Table.TransformColumnTypes(Promoted, {
+		        {"ProductKey", Int64.Type},
+		        {"OrderDateKey", Int64.Type},
+		        {"SalesTerritoryKey", Int64.Type},
+		        {"SalesOrderNumber", type text},
+		        {"SalesOrderLineNumber", Int64.Type},
+		        {"OrderQuantity", Int64.Type},
+		        {"SalesAmount", type number},
+		        {"TotalProductCost", type number}})
+		in
+		    Typed
+	lineageTag: 1c69061d-457d-5f07-8711-feb44e2ee776
+
+	annotation PBI_ResultType = Table
+
+expression FactResellerSales =
+		let
+		    Source = Csv.Document(File.Contents(DataFolder & "FactResellerSales.csv"),
+		                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Typed = Table.TransformColumnTypes(Promoted, {
+		        {"ProductKey", Int64.Type},
+		        {"OrderDateKey", Int64.Type},
+		        {"EmployeeKey", Int64.Type},
+		        {"SalesTerritoryKey", Int64.Type},
+		        {"SalesOrderNumber", type text},
+		        {"SalesOrderLineNumber", Int64.Type},
+		        {"OrderQuantity", Int64.Type},
+		        {"SalesAmount", type number},
+		        {"TotalProductCost", type number}})
+		in
+		    Typed
+	lineageTag: 19133f90-d2fb-5ed2-8b55-36d2dcd9c234
+
+	annotation PBI_ResultType = Table
+
+expression DimProductRaw =
+		let
+		    Source = Csv.Document(File.Contents(DataFolder & "DimProduct.csv"),
+		                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Typed = Table.TransformColumnTypes(Promoted, {
+		        {"ProductKey", Int64.Type},
+		        {"EnglishProductName", type text},
+		        {"ProductSubcategoryKey", Int64.Type}})
+		in
+		    Typed
+	lineageTag: ba58257f-1f1b-5caa-9492-d4970c26af36
+
+	annotation PBI_ResultType = Table
+
+expression DimProductSubcategory =
+		let
+		    Source = Csv.Document(File.Contents(DataFolder & "DimProductSubcategory.csv"),
+		                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Typed = Table.TransformColumnTypes(Promoted, {
+		        {"ProductSubcategoryKey", Int64.Type},
+		        {"EnglishProductSubcategoryName", type text},
+		        {"ProductCategoryKey", Int64.Type}})
+		in
+		    Typed
+	lineageTag: 9d9a31c3-5709-5b5b-8ded-3a1ad6728016
+
+	annotation PBI_ResultType = Table
+
+expression DimProductCategory =
+		let
+		    Source = Csv.Document(File.Contents(DataFolder & "DimProductCategory.csv"),
+		                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Typed = Table.TransformColumnTypes(Promoted, {
+		        {"ProductCategoryKey", Int64.Type},
+		        {"EnglishProductCategoryName", type text},
+		        {"產品類別", type text}})
+		in
+		    Typed
+	lineageTag: 2f771a7e-420a-54c1-90e5-2295f3725db9
+
+	annotation PBI_ResultType = Table

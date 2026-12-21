@@ -1,0 +1,86 @@
+table '損益科目'
+	lineageTag: bc98ad2f-d517-5bc8-b178-54cb46ee0696
+
+	column '科目鍵'
+		dataType: int64
+		isHidden
+		lineageTag: 46cb1d7f-0671-5327-b9c0-a02cbcbdd5cb
+		summarizeBy: none
+		sourceColumn: 科目鍵
+
+	column '上層鍵'
+		dataType: int64
+		isHidden
+		lineageTag: 4e822969-9c97-5a8b-89e8-a7bc2e10c3c6
+		summarizeBy: none
+		sourceColumn: 上層鍵
+
+	column '科目'
+		dataType: string
+		lineageTag: 9e03a427-5a01-5796-b4e2-fa93e2e7884d
+		summarizeBy: none
+		sourceColumn: 科目
+
+	column '英文科目'
+		dataType: string
+		lineageTag: 6e2fb76b-ee6d-5297-a530-713f588f803e
+		summarizeBy: none
+		sourceColumn: 英文科目
+
+	column '對淨利方向'
+		dataType: int64
+		lineageTag: ac674c26-375a-5523-a345-a412c29a9106
+		summarizeBy: none
+		sourceColumn: 對淨利方向
+
+	column '報表順序'
+		dataType: int64
+		lineageTag: d2f62ec8-a060-5562-aa4d-5174c05a3c49
+		summarizeBy: none
+		sourceColumn: 報表順序
+
+	column '縮排'
+		dataType: int64
+		lineageTag: 84c6449c-bad1-5a9b-804d-abb1e5db2288
+		summarizeBy: none
+		sourceColumn: 縮排
+
+	column '小計'
+		dataType: boolean
+		lineageTag: 2f592368-47cb-5d75-a421-92b0213461ef
+		summarizeBy: none
+		sourceColumn: 小計
+
+	column '末層'
+		dataType: boolean
+		lineageTag: 4c969eb6-e2ae-5cef-9b1b-369cd7da65b3
+		summarizeBy: none
+		sourceColumn: 末層
+
+	column 路徑 = PATH ( '損益科目'[科目鍵], '損益科目'[上層鍵] )
+		dataType: string
+		isHidden
+		lineageTag: b1d95776-5726-5ebd-a659-2893c6ec4b9f
+		summarizeBy: none
+
+	partition '損益科目' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "損益科目.csv"),
+			                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {
+			        {"科目鍵", Int64.Type},
+			        {"上層鍵", Int64.Type},
+			        {"科目", type text},
+			        {"英文科目", type text},
+			        {"對淨利方向", Int64.Type},
+			        {"報表順序", Int64.Type},
+			        {"縮排", Int64.Type},
+			        {"小計", type logical},
+			        {"末層", type logical}})
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

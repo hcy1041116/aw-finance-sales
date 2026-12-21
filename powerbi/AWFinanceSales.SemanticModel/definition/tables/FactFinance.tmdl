@@ -1,0 +1,247 @@
+table FactFinance
+	lineageTag: 9e2692b0-0615-55b3-825d-591b3b214378
+
+	/// 每一列依對淨利方向帶正負號後加總：收入為正，成本費用為負
+	measure '_帶號金額' = SUMX ( FactFinance, FactFinance[美元金額] * RELATED ( '損益科目'[對淨利方向] ) )
+		isHidden
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: ccfd9e83-4b48-5c4c-97de-4e8c9b6677b2
+
+	/// 損益表矩陣用：每一列是它底下所有科目的加總，再轉回這一列自己的方向
+	measure '損益金額' =
+			VAR r = SELECTEDVALUE ( '報表列'[科目鍵] )
+			VAR d = SELECTEDVALUE ( '報表列'[對淨利方向] )
+			RETURN
+			    d * CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], r ) ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: bae07fd4-b967-5fb6-9797-a1427a3bcd2b
+
+	/// 科目 50 底下所有科目的加總
+	measure '營業收入淨額' = CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], 50 ) ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 5715d4d2-55ca-527e-9d77-e13030f0ee16
+
+	/// 科目 49 底下所有科目的加總
+	measure '毛利' = CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], 49 ) ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: e04d6aa5-3d3f-5f43-a8b2-51e4a2e81a7e
+
+	/// 科目 58 底下所有科目的加總
+	measure '營業費用' = - CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], 58 ) ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: f7b7f107-50b7-5dec-817b-bb9ce8aad08c
+
+	/// 科目 48 底下所有科目的加總
+	measure '營業利益' = CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], 48 ) ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 69f37e5c-46e2-5f7f-92de-419bdf0e57d4
+
+	/// 科目 47 底下所有科目的加總
+	measure '本期淨利' = CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], 47 ) ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 335e33ab-690b-530f-a468-ad43e544feab
+
+	measure '毛利率' = DIVIDE ( [毛利], [營業收入淨額] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f681fafb-17fc-5192-87cc-2e427dba2c09
+
+	measure '營業利益率' = DIVIDE ( [營業利益], [營業收入淨額] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: a1612bbe-3261-5acb-b137-4dd9d94ac130
+
+	/// 會計年度不是真的日期，不能用 SAMEPERIODLASTYEAR：改成年度序減 1，保留期間的篩選
+	measure '營業收入淨額 去年' =
+			VAR y = MAX ( '財務期間'[年度序] )
+			RETURN CALCULATE ( [營業收入淨額], REMOVEFILTERS ( '財務期間'[會計年度] ), '財務期間'[年度序] = y - 1 )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: a9b7ed75-1ad5-5864-ba89-dc88084f4ef1
+
+	measure '營業收入淨額 年增率' = DIVIDE ( [營業收入淨額] - [營業收入淨額 去年], [營業收入淨額 去年] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: c762af3f-8a06-59c5-8388-eb5d66d057d2
+
+	/// 會計年度不是真的日期，不能用 SAMEPERIODLASTYEAR：改成年度序減 1，保留期間的篩選
+	measure '營業費用 去年' =
+			VAR y = MAX ( '財務期間'[年度序] )
+			RETURN CALCULATE ( [營業費用], REMOVEFILTERS ( '財務期間'[會計年度] ), '財務期間'[年度序] = y - 1 )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: be821add-0133-57d6-836f-26a53c684012
+
+	measure '營業費用 年增率' = DIVIDE ( [營業費用] - [營業費用 去年], [營業費用 去年] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 4da97269-d3d8-5750-a271-8dcaddd86cf7
+
+	/// 會計年度不是真的日期，不能用 SAMEPERIODLASTYEAR：改成年度序減 1，保留期間的篩選
+	measure '營業利益 去年' =
+			VAR y = MAX ( '財務期間'[年度序] )
+			RETURN CALCULATE ( [營業利益], REMOVEFILTERS ( '財務期間'[會計年度] ), '財務期間'[年度序] = y - 1 )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: ac7dbc3c-a639-5154-9927-c39cc896e4f3
+
+	measure '營業利益 年增率' = DIVIDE ( [營業利益] - [營業利益 去年], [營業利益 去年] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: bca04123-f90b-598d-8b55-6757c95a5074
+
+	/// 會計年度不是真的日期，不能用 SAMEPERIODLASTYEAR：改成年度序減 1，保留期間的篩選
+	measure '本期淨利 去年' =
+			VAR y = MAX ( '財務期間'[年度序] )
+			RETURN CALCULATE ( [本期淨利], REMOVEFILTERS ( '財務期間'[會計年度] ), '財務期間'[年度序] = y - 1 )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: b8bfd6d2-2011-5630-babf-23b06296513e
+
+	measure '本期淨利 年增率' = DIVIDE ( [本期淨利] - [本期淨利 去年], [本期淨利 去年] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: c87e3aee-5f95-5f79-8385-30d7d3189448
+
+	/// 會計年度不是真的日期，不能用 SAMEPERIODLASTYEAR：改成年度序減 1，保留期間的篩選
+	measure '毛利率 去年' =
+			VAR y = MAX ( '財務期間'[年度序] )
+			RETURN CALCULATE ( [毛利率], REMOVEFILTERS ( '財務期間'[會計年度] ), '財務期間'[年度序] = y - 1 )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 38e166d5-4ebf-5db6-84f9-fdf67c88443f
+
+	/// 會計年度不是真的日期，不能用 SAMEPERIODLASTYEAR：改成年度序減 1，保留期間的篩選
+	measure '營業利益率 去年' =
+			VAR y = MAX ( '財務期間'[年度序] )
+			RETURN CALCULATE ( [營業利益率], REMOVEFILTERS ( '財務期間'[會計年度] ), '財務期間'[年度序] = y - 1 )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 3a893253-db3b-5dc6-96f1-25a0be0032e0
+
+	measure '損益金額 去年' =
+			VAR y = MAX ( '財務期間'[年度序] )
+			RETURN CALCULATE ( [損益金額], REMOVEFILTERS ( '財務期間'[會計年度] ), '財務期間'[年度序] = y - 1 )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 9286e2a4-e682-5a7e-8ad8-866005e44392
+
+	measure '損益金額 差異' = [損益金額] - [損益金額 去年]
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 98ebe299-5e1e-5ec4-a69f-2d70a2ed8033
+
+	measure '損益金額 差異率' = DIVIDE ( [損益金額 差異], ABS ( [損益金額 去年] ) )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 857e6039-8c92-5736-9b2b-c8b8655e7981
+
+	measure '占營收' = DIVIDE ( [損益金額], [營業收入淨額] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 86a4641c-3aa3-52d6-9095-9518dd0e5ecf
+
+	measure '預算' = CALCULATE ( [損益金額], DimScenario[情境] = "預算" )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: d1a15582-a8e6-583c-a93d-06de96681525
+
+	/// 實際只取有編預算的組織（美國五區和加拿大），兩邊才能比較
+	measure '實際（預算範圍）' =
+			VAR orgs = CALCULATETABLE ( VALUES ( FactFinance[OrganizationKey] ), DimScenario[情境] = "預算" )
+			RETURN CALCULATE ( [損益金額], DimScenario[情境] = "實際", KEEPFILTERS ( TREATAS ( orgs, DimOrganization[OrganizationKey] ) ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: c7b9902b-2fec-5a8a-8f27-eda52a211f79
+
+	measure '預算差異' = [實際（預算範圍）] - [預算]
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 97cafb04-c2bf-5d00-a0c8-d7c61d295154
+
+	measure '累計 實際（預算範圍）' =
+			VAR p = MAX ( '財務期間'[期間序] )
+			RETURN CALCULATE ( [實際（預算範圍）], REMOVEFILTERS ( '財務期間'[期間], '財務期間'[期間序] ), '財務期間'[期間序] <= p )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 73508d07-64f8-5f2d-ba96-40cd22717da0
+
+	measure '累計 預算' =
+			VAR p = MAX ( '財務期間'[期間序] )
+			RETURN CALCULATE ( [預算], REMOVEFILTERS ( '財務期間'[期間], '財務期間'[期間序] ), '財務期間'[期間序] <= p )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: b60aedac-26b7-5eec-99f0-a7993fd45167
+
+	measure '預算差異率' = DIVIDE ( [預算差異], ABS ( [預算] ) )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f09cd2e4-349f-5883-9b0a-808e5ec84f8b
+
+	/// 差異對淨利是否有利：收入多是有利，費用多是不利
+	measure '差異有利' = SIGN ( [預算差異] ) * SELECTEDVALUE ( '報表列'[對淨利方向] )
+		formatString: 0
+		lineageTag: cf3bf8be-5dd1-5688-b694-bb03d635334e
+
+	column FinanceKey
+		dataType: int64
+		isHidden
+		lineageTag: be33b363-892a-5c58-a221-7c6c01313a42
+		summarizeBy: none
+		sourceColumn: FinanceKey
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: b0eb906d-e8a9-549a-97f2-7ae768dd30db
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column OrganizationKey
+		dataType: int64
+		isHidden
+		lineageTag: af893734-2d91-54c4-8813-9f2367729f53
+		summarizeBy: none
+		sourceColumn: OrganizationKey
+
+	column DepartmentGroupKey
+		dataType: int64
+		isHidden
+		lineageTag: e61c7805-a680-5438-a08c-49895d0786d2
+		summarizeBy: none
+		sourceColumn: DepartmentGroupKey
+
+	column ScenarioKey
+		dataType: int64
+		isHidden
+		lineageTag: 12ce5559-17bd-55e9-a7a8-d48a350628c8
+		summarizeBy: none
+		sourceColumn: ScenarioKey
+
+	column AccountKey
+		dataType: int64
+		isHidden
+		lineageTag: 129edfbd-49e4-5661-9298-d0b25e1b04ca
+		summarizeBy: none
+		sourceColumn: AccountKey
+
+	column Amount
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 877157c7-bf8f-5439-b86e-444c8539039d
+		summarizeBy: sum
+		sourceColumn: Amount
+
+	column '匯率'
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 65ec6020-aedb-51ea-b042-2e7ddd96d80c
+		summarizeBy: sum
+		sourceColumn: 匯率
+
+	column '美元金額'
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: bcd65fc8-a3e7-568b-ab49-de152ad4370f
+		summarizeBy: sum
+		sourceColumn: 美元金額
+
+	partition FactFinance = m
+		mode: import
+		source =
+			let
+			    Typed = FactFinanceRaw,
+			    // 只留損益科目（資產負債表、統計科目不納入）
+			    PnlOnly = Table.NestedJoin(Typed, {"AccountKey"}, 損益科目, {"科目鍵"}, "acc", JoinKind.Inner),
+			    DropAcc = Table.RemoveColumns(PnlOnly, {"acc"}),
+			    // 組織 → 幣別
+			    WithOrg = Table.NestedJoin(DropAcc, {"OrganizationKey"}, DimOrganization, {"OrganizationKey"}, "org", JoinKind.LeftOuter),
+			    OrgCols = Table.ExpandTableColumn(WithOrg, "org", {"CurrencyKey", "幣別"}),
+			    // 幣別 + 日期 → 當天的平均匯率（1 單位外幣兌多少美元）
+			    WithFx = Table.NestedJoin(OrgCols, {"CurrencyKey", "DateKey"}, FactCurrencyRate, {"CurrencyKey", "DateKey"}, "fx", JoinKind.LeftOuter),
+			    FxCols = Table.ExpandTableColumn(WithFx, "fx", {"AverageRate"}),
+			    Rate = Table.AddColumn(FxCols, "匯率", each if [幣別] = "USD" then 1 else [AverageRate], type number),
+			    Usd = Table.AddColumn(Rate, "美元金額", each [Amount] * [匯率], type number),
+			    Result = Table.RemoveColumns(Usd, {"CurrencyKey", "幣別", "AverageRate"})
+			in
+			    Result
+
+	annotation PBI_ResultType = Table
