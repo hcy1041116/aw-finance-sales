@@ -3,10 +3,10 @@
   "name": "pnl_kpi1",
   "position": {
     "x": 232,
-    "y": 140,
+    "y": 136,
     "z": 8000,
     "width": 192,
-    "height": 120,
+    "height": 112,
     "tabOrder": 8000
   },
   "visual": {

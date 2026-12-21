@@ -3,11 +3,11 @@
   "name": "m_rule",
   "position": {
     "x": 648,
-    "y": 140,
-    "z": 55000,
+    "y": 136,
+    "z": 53000,
     "width": 608,
-    "height": 180,
-    "tabOrder": 55000
+    "height": 200,
+    "tabOrder": 53000
   },
   "visual": {
     "visualType": "textbox",
@@ -22,7 +22,7 @@
                     "value": "口徑",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "14px",
+                      "fontSize": "16px",
                       "color": "#252423"
                     }
                   }
@@ -35,7 +35,7 @@
                     "value": "會計期間：依財務日期先後編成 FY2011–FY2013、P01–P12，年底的結帳調整併入 P12",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12px",
+                      "fontSize": "14px",
                       "color": "#605E5C"
                     }
                   }
@@ -48,7 +48,7 @@
                     "value": "匯率：外幣以當天的平均匯率換成美元；不依持股比例調整",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12px",
+                      "fontSize": "14px",
                       "color": "#605E5C"
                     }
                   }
@@ -61,7 +61,7 @@
                     "value": "損益：只取本期淨利底下的 48 個科目，正負號依對淨利的方向",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12px",
+                      "fontSize": "14px",
                       "color": "#605E5C"
                     }
                   }
@@ -74,7 +74,7 @@
                     "value": "配額達成率：只算有配額那幾季的經銷銷售額",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12px",
+                      "fontSize": "14px",
                       "color": "#605E5C"
                     }
                   }

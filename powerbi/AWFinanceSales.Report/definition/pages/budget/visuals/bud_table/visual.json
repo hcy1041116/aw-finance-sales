@@ -3,11 +3,11 @@
   "name": "bud_table",
   "position": {
     "x": 24,
-    "y": 592,
-    "z": 25000,
-    "width": 816,
-    "height": 960,
-    "tabOrder": 25000
+    "y": 264,
+    "z": 22000,
+    "width": 504,
+    "height": 440,
+    "tabOrder": 22000
   },
   "visual": {
     "visualType": "tableEx",
@@ -392,7 +392,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'預算差異表'"
+                  "Value": "'預算差異表（實際 − 預算）'"
                 }
               }
             }

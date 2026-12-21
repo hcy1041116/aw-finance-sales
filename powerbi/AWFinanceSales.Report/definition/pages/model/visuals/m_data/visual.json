@@ -3,11 +3,11 @@
   "name": "m_data",
   "position": {
     "x": 24,
-    "y": 140,
-    "z": 54000,
+    "y": 136,
+    "z": 52000,
     "width": 608,
-    "height": 180,
-    "tabOrder": 54000
+    "height": 200,
+    "tabOrder": 52000
   },
   "visual": {
     "visualType": "textbox",
@@ -22,7 +22,7 @@
                     "value": "資料",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "14px",
+                      "fontSize": "16px",
                       "color": "#252423"
                     }
                   }
@@ -35,7 +35,7 @@
                     "value": "微軟官方範例資料倉儲 AdventureWorksDW（MIT 授權）",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12px",
+                      "fontSize": "14px",
                       "color": "#252423"
                     }
                   }
@@ -48,7 +48,7 @@
                     "value": "財務事實表 39,409 筆，其中損益科目 29,846 筆",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12px",
+                      "fontSize": "14px",
                       "color": "#605E5C"
                     }
                   }
@@ -61,7 +61,7 @@
                     "value": "網路銷售 60,398 筆、經銷銷售 60,855 筆、業務配額 163 筆",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12px",
+                      "fontSize": "14px",
                       "color": "#605E5C"
                     }
                   }
@@ -74,7 +74,7 @@
                     "value": "業務員姓名是範例資料庫裡的虛構人物",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12px",
+                      "fontSize": "14px",
                       "color": "#605E5C"
                     }
                   }

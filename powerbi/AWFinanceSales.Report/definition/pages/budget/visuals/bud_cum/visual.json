@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "bud_cum",
   "position": {
-    "x": 24,
-    "y": 276,
+    "x": 544,
+    "y": 264,
     "z": 23000,
-    "width": 608,
-    "height": 300,
+    "width": 712,
+    "height": 212,
     "tabOrder": 23000
   },
   "visual": {

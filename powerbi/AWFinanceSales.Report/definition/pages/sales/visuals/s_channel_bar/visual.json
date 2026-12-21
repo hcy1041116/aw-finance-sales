@@ -3,11 +3,11 @@
   "name": "s_channel_bar",
   "position": {
     "x": 24,
-    "y": 572,
-    "z": 40000,
+    "y": 492,
+    "z": 38000,
     "width": 296,
-    "height": 320,
-    "tabOrder": 40000
+    "height": 212,
+    "tabOrder": 38000
   },
   "visual": {
     "visualType": "clusteredBarChart",

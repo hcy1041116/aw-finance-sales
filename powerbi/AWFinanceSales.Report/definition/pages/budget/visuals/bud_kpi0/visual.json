@@ -3,11 +3,11 @@
   "name": "bud_kpi0",
   "position": {
     "x": 24,
-    "y": 140,
-    "z": 20000,
+    "y": 136,
+    "z": 19000,
     "width": 400,
-    "height": 120,
-    "tabOrder": 20000
+    "height": 112,
+    "tabOrder": 19000
   },
   "visual": {
     "visualType": "cardVisual",

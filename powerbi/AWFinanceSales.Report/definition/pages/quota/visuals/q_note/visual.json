@@ -3,11 +3,11 @@
   "name": "q_note",
   "position": {
     "x": 856,
-    "y": 140,
-    "z": 48000,
+    "y": 136,
+    "z": 46000,
     "width": 400,
-    "height": 120,
-    "tabOrder": 48000
+    "height": 112,
+    "tabOrder": 46000
   },
   "visual": {
     "visualType": "textbox",

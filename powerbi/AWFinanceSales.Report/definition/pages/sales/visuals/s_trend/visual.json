@@ -3,11 +3,11 @@
   "name": "s_trend",
   "position": {
     "x": 24,
-    "y": 276,
-    "z": 37000,
+    "y": 264,
+    "z": 35000,
     "width": 608,
-    "height": 280,
-    "tabOrder": 37000
+    "height": 212,
+    "tabOrder": 35000
   },
   "visual": {
     "visualType": "lineChart",

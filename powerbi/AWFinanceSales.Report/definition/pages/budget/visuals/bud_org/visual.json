@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "bud_org",
   "position": {
-    "x": 648,
-    "y": 276,
+    "x": 544,
+    "y": 492,
     "z": 24000,
-    "width": 608,
-    "height": 300,
+    "width": 400,
+    "height": 212,
     "tabOrder": 24000
   },
   "visual": {
@@ -119,7 +119,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'各組織營業利益差異（實際 − 預算）'"
+                  "Value": "'各組織營業利益差異'"
                 }
               }
             }

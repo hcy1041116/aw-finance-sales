@@ -3,11 +3,11 @@
   "name": "m_limit",
   "position": {
     "x": 24,
-    "y": 336,
-    "z": 56000,
+    "y": 352,
+    "z": 54000,
     "width": 1232,
-    "height": 150,
-    "tabOrder": 56000
+    "height": 160,
+    "tabOrder": 54000
   },
   "visual": {
     "visualType": "textbox",
@@ -22,7 +22,7 @@
                     "value": "已知限制",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "14px",
+                      "fontSize": "16px",
                       "color": "#252423"
                     }
                   }
@@ -35,7 +35,7 @@
                     "value": "組織陸續加入：法國、德國從 FY2012 才有資料，澳洲從 FY2013。FY2013 營收成長 26.6%，扣掉澳洲是 20.9%。",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12px",
+                      "fontSize": "14px",
                       "color": "#605E5C"
                     }
                   }
@@ -48,7 +48,7 @@
                     "value": "經銷銷售只到 2013 年 11 月：2013 年經銷成長 19.1% 是 11 個月比 12 個月，兩年都比 1–11 月是 31.5%。",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12px",
+                      "fontSize": "14px",
                       "color": "#605E5C"
                     }
                   }
@@ -61,7 +61,7 @@
                     "value": "預算只有 FY2011、6 個組織、到營業利益；配額沒有 2011 Q2，2013 年只到 Q3。",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "12px",
+                      "fontSize": "14px",
                       "color": "#605E5C"
                     }
                   }

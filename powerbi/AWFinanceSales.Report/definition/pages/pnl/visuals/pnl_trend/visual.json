@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "pnl_trend",
   "position": {
-    "x": 24,
-    "y": 276,
-    "z": 13000,
-    "width": 608,
-    "height": 300,
-    "tabOrder": 13000
+    "x": 752,
+    "y": 264,
+    "z": 14000,
+    "width": 504,
+    "height": 212,
+    "tabOrder": 14000
   },
   "visual": {
     "visualType": "lineChart",

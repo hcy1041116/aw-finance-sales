@@ -3,11 +3,11 @@
   "name": "q_combo",
   "position": {
     "x": 24,
-    "y": 276,
-    "z": 49000,
-    "width": 1232,
-    "height": 260,
-    "tabOrder": 49000
+    "y": 264,
+    "z": 47000,
+    "width": 504,
+    "height": 440,
+    "tabOrder": 47000
   },
   "visual": {
     "visualType": "clusteredColumnChart",

@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "bud_dept",
   "position": {
-    "x": 856,
-    "y": 592,
-    "z": 26000,
-    "width": 400,
-    "height": 360,
-    "tabOrder": 26000
+    "x": 960,
+    "y": 492,
+    "z": 25000,
+    "width": 296,
+    "height": 212,
+    "tabOrder": 25000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -119,7 +119,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'各部門營業費用差異（實際 − 預算）'"
+                  "Value": "'各部門營業費用差異'"
                 }
               }
             }

@@ -3,11 +3,11 @@
   "name": "s_bar1",
   "position": {
     "x": 960,
-    "y": 276,
-    "z": 39000,
+    "y": 264,
+    "z": 37000,
     "width": 296,
-    "height": 280,
-    "tabOrder": 39000
+    "height": 212,
+    "tabOrder": 37000
   },
   "visual": {
     "visualType": "clusteredBarChart",

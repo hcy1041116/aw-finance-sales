@@ -296,11 +296,21 @@ def slicer_x(i, n, w=184):
     return W - M - (n - i) * w - (n - i - 1) * G
 
 
-ROW_KPI, KPI_H = 140, 120
-ROW_CHART = ROW_KPI + KPI_H + G   # 260
+# 每一頁都是 1280×720（16:9），一個畫面看完；長的表格在表格裡捲動（Microsoft 指引：每頁一個畫面、各頁尺寸一致）
+ROW_KPI, KPI_H = 136, 112
+ROW2 = ROW_KPI + KPI_H + G        # 264
+HALF = 212                        # 兩層各 212：264–476、492–704
+ROW3 = ROW2 + HALF + G            # 492
+FULL = HALF * 2 + G               # 440：一路到 704
 OPEX_CHILDREN = [59, 63, 64, 70, 73, 74, 75, 78, 79, 87]
 UP_TO_OPERATING_PROFIT = [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69,
                           70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 87, 101]
+COL = (CONTENT - 11 * G) / 12     # 12 欄網格，每欄 88
+
+
+def grid(start, span):
+    """12 欄網格：從第 start 欄起占 span 欄，回傳 (x, 寬)。"""
+    return round(M + start * (COL + G)), round(span * COL + (span - 1) * G)
 
 
 def cols(n, i, span=1):
@@ -321,30 +331,26 @@ def pnl():
         x, w = cols(6, i)
         v.append(kpi(f"pnl_kpi{i}", x, ROW_KPI, w, KPI_H, F(m), t, F(f"{m} 較去年"), F(f"{m} 較去年 顏色"),
                      millions=not m.endswith("率")))
-    x0, w0 = cols(2, 0)
-    x1, w1 = cols(2, 1)
-    v.append(visual("pnl_trend", "lineChart", x0, ROW_CHART, w0, 300,
-                    {"Category": [named(col("財務期間", "期間"), "期間")],
-                     "Y": [named(F("營業收入淨額"), "本年"), named(F("營業收入淨額 去年"), "去年")]},
-                    "各期間營業收入淨額"))
-    v.append(visual("pnl_opex", "clusteredBarChart", x1, ROW_CHART, w1, 300,
-                    {"Category": [named(col("報表列", "科目"), "科目")], "Y": [named(F("損益金額"), "金額")]},
-                    "營業費用結構", row_filter("pnl_opex_rows", OPEX_CHILDREN), sort=(F("損益金額"), "Descending")))
-    y = ROW_CHART + 300 + G
-    v.append(table("pnl_table", M, y, CONTENT, 1120,
+    xt, wt = grid(0, 7)
+    xr, wr = grid(7, 5)
+    v.append(table("pnl_table", xt, ROW2, wt, FULL,
                    [named(col("報表列", "科目顯示"), "科目"), named(F("損益金額"), "本年"),
                     named(F("損益金額 去年"), "去年"), named(F("損益金額 差異"), "差異"),
                     named(F("損益金額 差異率"), "差異率"), named(F("占營收"), "占營收")],
-                   "損益表", sort=(col("報表列", "科目顯示"), "Ascending"),
+                   "損益表（差異：綠色對淨利有利，紅色不利）", sort=(col("報表列", "科目顯示"), "Ascending"),
                    cell_colors=[(f, F("報表列 底色")) for f in [col("報表列", "科目顯示"), F("損益金額"),
                                                               F("損益金額 去年"), F("損益金額 差異"),
                                                               F("損益金額 差異率"), F("占營收")]],
                    font_colors=[(F("損益金額 差異"), F("損益差異 顏色")), (F("損益金額 差異率"), F("損益差異 顏色"))]))
-    y += 1120 + G
-    v.append(textbox("pnl_note", M, y, CONTENT, 24,
-                     [("差異的顏色依對淨利的影響：綠色有利（收入增加、費用減少），紅色不利。FY2011 沒有前一年。", 11, False, INK2)]))
-    return {"name": "pnl", "displayName": "損益表", "visuals": v, "height": y + 24 + M,
-            "displayOption": "FitToWidth", "filters": [in_filter("pnl_actual", "DimScenario", "情境", ["實際"])]}
+    v.append(visual("pnl_trend", "lineChart", xr, ROW2, wr, HALF,
+                    {"Category": [named(col("財務期間", "期間"), "期間")],
+                     "Y": [named(F("營業收入淨額"), "本年"), named(F("營業收入淨額 去年"), "去年")]},
+                    "各期間營業收入淨額"))
+    v.append(visual("pnl_opex", "clusteredBarChart", xr, ROW3, wr, HALF,
+                    {"Category": [named(col("報表列", "科目"), "科目")], "Y": [named(F("損益金額"), "金額")]},
+                    "營業費用結構", row_filter("pnl_opex_rows", OPEX_CHILDREN), sort=(F("損益金額"), "Descending")))
+    return {"name": "pnl", "displayName": "損益表", "visuals": v,
+            "filters": [in_filter("pnl_actual", "DimScenario", "情境", ["實際"])]}
 
 
 def budget():
@@ -353,38 +359,32 @@ def budget():
         x, w = cols(3, i)
         v.append(kpi(f"bud_kpi{i}", x, ROW_KPI, w, KPI_H, F("實際（預算範圍）"), t, F("預算達成"),
                      F("預算達成 顏色"), row_filter(f"bud_kpi{i}_row", [key])))
-    x0, w0 = cols(2, 0)
-    x1, w1 = cols(2, 1)
-    v.append(visual("bud_cum", "lineChart", x0, ROW_CHART, w0, 300,
-                    {"Category": [named(col("財務期間", "期間"), "期間")],
-                     "Y": [named(F("累計 實際（預算範圍）"), "實際累計"), named(F("累計 預算"), "預算累計")]},
-                    "累計營業收入淨額：實際 vs 預算", row_filter("bud_cum_row", [50])))
-    v.append(visual("bud_org", "clusteredBarChart", x1, ROW_CHART, w1, 300,
-                    {"Category": [named(col("DimOrganization", "組織"), "組織")], "Y": [named(F("預算差異"), "差異")]},
-                    "各組織營業利益差異（實際 − 預算）", row_filter("bud_org_row", [48]),
-                    objects=variance_colors(F("預算差異 顏色")), sort=(F("預算差異"), "Ascending")))
-    y = ROW_CHART + 300 + G
-    xt, wt = cols(3, 0, span=2)
-    xd, wd = cols(3, 2)
-    v.append(table("bud_table", xt, y, wt, 960,
+    xt, wt = grid(0, 5)
+    xr, wr = grid(5, 7)
+    xa, wa = grid(5, 4)
+    xb, wb = grid(9, 3)
+    v.append(table("bud_table", xt, ROW2, wt, FULL,
                    [named(col("報表列", "科目顯示"), "科目"), named(F("實際（預算範圍）"), "實際"),
                     named(F("預算"), "預算"), named(F("預算差異"), "差異"), named(F("預算差異率"), "差異率")],
-                   "預算差異表", sort=(col("報表列", "科目顯示"), "Ascending"),
+                   "預算差異表（實際 − 預算）", sort=(col("報表列", "科目顯示"), "Ascending"),
                    filters=row_filter("bud_table_rows", UP_TO_OPERATING_PROFIT),
                    cell_colors=[(f, F("報表列 底色")) for f in [col("報表列", "科目顯示"), F("實際（預算範圍）"),
                                                               F("預算"), F("預算差異"), F("預算差異率")]],
                    font_colors=[(F("預算差異"), F("預算差異 顏色")), (F("預算差異率"), F("預算差異 顏色"))]))
-    v.append(visual("bud_dept", "clusteredBarChart", xd, y, wd, 360,
+    v.append(visual("bud_cum", "lineChart", xr, ROW2, wr, HALF,
+                    {"Category": [named(col("財務期間", "期間"), "期間")],
+                     "Y": [named(F("累計 實際（預算範圍）"), "實際累計"), named(F("累計 預算"), "預算累計")]},
+                    "累計營業收入淨額：實際 vs 預算", row_filter("bud_cum_row", [50])))
+    v.append(visual("bud_org", "clusteredBarChart", xa, ROW3, wa, HALF,
+                    {"Category": [named(col("DimOrganization", "組織"), "組織")], "Y": [named(F("預算差異"), "差異")]},
+                    "各組織營業利益差異", row_filter("bud_org_row", [48]),
+                    objects=variance_colors(F("預算差異 顏色")), sort=(F("預算差異"), "Ascending")))
+    v.append(visual("bud_dept", "clusteredBarChart", xb, ROW3, wb, HALF,
                     {"Category": [named(col("DimDepartmentGroup", "部門"), "部門")], "Y": [named(F("預算差異"), "差異")]},
-                    "各部門營業費用差異（實際 − 預算）", row_filter("bud_dept_row", [58]),
+                    "各部門營業費用差異", row_filter("bud_dept_row", [58]),
                     objects=variance_colors(F("預算差異 顏色")), sort=(F("預算差異"), "Descending")))
-    v.append(textbox("bud_note", xd, y + 360 + G, wd, 120, [
-        ("怎麼讀", 12, True, INK),
-        ("差異是實際減預算。收入高於預算、費用低於預算是有利（綠色），反之不利（紅色）。", 11, False, INK2),
-        ("FY2011 只有美國五區和加拿大有實際數，所以實際和預算的範圍一致。", 11, False, INK2)], boxed=True))
-    y += 960 + G
-    return {"name": "budget", "displayName": "預算達成", "visuals": v, "height": y + M,
-            "displayOption": "FitToWidth", "filters": [in_filter("bud_fy", "財務期間", "會計年度", ["FY2011"])]}
+    return {"name": "budget", "displayName": "預算達成", "visuals": v,
+            "filters": [in_filter("bud_fy", "財務期間", "會計年度", ["FY2011"])]}
 
 
 def sales():
@@ -397,27 +397,25 @@ def sales():
         x, w = cols(3, i)
         v.append(kpi(f"s_kpi{i}", x, ROW_KPI, w, KPI_H, S(m), t, S(f"{m} 較去年"), S(f"{m} 較去年 顏色"),
                      millions=m == "銷售額"))
-    x0, w0 = cols(2, 0)
-    v.append(visual("s_trend", "lineChart", x0, ROW_CHART, w0, 280,
+    x0, w0 = grid(0, 6)
+    v.append(visual("s_trend", "lineChart", x0, ROW2, w0, HALF,
                     {"Category": [named(col("DimDate", "MonthNumberOfYear"), "月")],
                      "Y": [named(S("銷售額"), "本年"), named(S("銷售額 去年"), "去年")]}, "每月銷售額"))
     for i, (e, p, t) in enumerate([("DimProduct", "產品類別", "各產品類別"), ("DimSalesTerritory", "區域", "各區域")]):
-        x, w = cols(4, 2 + i)
-        v.append(visual(f"s_bar{i}", "clusteredBarChart", x, ROW_CHART, w, 280,
+        x, w = grid(6 + 3 * i, 3)
+        v.append(visual(f"s_bar{i}", "clusteredBarChart", x, ROW2, w, HALF,
                         {"Category": [named(col(e, p), p)], "Y": [named(S("銷售額"), "銷售額")]}, t,
                         sort=(S("銷售額"), "Descending")))
-    y = ROW_CHART + 280 + G
-    xc, wc = cols(4, 0)
-    xt, wt = cols(4, 1, span=3)
-    v.append(visual("s_channel_bar", "clusteredBarChart", xc, y, wc, 320,
+    xc, wc = grid(0, 3)
+    xt, wt = grid(3, 9)
+    v.append(visual("s_channel_bar", "clusteredBarChart", xc, ROW3, wc, HALF,
                     {"Category": [named(col("FactSales", "通路"), "通路")], "Y": [named(S("銷售額"), "銷售額")]},
                     "各通路", sort=(S("銷售額"), "Descending")))
-    v.append(table("s_top", xt, y, wt, 320,
+    v.append(table("s_top", xt, ROW3, wt, HALF,
                    [named(col("DimProduct", "子類別"), "子類別"), named(S("銷售額"), "銷售額"),
                     named(S("銷售毛利率"), "銷售毛利率"), named(S("銷售額 年增率"), "年增率")],
                    "子類別銷售額（依銷售額排序）", sort=(S("銷售額"), "Descending")))
-    return {"name": "sales", "displayName": "銷售分析", "visuals": v, "height": y + 320 + M,
-            "displayOption": "FitToWidth"}
+    return {"name": "sales", "displayName": "銷售分析", "visuals": v}
 
 
 def quota():
@@ -434,42 +432,41 @@ def quota():
         ("口徑", 12, True, INK),
         ("只算有配額的季。直接用全年經銷銷售額，2013 年會多算 Q4，17 位業務員全部「達成」。", 11, False, INK2)],
         boxed=True))
-    v.append(visual("q_combo", "clusteredColumnChart", M, ROW_CHART, CONTENT, 260,
+    xl, wl = grid(0, 5)
+    xt, wt = grid(5, 7)
+    v.append(visual("q_combo", "clusteredColumnChart", xl, ROW2, wl, FULL,
                     {"Category": [named(col("DimDate", "年季"), "季")],
                      "Y": [named(Q("配額期間實際"), "實際"), named(Q("配額"), "配額")]},
                     "每季配額與實際（所有年度）"))
-    y = ROW_CHART + 260 + G
-    v.append(table("q_reps", M, y, CONTENT, 420,
+    v.append(table("q_reps", xt, ROW2, wt, FULL,
                    [named(col("DimEmployee", "業務員"), "業務員"), named(col("DimEmployee", "Title"), "職稱"),
                     named(Q("配額"), "配額"), named(Q("配額期間實際"), "實際"), named(Q("配額達成率"), "達成率")],
                    "業務員達成率（所選年度）", sort=(Q("配額達成率"), "Descending"),
                    font_colors=[(Q("配額達成率"), Q("配額達成率 顏色"))]))
-    return {"name": "quota", "displayName": "業務配額", "visuals": v, "height": y + 420 + M,
-            "displayOption": "FitToWidth",
-            "interactions": [("q_year", "q_combo")]}
+    return {"name": "quota", "displayName": "業務配額", "visuals": v, "interactions": [("q_year", "q_combo")]}
 
 
 def model_page():
     v = header("model", "資料說明", "資料來源、口徑和已知限制")
     x0, w0 = cols(2, 0)
     x1, w1 = cols(2, 1)
-    v.append(textbox("m_data", x0, ROW_KPI, w0, 180, [
-        ("資料", 14, True, INK),
-        ("微軟官方範例資料倉儲 AdventureWorksDW（MIT 授權）", 12, False, INK),
-        ("財務事實表 39,409 筆，其中損益科目 29,846 筆", 12, False, INK2),
-        ("網路銷售 60,398 筆、經銷銷售 60,855 筆、業務配額 163 筆", 12, False, INK2),
-        ("業務員姓名是範例資料庫裡的虛構人物", 12, False, INK2)], boxed=True))
-    v.append(textbox("m_rule", x1, ROW_KPI, w1, 180, [
-        ("口徑", 14, True, INK),
-        ("會計期間：依財務日期先後編成 FY2011–FY2013、P01–P12，年底的結帳調整併入 P12", 12, False, INK2),
-        ("匯率：外幣以當天的平均匯率換成美元；不依持股比例調整", 12, False, INK2),
-        ("損益：只取本期淨利底下的 48 個科目，正負號依對淨利的方向", 12, False, INK2),
-        ("配額達成率：只算有配額那幾季的經銷銷售額", 12, False, INK2)], boxed=True))
-    v.append(textbox("m_limit", M, ROW_KPI + 180 + G, CONTENT, 150, [
-        ("已知限制", 14, True, INK),
-        ("組織陸續加入：法國、德國從 FY2012 才有資料，澳洲從 FY2013。FY2013 營收成長 26.6%，扣掉澳洲是 20.9%。", 12, False, INK2),
-        ("經銷銷售只到 2013 年 11 月：2013 年經銷成長 19.1% 是 11 個月比 12 個月，兩年都比 1–11 月是 31.5%。", 12, False, INK2),
-        ("預算只有 FY2011、6 個組織、到營業利益；配額沒有 2011 Q2，2013 年只到 Q3。", 12, False, INK2)],
+    v.append(textbox("m_data", x0, ROW_KPI, w0, 200, [
+        ("資料", 16, True, INK),
+        ("微軟官方範例資料倉儲 AdventureWorksDW（MIT 授權）", 14, False, INK),
+        ("財務事實表 39,409 筆，其中損益科目 29,846 筆", 14, False, INK2),
+        ("網路銷售 60,398 筆、經銷銷售 60,855 筆、業務配額 163 筆", 14, False, INK2),
+        ("業務員姓名是範例資料庫裡的虛構人物", 14, False, INK2)], boxed=True))
+    v.append(textbox("m_rule", x1, ROW_KPI, w1, 200, [
+        ("口徑", 16, True, INK),
+        ("會計期間：依財務日期先後編成 FY2011–FY2013、P01–P12，年底的結帳調整併入 P12", 14, False, INK2),
+        ("匯率：外幣以當天的平均匯率換成美元；不依持股比例調整", 14, False, INK2),
+        ("損益：只取本期淨利底下的 48 個科目，正負號依對淨利的方向", 14, False, INK2),
+        ("配額達成率：只算有配額那幾季的經銷銷售額", 14, False, INK2)], boxed=True))
+    v.append(textbox("m_limit", M, ROW_KPI + 200 + G, CONTENT, 160, [
+        ("已知限制", 16, True, INK),
+        ("組織陸續加入：法國、德國從 FY2012 才有資料，澳洲從 FY2013。FY2013 營收成長 26.6%，扣掉澳洲是 20.9%。", 14, False, INK2),
+        ("經銷銷售只到 2013 年 11 月：2013 年經銷成長 19.1% 是 11 個月比 12 個月，兩年都比 1–11 月是 31.5%。", 14, False, INK2),
+        ("預算只有 FY2011、6 個組織、到營業利益；配額沒有 2011 Q2，2013 年只到 Q3。", 14, False, INK2)],
         boxed=True))
     return {"name": "model", "displayName": "資料說明", "visuals": v}
 

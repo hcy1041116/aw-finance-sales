@@ -3,11 +3,11 @@
   "name": "s_top",
   "position": {
     "x": 336,
-    "y": 572,
-    "z": 41000,
+    "y": 492,
+    "z": 39000,
     "width": 920,
-    "height": 320,
-    "tabOrder": 41000
+    "height": 212,
+    "tabOrder": 39000
   },
   "visual": {
     "visualType": "tableEx",
