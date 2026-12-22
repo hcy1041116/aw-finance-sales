@@ -29,7 +29,7 @@ flowchart LR
   gh -->|fetch_data.py<br/>檢查 SHA-256| data
   data -->|load.py<br/>欄名取自建表 SQL| py{{"共用邏輯<br/>periods()、pnl_accounts()"}}
   py -->|aw_export.py<br/>彙總、換匯| out[("out/*.json")]
-  py -->|pbi_export.py<br/>明細 + 中文標籤 + 2 張維度表| pbi[("pbi/*.csv")]
+  py -->|pbi_export.py<br/>明細 + 中文標籤 + 3 張維度表| pbi[("pbi/*.csv")]
   out --> dash["Claude 儀表板<br/>5 頁"]
   pbi --> pq["Power BI<br/>Power Query → 星型模型 → DAX"]
   pbi -->|check_pbi_model.py<br/>pandas 照 DAX 重算| chk{"57 項比對"}
@@ -130,12 +130,12 @@ erDiagram
 
 ```mermaid
 flowchart LR
-  raw[("官方原始資料")] --- t1{"對帳<br/>pytest 10 個"} --- agg[("out/、pbi/")]
+  raw[("官方原始資料")] --- t1{"對帳<br/>pytest 12 個"} --- agg[("out/、pbi/")]
   agg --- t2{"邏輯<br/>57 項"} --- page[("儀表板頁面數字")]
   agg --- t3{"實測<br/>128 項"} --- pbix[("Power BI 報表")]
 ```
 
-本機實測（2026-12-19）：資料 17 個檔案 SHA-256 一致、`pytest` 9 個通過、`check_pbi_model.py` 57 項一致。Power BI Desktop 實測（2026-12-23，版本 2.161）：`pytest` 10 個通過（加了配額期間的測試）、`check_powerbi.py` 128 項一致。
+本機實測（2026-12-19）：資料 17 個檔案 SHA-256 一致、`pytest` 9 個通過、`check_pbi_model.py` 57 項一致。Power BI Desktop 實測（2026-12-23，版本 2.161）：`pytest` 12 個通過（加了配額期間、讀檔換行、文件 DAX 的測試）、`check_powerbi.py` 128 項一致。
 
 ## 7. 已知限制與下一步
 

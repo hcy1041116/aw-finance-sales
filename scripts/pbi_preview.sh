@@ -20,7 +20,7 @@ if [ -f "$PIDFILE" ]; then
   sleep 4
 fi
 before=$(powershell.exe -NoProfile -Command "(Get-Process PBIDesktop -ErrorAction SilentlyContinue).Id -join ','" | tr -d '\r')
-powershell.exe -NoProfile -Command "Start-Process 'C:\\path\\to\\aw-finance-sales\\powerbi\\AWFinanceSales.pbip'"
+powershell.exe -NoProfile -Command "Start-Process '$(wslpath -w "$ROOT/powerbi/AWFinanceSales.pbip")'"
 new=""
 for i in $(seq 1 40); do
   sleep 5

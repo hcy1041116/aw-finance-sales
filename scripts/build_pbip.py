@@ -17,6 +17,7 @@ import re
 import csv
 import json
 import shutil
+import subprocess
 import uuid
 from pathlib import Path
 
@@ -24,7 +25,16 @@ ROOT = Path(__file__).resolve().parents[1]
 PBI = ROOT / "pbi"
 OUT = ROOT / "powerbi"
 NAME = "AWFinanceSales"
-DATA_FOLDER = r"C:\path\to\aw-finance-sales\pbi" + "\\"
+def windows_path(p: Path) -> str:
+    """WSL 裡的路徑換成 Windows 讀得到的路徑（\\\\wsl.localhost\\...）；不在 WSL 就照原樣。"""
+    try:
+        return subprocess.run(["wslpath", "-w", str(p)], capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return str(p)
+
+
+# Power Query 的 DataFolder 參數預設值：這台電腦上 pbi/ 的路徑。別台電腦打開後到「編輯參數」改成自己的路徑
+DATA_FOLDER = windows_path(PBI) + "\\"
 CN_TABLES = ("損益科目", "財務期間", "配額期間", "報表列", "預算橋")
 
 
@@ -205,7 +215,8 @@ RETURN
         if not name.endswith("率"):
             m.append((f"{name} 年增率", f"DIVIDE ( [{name}] - [{name} 去年], [{name} 去年] )", PCT_SIGNED, ""))
     m += [("損益金額 去年", last_year("損益金額"), MONEY, ""),
-          ("損益金額 差異", "[損益金額] - [損益金額 去年]", MONEY, ""),
+          ("損益金額 差異", "IF ( NOT ISBLANK ( [損益金額 去年] ), [損益金額] - [損益金額 去年] )", MONEY,
+           "去年沒有資料（FY2011、新加入的組織）時是空白，不然差異會等於整個本年金額"),
           ("損益金額 差異率", "DIVIDE ( [損益金額 差異], ABS ( [損益金額 去年] ) )", PCT_SIGNED, ""),
           ("占營收", "DIVIDE ( [損益金額], [營業收入淨額] )", PCT, ""),
           ("預算", 'CALCULATE ( [損益金額], DimScenario[情境] = "預算" )', MONEY, ""),
@@ -215,8 +226,7 @@ RETURN CALCULATE ( [損益金額], DimScenario[情境] = "實際", KEEPFILTERS (
            MONEY, "實際只取有編預算的組織（美國五區和加拿大），兩邊才能比較"),
           ("預算差異", "IF ( ISBLANK ( [預算] ), BLANK (), [實際（預算範圍）] - [預算] )", MONEY,
            "沒有編預算的科目（營業外收支、所得稅）是空白，不是實際數"),
-          ("預算差異率", "DIVIDE ( [預算差異], ABS ( [預算] ) )", PCT_SIGNED, ""),
-          ("預算達成率", "DIVIDE ( [實際（預算範圍）], [預算] )", PCT, "實際除以預算；費用的達成率超過 100% 是超支")]
+          ("預算差異率", "DIVIDE ( [預算差異], ABS ( [預算] ) )", PCT_SIGNED, "")]
     m += [("損益差異率 影響", "DIVIDE ( [損益差異 影響], ABS ( [損益金額 去年] ) )", PCT_SIGNED,
            "差異率照財務報表的慣例：正數有利、負數不利"),
           ("預算差異率 影響", "DIVIDE ( [預算差異 影響], ABS ( [預算] ) )", PCT_SIGNED, "差異率照財務報表的慣例：正數有利、負數不利"),
@@ -256,12 +266,13 @@ SALES_MEASURES = [
     ("銷售毛利", "[銷售額] - [產品成本]", MONEY, "銷售額減產品成本，和損益表的毛利不同口徑"),
     ("銷售毛利率", "DIVIDE ( [銷售毛利], [銷售額] )", PCT, ""),
     ("銷售數量", "SUM ( FactSales[OrderQuantity] )", "#,0", ""),
-    ("銷售額 去年", "CALCULATE ( [銷售額], SAMEPERIODLASTYEAR ( DimDate[Date] ) )", MONEY, ""),
+    ("銷售額 去年", "VAR y = MAX ( DimDate[CalendarYear] ) RETURN IF ( y - 1 >= 2011, CALCULATE ( [銷售額], SAMEPERIODLASTYEAR ( DimDate[Date] ) ) )", MONEY,
+     "去年不是完整年度（2010 年只有 12/29–31）時是空白，ADR-0008"),
     ("銷售額 年增率", "IF ( NOT ISBLANK ( [銷售額] ), DIVIDE ( [銷售額] - [銷售額 去年], [銷售額 去年] ) )", PCT_SIGNED,
      "今年沒有銷售就不算年增率：7 個子類別 2012-11 之後停賣，不然會顯示 -100%"),
     ("經銷銷售額", 'CALCULATE ( [銷售額], FactSales[通路] = "經銷" )', MONEY, ""),
-    ("銷售數量 去年", "CALCULATE ( [銷售數量], SAMEPERIODLASTYEAR ( DimDate[Date] ) )", "#,0", ""),
-    ("銷售毛利率 去年", "CALCULATE ( [銷售毛利率], SAMEPERIODLASTYEAR ( DimDate[Date] ) )", PCT, ""),
+    ("銷售數量 去年", "VAR y = MAX ( DimDate[CalendarYear] ) RETURN IF ( y - 1 >= 2011, CALCULATE ( [銷售數量], SAMEPERIODLASTYEAR ( DimDate[Date] ) ) )", "#,0", ""),
+    ("銷售毛利率 去年", "VAR y = MAX ( DimDate[CalendarYear] ) RETURN IF ( y - 1 >= 2011, CALCULATE ( [銷售毛利率], SAMEPERIODLASTYEAR ( DimDate[Date] ) ) )", PCT, ""),
 ]
 QUOTA_MEASURES = [
     ("配額", "SUM ( FactSalesQuota[SalesAmountQuota] )", MONEY_K, ""),

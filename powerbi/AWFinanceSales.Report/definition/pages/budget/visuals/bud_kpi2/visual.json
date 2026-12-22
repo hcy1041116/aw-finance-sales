@@ -187,7 +187,7 @@
                       "Entity": "FactFinance"
                     }
                   },
-                  "Property": "預算達成率"
+                  "Property": "預算差異 影響"
                 }
               }
             },
@@ -277,7 +277,7 @@
             "titleText": {
               "expr": {
                 "Literal": {
-                  "Value": "'達成'"
+                  "Value": "'有利(不利)'"
                 }
               }
             },
@@ -352,7 +352,14 @@
             "valueDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "1000000D"
+                }
+              }
+            },
+            "valuePrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "2L"
                 }
               }
             },

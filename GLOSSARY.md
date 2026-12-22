@@ -82,7 +82,7 @@ _Avoid_：毛利（不加「銷售」）
 _Avoid_：季（單講「季」會被當成日曆季）
 
 **配額期間實際（Actual in quota periods）**：
-業務員在「有配額的那幾期」的經銷銷售額。業務員是陸續加入的，加入之前沒有配額的期間不算（[ADR-0014](docs/adr/0014-quota-periods-by-date-order.md)）。
+業務員在「有配額的那幾期」的經銷銷售額。業務員是陸續加入的，加入之前沒有配額的期間不算（[ADR-0014](docs/adr/0014-quota-periods-by-date-order.md)）。這份資料裡實際排除的金額是 0，報表上的卡片直接叫「經銷銷售額」。
 
 **配額達成率（Quota attainment）**：
 配額期間實際除以配額。
@@ -100,7 +100,7 @@ _Avoid_：報表（留給 Power BI）
 照 `docs/powerbi.md` 在 Power BI Desktop 建的報表，讀 `pbi/*.csv`。
 
 **頁面數字（Page values）**：
-從儀表板頁面讀出來的數字，存在 `checks/page_values_*.json`。是比對的「答案」，不是從 `out/` 重算的。
+從儀表板頁面讀出來的數字，存在 `checks/page_values_*.json`。是比對的「答案」，不是從 `out/` 重算的。例外：業務配額的數字（`q_rep`）在 2026-12-23 改口徑時改由 `aw_export.quota()` 重算，檔案裡的 `q_rep_來源` 有寫（ADR-0014）。
 
 **驗收數字（Acceptance values）**：
-`docs/powerbi.md` 第 8 節的 12 個數字。Power BI 報表算出來要和它們一樣，才算建對。
+`docs/powerbi.md` 第 8 節表格裡的數字（13 列）。Power BI 報表算出來要和它們一樣，才算建對。

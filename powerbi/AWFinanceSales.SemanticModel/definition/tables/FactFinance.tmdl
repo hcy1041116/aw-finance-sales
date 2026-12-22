@@ -118,7 +118,8 @@ table FactFinance
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 9286e2a4-e682-5a7e-8ad8-866005e44392
 
-	measure '損益金額 差異' = [損益金額] - [損益金額 去年]
+	/// 去年沒有資料（FY2011、新加入的組織）時是空白，不然差異會等於整個本年金額
+	measure '損益金額 差異' = IF ( NOT ISBLANK ( [損益金額 去年] ), [損益金額] - [損益金額 去年] )
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 98ebe299-5e1e-5ec4-a69f-2d70a2ed8033
 
@@ -150,11 +151,6 @@ table FactFinance
 	measure '預算差異率' = DIVIDE ( [預算差異], ABS ( [預算] ) )
 		formatString: +0.0%;-0.0%;0.0%
 		lineageTag: f09cd2e4-349f-5883-9b0a-808e5ec84f8b
-
-	/// 實際除以預算；費用的達成率超過 100% 是超支
-	measure '預算達成率' = DIVIDE ( [實際（預算範圍）], [預算] )
-		formatString: 0.0%;-0.0%;0.0%
-		lineageTag: afa23e8d-2320-582b-8e5e-763c9bb175ad
 
 	/// 差異率照財務報表的慣例：正數有利、負數不利
 	measure '損益差異率 影響' = DIVIDE ( [損益差異 影響], ABS ( [損益金額 去年] ) )

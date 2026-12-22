@@ -173,6 +173,15 @@ def in_filter(name, entity, prop_, values):
             "filter": filter_def(entity, prop_, values)}
 
 
+def not_blank(name, entity, prop_):
+    """視覺效果層級篩選：這一欄不是空白。"""
+    return {"name": name, "field": col(entity, prop_), "type": "Advanced",
+            "filter": {"Version": 2, "From": [{"Name": "t", "Entity": entity, "Type": 0}],
+                       "Where": [{"Condition": {"Not": {"Expression": {"In": {
+                           "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": prop_}}],
+                           "Values": [[{"Literal": {"Value": "null"}}]]}}}}}]}}
+
+
 def row_filter(name, keys):
     return [in_filter(name, "報表列", "科目鍵", keys)]
 
@@ -242,7 +251,8 @@ def slicer(name, x, y, w, entity, prop_, label, default=None, single=False, only
         objects["selection"] = [{"properties": {"strictSingleSelect": P(True)}}]
     if default:
         objects["general"] = [{"properties": {"filter": {"filter": filter_def(entity, prop_, default)}}}]
-    filters = [in_filter(f"{name}_only", entity, prop_, only)] if only else None
+    # 維度表有對不到事實表的列（例如區域空白的上層組織），篩選器會多出「(空白)」：一律排除空白
+    filters = [in_filter(f"{name}_only", entity, prop_, only)] if only else [not_blank(f"{name}_nb", entity, prop_)]
     return visual(name, "slicer", x, y, w, 56, {"Values": [named(col(entity, prop_), label)]}, None, filters, objects)
 
 
@@ -394,7 +404,7 @@ def cols(n, i, span=1):
     return round(M + i * (w + G)), round(w * span + G * (span - 1))
 
 
-IMPACT_INFO = ("「差異」照財務報表的慣例換算成對{target}的影響：收入增加、費用減少是正數（有利），反過來加括號（不利）。"
+IMPACT_INFO = ("「有利(不利)」照財務報表的慣例，把差異換算成對{target}的影響：收入增加、費用減少是正數（有利），反過來加括號（不利）。"
                "「影響」欄的長條畫同一個數字：藍色有利，橘色不利。"
                "長條長度依這一欄絕對值最大的數字等比例縮放；只畫最底層的明細科目，小計列不畫，否則小計會把明細壓扁。")
 GROWTH_INFO = "法國、德國從 FY2012 才有財務資料，澳洲從 FY2013。年增率包含新加入組織的金額。"
@@ -426,11 +436,11 @@ def pnl():
     xt, wt = grid(0, 7)
     xr, wr = grid(7, 5)
     cols_ = [named(col("報表列", "科目顯示"), "科目"), named(F("損益金額 去年"), "去年"), named(F("損益金額"), "本年"),
-             named(F("損益差異 影響"), "差異"), named(F("損益差異率 影響"), "差異率"),
+             named(F("損益差異 影響"), "有利(不利)"), named(F("損益差異率 影響"), "有利(不利)%"),
              named(F("損益影響 長條"), "影響"), named(F("占營收"), "占營收")]
     v.append(table("pnl_table", xt, ROW2, wt, FULL, cols_, "損益表", sort=(col("報表列", "科目顯示"), "Ascending"),
                    cell_colors=[(f, F("報表列 底色")) for f in cols_], bars=[F("損益影響 長條")],
-                   subtitle="差異：正數對淨利有利，(括號) 不利", info=IMPACT_INFO.format(target="本期淨利")))
+                   subtitle="本年和去年的差異，換算成對淨利的影響：正數有利，(括號) 不利", info=IMPACT_INFO.format(target="本期淨利")))
     TREND_H = 176   # 趨勢圖矮一點，營業費用圖才放得下 6 列
     v.append(visual("pnl_trend", "lineChart", xr, ROW2, wr, TREND_H,
                     {"Category": [named(col("財務期間", "期間"), "期間")],
@@ -452,18 +462,18 @@ def budget():
     for i, (key, t_) in enumerate([(50, "營業收入淨額"), (58, "營業費用"), (48, "營業利益")]):
         x, w = cols(3, i)
         v.append(kpi(f"bud_kpi{i}", x, ROW_KPI, w, KPI_H, named(F("實際（預算範圍）"), "實際"), f"{t_}（實際）",
-                     [("預算", F("預算"), 1000000), ("達成", F("預算達成率"))], row_filter(f"bud_kpi{i}_row", [key]),
+                     [("預算", F("預算"), 1000000), ("有利(不利)", F("預算差異 影響"), 1000000)], row_filter(f"bud_kpi{i}_row", [key]),
                      info="只有 FY2011、美國五區和加拿大編了預算，而且只編到營業利益；實際數取同樣的範圍。"))
     xt, wt = grid(0, 6)
     xa, wa = grid(6, 6)
     xb, wb = grid(6, 3)
     xc, wc = grid(9, 3)
     cols_ = [named(col("報表列", "科目顯示"), "科目"), named(F("實際（預算範圍）"), "實際"), named(F("預算"), "預算"),
-             named(F("預算差異 影響"), "差異"), named(F("預算差異率 影響"), "差異率"), named(F("預算影響 長條"), "影響")]
+             named(F("預算差異 影響"), "有利(不利)"), named(F("預算差異率 影響"), "有利(不利)%"), named(F("預算影響 長條"), "影響")]
     v.append(table("bud_table", xt, ROW2, wt, FULL, cols_, "預算差異表", sort=(col("報表列", "科目顯示"), "Ascending"),
                    filters=row_filter("bud_table_rows", UP_TO_OPERATING_PROFIT),
                    cell_colors=[(f, F("報表列 底色")) for f in cols_], bars=[F("預算影響 長條")],
-                   subtitle="差異：正數對營業利益有利，(括號) 不利", info=IMPACT_INFO.format(target="營業利益")))
+                   subtitle="實際和預算的差異，換算成對營業利益的影響：正數有利，(括號) 不利", info=IMPACT_INFO.format(target="營業利益")))
     # 預算橋：疊加直條圖。白色「基底」把差異的柱子墊到前一步的高度。差異的柱子很細，數字放不進去，
     # 所以差異的數字改用「自訂標籤值」顯示在白色基底的頂端（緊貼在差異柱子下方），格式和表格一樣：負數加括號
     series = [("橋 基底", "#FFFFFF", False), ("橋 預算或實際", GRAY, True), ("橋 有利", FAV, False), ("橋 不利", UNFAV, False)]
@@ -536,13 +546,13 @@ def sales():
 
 
 def quota():
-    v = header("quota", "業務配額", "業務員每季配額與經銷銷售額")
+    v = header("quota", "業務配額", "業務員每一期的配額與經銷銷售額")
     v.append(slicer("q_year", slicer_x(0, 1), 56, 184, "配額期間", "配額年度", "配額年度", default=[2013], single=True))
     rule = ("配額達成率＝有配額那幾期的經銷銷售額 ÷ 配額。每一期從這筆配額的日期起，到下一筆配額日期的前一天，"
             "不用日曆季：資料的日期整批往前位移了幾天，用日曆季的話 2011 Q3 會有兩筆配額。")
     for i, (m, title, ref_, money) in enumerate([
             ("配額達成率", "整體配額達成率", ("配額", Q("配額"), 1000000), False),
-            ("配額期間實際", "有配額那幾期的經銷銷售額", ("差額", Q("配額差額"), 1000000), True),
+            ("配額期間實際", "經銷銷售額", ("差額", Q("配額差額"), 1000000), True),
             ("達成人數", "達成配額的業務員", ("業務員", Q("業務員數")), False)]):
         x, w = cols(3, i)
         v.append(kpi(f"q_kpi{i}", x, ROW_KPI, w, KPI_H, Q(m), title, [ref_], millions=money, info=rule))

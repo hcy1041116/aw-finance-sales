@@ -16,7 +16,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = r"C:\path\to\aw-finance-sales\scripts\pbi_dax.ps1"
+# Windows 的 PowerShell 要用 Windows 路徑讀這個 repo 裡的 pbi_dax.ps1（\\wsl.localhost\...）
+SCRIPT = subprocess.run(["wslpath", "-w", str(ROOT / "scripts" / "pbi_dax.ps1")], capture_output=True,
+                        text=True).stdout.strip()
 ADOMD = "https://www.nuget.org/api/v2/package/Microsoft.AnalysisServices.AdomdClient.retail.amd64"
 
 
@@ -61,8 +63,7 @@ PNL = {"營收": "[營業收入淨額]", "營收去年": "[營業收入淨額 �
 BUD = {"實際": "[實際（預算範圍）]", "預算": "[預算]", "達成率": "DIVIDE ( [實際（預算範圍）], [預算] )"}
 SALES = {"銷售額": "[銷售額]", "毛利": "[銷售毛利]", "毛利率": "[銷售毛利率]", "數量": "[銷售數量]",
          "銷售額去年": "[銷售額 去年]", "銷售額成長": "[銷售額 年增率]",
-         "毛利率去年": "CALCULATE ( [銷售毛利率], SAMEPERIODLASTYEAR ( DimDate[Date] ) )",
-         "數量去年": "CALCULATE ( [銷售數量], SAMEPERIODLASTYEAR ( DimDate[Date] ) )"}
+         "毛利率去年": "[銷售毛利率 去年]", "數量去年": "[銷售數量 去年]"}   # 用卡片上實際的量值
 
 
 def s(v):

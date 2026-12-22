@@ -22,7 +22,8 @@ table FactSales
 		formatString: #,0
 		lineageTag: 21c3808e-a135-533e-9677-c197761177ad
 
-	measure '銷售額 去年' = CALCULATE ( [銷售額], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+	/// 去年不是完整年度（2010 年只有 12/29–31）時是空白，ADR-0008
+	measure '銷售額 去年' = VAR y = MAX ( DimDate[CalendarYear] ) RETURN IF ( y - 1 >= 2011, CALCULATE ( [銷售額], SAMEPERIODLASTYEAR ( DimDate[Date] ) ) )
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 11449cc6-a801-52d7-b7a3-80724b3ebca3
 
@@ -35,11 +36,11 @@ table FactSales
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 9c97190c-a854-5671-8fb9-eeda5335b1fd
 
-	measure '銷售數量 去年' = CALCULATE ( [銷售數量], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+	measure '銷售數量 去年' = VAR y = MAX ( DimDate[CalendarYear] ) RETURN IF ( y - 1 >= 2011, CALCULATE ( [銷售數量], SAMEPERIODLASTYEAR ( DimDate[Date] ) ) )
 		formatString: #,0
 		lineageTag: 505f6deb-ee8e-5879-a9a5-a47eebe6f317
 
-	measure '銷售毛利率 去年' = CALCULATE ( [銷售毛利率], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+	measure '銷售毛利率 去年' = VAR y = MAX ( DimDate[CalendarYear] ) RETURN IF ( y - 1 >= 2011, CALCULATE ( [銷售毛利率], SAMEPERIODLASTYEAR ( DimDate[Date] ) ) )
 		formatString: 0.0%;-0.0%;0.0%
 		lineageTag: bbfdd8fc-172f-54b2-bd95-9d3cbbc0f251
 
