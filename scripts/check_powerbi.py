@@ -12,6 +12,7 @@ import io
 import json
 import subprocess
 import urllib.request
+import uuid
 import zipfile
 from pathlib import Path
 
@@ -38,16 +39,24 @@ def ensure_adomd(work: Path):
 
 
 def run(mode: str, text: str, role: str = "") -> str:
-    """role：用這個 RLS 角色的身分查詢（例如 "北美"）；空字串是不套角色。"""
+    """role：用這個 RLS 角色的身分查詢（例如 "北美"）；空字串是不套角色。
+    查詢文字寫到暫存檔再交給 PowerShell；檔名每次不同，同時跑兩個查詢才不會互相蓋掉。"""
     wt, work = win_temp()
     ensure_adomd(work)
-    (work / "query.txt").write_text(text, encoding="utf-8")
-    args = [mode, wt + r"\awpbi\query.txt"]
+    tag = uuid.uuid4().hex[:8]
+    files = [work / f"query_{tag}.txt"]
+    files[0].write_text(text, encoding="utf-8")
+    args = [mode, wt + rf"\awpbi\query_{tag}.txt"]
     if role:
-        (work / "role.txt").write_text(role, encoding="utf-8")
-        args.append(wt + r"\awpbi\role.txt")
-    r = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", SCRIPT, *args],
-                       capture_output=True)
+        files.append(work / f"role_{tag}.txt")
+        files[1].write_text(role, encoding="utf-8")
+        args.append(wt + rf"\awpbi\role_{tag}.txt")
+    try:
+        r = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", SCRIPT, *args],
+                           capture_output=True)
+    finally:
+        for f in files:
+            f.unlink(missing_ok=True)
     out = r.stdout.decode("utf-8", "replace").replace("\r", "")
     if r.returncode or "Exception" in out:
         raise SystemExit(out + r.stderr.decode("utf-8", "replace"))
