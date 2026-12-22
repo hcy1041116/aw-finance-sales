@@ -96,6 +96,11 @@ def checks() -> list[tuple[str, str, float]]:
     out.append(("FY2011 預算橋 預算＋差異",
                 "CALCULATE ( CALCULATE ( [預算], '報表列'[科目鍵] = 48 ) + SUMX ( VALUES ( '預算橋'[順序] ), [橋 影響] ),"
                 " '財務期間'[會計年度] = \"FY2011\" )", base["bud_kpi"]["利益實際"]))
+    # 預算範圍要在部門篩選之外決定：各部門的差異加起來要等於營業費用的差異（審查時發現少 $7,608）
+    out.append(("FY2011 營業費用差異 各部門合計",
+                "CALCULATE ( SUMX ( VALUES ( DimDepartmentGroup[部門] ), [預算差異 影響] ),"
+                " '財務期間'[會計年度] = \"FY2011\", '報表列'[科目鍵] = 58 )",
+                -(base["bud_kpi"]["費用實際"] - base["bud_kpi"]["費用預算"])))
     for k, expr in SALES.items():
         out.append((f"2013 {k}", f"CALCULATE ( {expr}, DimDate[CalendarYear] = 2013 )", base["s_kpi"][k]))
     for ch in base["s_channel"]:
@@ -104,7 +109,7 @@ def checks() -> list[tuple[str, str, float]]:
                 (f"2013 {ch['通路']}毛利率", f"CALCULATE ( [銷售毛利率], {f} )", ch["毛利率"]),
                 (f"2013 {ch['通路']}成長率", f"CALCULATE ( [銷售額 年增率], {f} )", ch["成長率"])]
     for r in base["q_rep"]:
-        f = f"DimDate[CalendarYear] = 2013, DimEmployee[業務員] = {s(r['業務員'])}"
+        f = f"'配額期間'[配額年度] = 2013, DimEmployee[業務員] = {s(r['業務員'])}"
         out += [(f"2013 {r['業務員']} 配額", f"CALCULATE ( [配額], {f} )", r["配額"]),
                 (f"2013 {r['業務員']} 配額期間實際", f"CALCULATE ( [配額期間實際], {f} )", r["實際銷售額"]),
                 (f"2013 {r['業務員']} 達成率", f"CALCULATE ( [配額達成率], {f} )", r["達成率"])]
@@ -143,6 +148,13 @@ def main():
             bad += not ok
             n_rls += 1
             print(f"{'OK ' if ok else 'NG '} 角色「{role}」{label}: 套角色 {g}  只篩區域 {w}")
+    # 區域角色看不到配額（業務員常跨區接單，套區域篩選算出來的達成率是錯的）：配額加總要是 0
+    for role in ["北美", "歐洲", "亞太"]:
+        got_q = run("dax", "EVALUATE ROW ( \"q\", [配額] + 0 )", role).strip().splitlines()[1]
+        ok = float(got_q) == 0
+        bad += not ok
+        n_rls += 1
+        print(f"{'OK ' if ok else 'NG '} 角色「{role}」看不到配額: 配額合計 {got_q}")
     total = len(cs) + n_rls
     print(f"\n{total} 項，{total - bad} 項一致，{bad} 項不一致")
     raise SystemExit(1 if bad else 0)

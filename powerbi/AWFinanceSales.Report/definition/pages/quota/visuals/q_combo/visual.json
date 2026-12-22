@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "DimDate"
+                      "Entity": "配額期間"
                     }
                   },
-                  "Property": "年季"
+                  "Property": "季別"
                 }
               },
-              "queryRef": "DimDate.年季",
-              "nativeQueryRef": "年季",
+              "queryRef": "配額期間.季別",
+              "nativeQueryRef": "季別",
               "displayName": "季"
             }
           ]
@@ -103,7 +103,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'依季，所有年度'"
+                  "Value": "'依配額期間，所有年度'"
                 }
               }
             }
@@ -136,7 +136,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'沒有 2011 Q2 的配額；2013 年只到 Q3。'"
+                  "Value": "'配額期間依配額日期的先後編號，2011 Q1 到 2013 Q4 共 12 期，每一期都有配額和經銷銷售。'"
                 }
               }
             }

@@ -35,18 +35,6 @@ table DimDate
 		summarizeBy: none
 		sourceColumn: CalendarYear
 
-	column 年季 = DimDate[CalendarYear] & " Q" & DimDate[CalendarQuarter]
-		dataType: string
-		lineageTag: 9f6200c5-3fea-5bdb-ba1f-8a8838696fd8
-		summarizeBy: none
-		sortByColumn: 年季序
-
-	column 年季序 = DimDate[CalendarYear] * 10 + DimDate[CalendarQuarter]
-		dataType: int64
-		isHidden
-		lineageTag: b9f595c8-c4b2-575a-a70a-9c0617a123da
-		summarizeBy: none
-
 	partition DimDate = m
 		mode: import
 		source =

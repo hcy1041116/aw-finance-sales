@@ -3,8 +3,9 @@
 官方檔案以 | 分隔、沒有表頭，Power Query 讀起來要手動補幾十個欄名。這支程式只做三件事：
 1. 補上表頭、只留儀表板用得到的欄位（事實表維持明細粒度，不彙總）
 2. 加上中文標籤（組織、部門、情境、區域、國家、產品類別）
-3. 產生兩張需要程式邏輯的維度表：
+3. 產生三張需要程式邏輯的維度表：
    - 財務期間.csv：財務日期 → 會計年度與期間（日期被整批位移過，邏輯同 aw_export.periods）
+   - 配額期間.csv：每一天 → 所屬的配額期間（配額日期也被位移過，邏輯同 aw_export.quota_periods）
    - 損益科目.csv：科目樹攤平，含對淨利方向、報表順序、縮排、小計（邏輯同 aw_export.pnl_accounts）
 
 匯率換算、星型模型的關聯、所有指標都留給 Power BI（Power Query 與 DAX），步驟見 docs/powerbi.md。
@@ -13,8 +14,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from aw_export import (CATEGORY_ZH, COUNTRY_ZH, DEPT_ZH, GROUP_ZH, ORG_ZH, SCENARIO_ZH, periods,
-                       pnl_accounts)
+from aw_export import (CATEGORY_ZH, COUNTRY_ZH, DEPT_ZH, GROUP_ZH, ORG_ZH, SCENARIO_ZH, assign_quota_period,
+                       periods, pnl_accounts, quota_periods)
 from load import load
 
 HERE = Path(__file__).resolve().parent
@@ -76,8 +77,14 @@ def tables() -> dict[str, pd.DataFrame]:
     emp = load("DimEmployee", ["EmployeeKey", "FirstName", "LastName", "Title", "SalesPersonFlag"])
     emp["業務員"] = emp.FirstName + " " + emp.LastName
     t["DimEmployee"] = emp
-    t["FactSalesQuota"] = load("FactSalesQuota", ["SalesQuotaKey", "EmployeeKey", "DateKey", "CalendarYear",
-                                                  "CalendarQuarter", "SalesAmountQuota"])
+    # 官方的 CalendarYear、CalendarQuarter 是依位移後的日期算的，2011 Q3 有兩筆，不輸出，改接配額期間
+    sq = load("FactSalesQuota", ["SalesQuotaKey", "EmployeeKey", "DateKey", "SalesAmountQuota"])
+    t["FactSalesQuota"] = sq
+    qp = quota_periods(sq.DateKey)
+    days = d[["DateKey"]].copy()
+    days["期間序"] = assign_quota_period(days.DateKey, qp)
+    days = days.dropna(subset=["期間序"]).merge(qp[["期間序", "配額年度", "季別"]], on="期間序", validate="many_to_one")
+    t["配額期間"] = days.sort_values("DateKey")
     return t
 
 

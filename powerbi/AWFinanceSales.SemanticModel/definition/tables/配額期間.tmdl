@@ -1,0 +1,45 @@
+table '配額期間'
+	lineageTag: b7f129ab-a319-55df-8bba-e580dd27f707
+
+	column DateKey
+		dataType: int64
+		isHidden
+		lineageTag: d14ce444-d093-5df0-9ff3-cc44bce242ea
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column '期間序'
+		dataType: int64
+		lineageTag: caa72112-74bd-53d0-b991-1846c44eee84
+		summarizeBy: none
+		sourceColumn: 期間序
+
+	column '配額年度'
+		dataType: int64
+		lineageTag: 668d3be0-f094-5221-a20b-1d11c4582814
+		summarizeBy: none
+		sourceColumn: 配額年度
+
+	column '季別'
+		dataType: string
+		lineageTag: cb163f9a-3695-5863-b030-134995c5bae8
+		summarizeBy: none
+		sourceColumn: 季別
+		sortByColumn: '期間序'
+
+	partition '配額期間' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(DataFolder & "配額期間.csv"),
+			                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+			    Typed = Table.TransformColumnTypes(Promoted, {
+			        {"DateKey", Int64.Type},
+			        {"期間序", Int64.Type},
+			        {"配額年度", Int64.Type},
+			        {"季別", type text}})
+			in
+			    Typed
+
+	annotation PBI_ResultType = Table

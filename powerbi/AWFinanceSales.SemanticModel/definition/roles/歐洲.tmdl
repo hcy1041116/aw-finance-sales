@@ -4,3 +4,5 @@ role '歐洲'
 	tablePermission DimOrganization = [區域] = "歐洲"
 
 	tablePermission DimSalesTerritory = [區域] = "歐洲"
+
+	tablePermission FactSalesQuota = FALSE ()

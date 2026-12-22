@@ -34,9 +34,13 @@ relationship 308ec98a-660a-575a-b2ef-7cdb4d88d9a8
 	fromColumn: FactSales.EmployeeKey
 	toColumn: DimEmployee.EmployeeKey
 
-relationship 48bc67ac-e149-5ee1-95b5-72e8b5c00c9c
+relationship 8dcd985c-ec3a-5a5f-b9d1-5316f1cd7332
+	fromColumn: FactSales.OrderDateKey
+	toColumn: '配額期間'.DateKey
+
+relationship 1539543d-0ceb-567f-abf0-903ce2a15dbf
 	fromColumn: FactSalesQuota.DateKey
-	toColumn: DimDate.DateKey
+	toColumn: '配額期間'.DateKey
 
 relationship 70b44bfc-96d4-594c-bea9-6e4f5333b334
 	fromColumn: FactSalesQuota.EmployeeKey

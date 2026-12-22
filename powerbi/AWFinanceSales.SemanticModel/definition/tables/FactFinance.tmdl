@@ -136,7 +136,8 @@ table FactFinance
 
 	/// 實際只取有編預算的組織（美國五區和加拿大），兩邊才能比較
 	measure '實際（預算範圍）' =
-			VAR orgs = CALCULATETABLE ( VALUES ( FactFinance[OrganizationKey] ), DimScenario[情境] = "預算" )
+			VAR orgs = CALCULATETABLE ( VALUES ( FactFinance[OrganizationKey] ), DimScenario[情境] = "預算",
+			    REMOVEFILTERS ( DimDepartmentGroup ) )
 			RETURN CALCULATE ( [損益金額], DimScenario[情境] = "實際", KEEPFILTERS ( TREATAS ( orgs, DimOrganization[OrganizationKey] ) ) )
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: c7b9902b-2fec-5a8a-8f27-eda52a211f79

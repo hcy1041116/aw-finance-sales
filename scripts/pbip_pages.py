@@ -516,21 +516,22 @@ def sales():
 
 def quota():
     v = header("quota", "業務配額", "業務員每季配額與經銷銷售額")
-    v.append(slicer("q_year", slicer_x(0, 1), 56, 184, "DimDate", "CalendarYear", "年度", default=[2013], single=True,
-                    only=[2010, 2011, 2012, 2013]))
-    rule = "配額達成率＝有配額那幾季的經銷銷售額 ÷ 配額。2013 年的配額只到 Q3；直接用全年經銷銷售額會多算 Q4，17 位業務員全部「達成」。"
+    v.append(slicer("q_year", slicer_x(0, 1), 56, 184, "配額期間", "配額年度", "配額年度", default=[2013], single=True))
+    rule = ("配額達成率＝有配額那幾期的經銷銷售額 ÷ 配額。每一期從這筆配額的日期起，到下一筆配額日期的前一天，"
+            "不用日曆季：資料的日期整批往前位移了幾天，用日曆季的話 2011 Q3 會有兩筆配額。")
     for i, (m, title, ref_, money) in enumerate([
             ("配額達成率", "整體配額達成率", ("配額", Q("配額")), False),
-            ("配額期間實際", "有配額那幾季的經銷銷售額", ("差額", Q("配額差額")), True),
+            ("配額期間實際", "有配額那幾期的經銷銷售額", ("差額", Q("配額差額")), True),
             ("達成人數", "達成配額的業務員", ("業務員", Q("業務員數")), False)]):
         x, w = cols(3, i)
         v.append(kpi(f"q_kpi{i}", x, ROW_KPI, w, KPI_H, Q(m), title, [ref_], millions=money, info=rule))
     xl, wl = grid(0, 5)
     xt, wt = grid(5, 7)
     v.append(visual("q_combo", "clusteredColumnChart", xl, ROW2, wl, FULL,
-                    {"Category": [named(col("DimDate", "年季"), "季")],
+                    {"Category": [named(col("配額期間", "季別"), "季")],
                      "Y": [named(Q("配額期間實際"), "實際"), named(Q("配額"), "配額")]},
-                    "配額與實際", subtitle="依季，所有年度", info="沒有 2011 Q2 的配額；2013 年只到 Q3。"))
+                    "配額與實際", subtitle="依配額期間，所有年度",
+                    info="配額期間依配額日期的先後編號，2011 Q1 到 2013 Q4 共 12 期，每一期都有配額和經銷銷售。"))
     v.append(table("q_reps", xt, ROW2, wt, FULL,
                    [named(col("DimEmployee", "業務員"), "業務員"), named(col("DimEmployee", "職稱"), "職稱"),
                     named(Q("配額"), "配額"), named(Q("配額期間實際"), "實際"), named(Q("配額達成率"), "達成率"),

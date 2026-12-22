@@ -177,23 +177,57 @@ def sales() -> tuple[pd.DataFrame, dict]:
     return out, info
 
 
+def quota_periods(quota_dates: pd.Series) -> pd.DataFrame:
+    """配額日期 → 配額期間（ADR-0014）。
+
+    資料的日期被整批往前位移了幾天（ADR-0002），配額日期落在季初的前 2–3 天（20101229、20110331、20110701、
+    20110929…），經銷訂單也一樣。用日曆季歸類的話，20110701 和 20110929 都算 2011 Q3，配額會算兩次。
+    所以每筆配額的期間改成「這筆配額日期到下一筆配額日期的前一天」，名稱取起日往後 7 天所在的季。
+    最後一期沒有下一筆，迄日取和前一期一樣長。"""
+    starts = sorted(pd.to_datetime(pd.Series(quota_dates).astype(str)).unique())
+    rows = []
+    for i, start in enumerate(starts):
+        end = starts[i + 1] if i + 1 < len(starts) else start + (start - starts[i - 1])
+        label = start + pd.Timedelta(days=7)
+        rows.append({"期間序": i + 1, "起日": start, "迄日": end, "配額年度": label.year,
+                     "季別": f"{label.year} Q{label.quarter}"})
+    qp = pd.DataFrame(rows)
+    # 名稱要剛好是一季接一季，沒有重複也沒有跳過
+    n = qp["配額年度"] * 4 + qp["季別"].str[-1].astype(int)
+    assert n.diff().iloc[1:].eq(1).all(), qp
+    return qp
+
+
+def assign_quota_period(dates: pd.Series, qp: pd.DataFrame) -> pd.Series:
+    """每個日期 → 所屬的配額期間序（起日 <= 日期 < 迄日）；不在任何期間裡的是空值。"""
+    d = pd.to_datetime(dates.astype(str))
+    out = pd.Series(pd.NA, index=dates.index, dtype="Int64")
+    for r in qp.itertuples():
+        out[(d >= r.起日) & (d < r.迄日)] = r.期間序
+    return out
+
+
 def quota() -> tuple[pd.DataFrame, dict]:
-    q = load("FactSalesQuota", ["EmployeeKey", "CalendarYear", "CalendarQuarter", "SalesAmountQuota"])
+    q = load("FactSalesQuota", ["EmployeeKey", "DateKey", "SalesAmountQuota"])
     emp = load("DimEmployee", ["EmployeeKey", "FirstName", "LastName", "Title"])
-    r = load("FactResellerSales", ["EmployeeKey", "OrderDate", "SalesAmount"])
-    dt = pd.to_datetime(r.OrderDate)
-    r["年"], r["季"] = dt.dt.year, dt.dt.quarter
+    r = load("FactResellerSales", ["EmployeeKey", "OrderDateKey", "SalesAmount"])
+    qp = quota_periods(q.DateKey)
+    q["期間序"] = assign_quota_period(q.DateKey, qp)
+    r["期間序"] = assign_quota_period(r.OrderDateKey, qp)
     r["SalesAmount"] = r.SalesAmount.astype(float)
-    actual = r.groupby(["EmployeeKey", "年", "季"], as_index=False).agg(實際銷售額=("SalesAmount", "sum"))
-    q = q.rename(columns={"CalendarYear": "年", "CalendarQuarter": "季", "SalesAmountQuota": "配額"})
-    out = q.merge(actual, on=["EmployeeKey", "年", "季"], how="left").merge(emp, on="EmployeeKey", how="left")
+    actual = r.groupby(["EmployeeKey", "期間序"], as_index=False).agg(實際銷售額=("SalesAmount", "sum"))
+    q = q.rename(columns={"SalesAmountQuota": "配額"})
+    out = (q.merge(actual, on=["EmployeeKey", "期間序"], how="left", validate="one_to_one")
+           .merge(qp, on="期間序", how="left").merge(emp, on="EmployeeKey", how="left"))
     out["實際銷售額"] = out["實際銷售額"].fillna(0)
     out["業務員"] = out.FirstName + " " + out.LastName
     out["職稱"] = out.Title.map({"Sales Representative": "業務代表", "North American Sales Manager": "北美業務經理",
                                "European Sales Manager": "歐洲業務經理", "Pacific Sales Manager": "亞太業務經理"}).fillna(out.Title)
-    out["季度"] = out["年"].astype(str) + " Q" + out["季"].astype(str)
+    out = out.rename(columns={"配額年度": "年", "季別": "季度"})
+    out["季"] = out["季度"].str[-1].astype(int)
     info = {"配額筆數": len(q), "配額期間": f"{out['季度'].min()} 到 {out['季度'].max()}",
-            "有配額但該季沒有經銷銷售的筆數": int((out["實際銷售額"] == 0).sum())}
+            "有配額但該期沒有經銷銷售的筆數": int((out["實際銷售額"] == 0).sum()),
+            "不在任何配額期間的經銷銷售筆數": int(r["期間序"].isna().sum())}
     return out[["業務員", "職稱", "年", "季", "季度", "配額", "實際銷售額"]], info
 
 

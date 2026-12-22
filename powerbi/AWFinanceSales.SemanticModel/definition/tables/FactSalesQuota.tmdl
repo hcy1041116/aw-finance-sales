@@ -5,10 +5,10 @@ table FactSalesQuota
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: ba646655-2b67-54d5-bc4b-60b92b2942b7
 
-	/// 只算有配額的那幾季：2013 年的配額只到 Q3，直接用年度的經銷銷售額會多算 Q4
+	/// 每位業務員只算有配額的那幾期的經銷銷售額（業務員是陸續加入的）
 	measure '配額期間實際' =
 			SUMX (
-			    SUMMARIZE ( FactSalesQuota, DimEmployee[EmployeeKey], DimDate[CalendarYear], DimDate[CalendarQuarter] ),
+			    SUMMARIZE ( FactSalesQuota, DimEmployee[EmployeeKey], '配額期間'[期間序] ),
 			    CALCULATE ( [經銷銷售額] )
 			)
 		formatString: \$#,0;(\$#,0);\$0
@@ -22,8 +22,8 @@ table FactSalesQuota
 		formatString: 0
 		lineageTag: 2e1068fb-8b92-5a81-b2a6-e1c11e0cf46c
 
-	/// 配額達成率 100% 以上的業務員
-	measure '達成人數' = COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), [配額達成率] >= 1 ) )
+	/// 配額達成率 100% 以上的業務員；沒有人達成時顯示 0，不是空白
+	measure '達成人數' = IF ( NOT ISBLANK ( [配額] ), COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), [配額達成率] >= 1 ) ) + 0 )
 		formatString: 0
 		lineageTag: 9e4f224f-0a4e-53e1-98ed-5baccf8ffa58
 
@@ -53,18 +53,6 @@ table FactSalesQuota
 		summarizeBy: none
 		sourceColumn: DateKey
 
-	column CalendarYear
-		dataType: int64
-		lineageTag: 4c7a4762-d6a4-5aa5-ad6b-3c3a8f3457f5
-		summarizeBy: none
-		sourceColumn: CalendarYear
-
-	column CalendarQuarter
-		dataType: int64
-		lineageTag: ecffe75a-f10a-51df-8158-9d4468c29638
-		summarizeBy: none
-		sourceColumn: CalendarQuarter
-
 	column SalesAmountQuota
 		dataType: double
 		formatString: \$#,0;(\$#,0);\$0
@@ -83,8 +71,6 @@ table FactSalesQuota
 			        {"SalesQuotaKey", Int64.Type},
 			        {"EmployeeKey", Int64.Type},
 			        {"DateKey", Int64.Type},
-			        {"CalendarYear", Int64.Type},
-			        {"CalendarQuarter", Int64.Type},
 			        {"SalesAmountQuota", type number}})
 			in
 			    Typed

@@ -10,7 +10,7 @@
 - FactSales 合併後再把 EmployeeKey 設成整數（只有經銷有這欄）
 - 關掉自動日期/時間
 - DAX 的中文表名加單引號（'財務期間'[年度序]）：沒加會語法錯誤 Invalid token（實測 2026-12-22）
-- DimDate 加「年季」計算欄，業務配額的組合圖一季一個標籤
+- 業務配額用 Python 產生的「配額期間」表（ADR-0014），不用 DimDate 的日曆季
 """
 import argparse
 import re
@@ -25,7 +25,7 @@ PBI = ROOT / "pbi"
 OUT = ROOT / "powerbi"
 NAME = "AWFinanceSales"
 DATA_FOLDER = r"C:\path\to\aw-finance-sales\pbi" + "\\"
-CN_TABLES = ("損益科目", "財務期間", "報表列", "預算橋")
+CN_TABLES = ("損益科目", "財務期間", "配額期間", "報表列", "預算橋")
 
 
 def daxq(dax: str) -> str:
@@ -51,7 +51,7 @@ def q(name: str) -> str:
 
 # ---------- Power Query ----------
 INT = ("Key", "鍵", "Quantity", "LineNumber", "Year", "Quarter", "MonthNumberOfYear", "年度序", "期間序",
-       "對淨利方向", "報表順序", "縮排", "SalesPersonFlag")
+       "對淨利方向", "報表順序", "縮排", "SalesPersonFlag", "配額年度")
 NUM = ("Amount", "Rate", "Cost", "Quota")
 
 
@@ -134,7 +134,7 @@ STAGING = {"FactFinanceRaw": "FactFinance", "FactCurrencyRate": "FactCurrencyRat
 def loaded_tables() -> dict[str, tuple[str, list[tuple[str, str]]]]:
     """載入模型的表：表名 → (M, 輸出欄位與型態)。"""
     t = {}
-    for name in ["DimOrganization", "DimDepartmentGroup", "DimScenario", "損益科目", "財務期間", "DimDate",
+    for name in ["DimOrganization", "DimDepartmentGroup", "DimScenario", "損益科目", "財務期間", "DimDate", "配額期間",
                  "DimSalesTerritory", "DimEmployee", "FactSalesQuota"]:
         t[name] = (read_csv_m(name), csv_columns(name))
     ff = csv_columns("FactFinance") + [("匯率", "type number"), ("美元金額", "type number")]
@@ -159,10 +159,12 @@ RELATIONSHIPS = [
     ("FactSales", "ProductKey", "DimProduct", "ProductKey"),
     ("FactSales", "SalesTerritoryKey", "DimSalesTerritory", "SalesTerritoryKey"),
     ("FactSales", "EmployeeKey", "DimEmployee", "EmployeeKey"),
-    ("FactSalesQuota", "DateKey", "DimDate", "DateKey"),
+    # 配額和經銷銷售都接配額期間：配額日期被位移過，不能用 DimDate 的日曆季（ADR-0014）
+    ("FactSales", "OrderDateKey", "配額期間", "DateKey"),
+    ("FactSalesQuota", "DateKey", "配額期間", "DateKey"),
     ("FactSalesQuota", "EmployeeKey", "DimEmployee", "EmployeeKey"),
 ]
-SORT_BY = {("財務期間", "會計年度"): "年度序", ("財務期間", "期間"): "期間序"}
+SORT_BY = {("財務期間", "會計年度"): "年度序", ("財務期間", "期間"): "期間序", ("配額期間", "季別"): "期間序"}
 HIDDEN_EXTRA = {("損益科目", "上層鍵"), ("損益科目", "路徑"), ("報表列", "費用分組序")}
 
 MONEY = r"\$#,0;(\$#,0);\$0"   # 完整金額，負數加括號；卡片、圖表標籤在報表裡用「顯示單位：百萬」
@@ -207,7 +209,8 @@ RETURN
           ("損益金額 差異率", "DIVIDE ( [損益金額 差異], ABS ( [損益金額 去年] ) )", PCT_SIGNED, ""),
           ("占營收", "DIVIDE ( [損益金額], [營業收入淨額] )", PCT, ""),
           ("預算", 'CALCULATE ( [損益金額], DimScenario[情境] = "預算" )', MONEY, ""),
-          ("實際（預算範圍）", """VAR orgs = CALCULATETABLE ( VALUES ( FactFinance[OrganizationKey] ), DimScenario[情境] = "預算" )
+          ("實際（預算範圍）", """VAR orgs = CALCULATETABLE ( VALUES ( FactFinance[OrganizationKey] ), DimScenario[情境] = "預算",
+    REMOVEFILTERS ( DimDepartmentGroup ) )
 RETURN CALCULATE ( [損益金額], DimScenario[情境] = "實際", KEEPFILTERS ( TREATAS ( orgs, DimOrganization[OrganizationKey] ) ) )""",
            MONEY, "實際只取有編預算的組織（美國五區和加拿大），兩邊才能比較"),
           ("預算差異", "IF ( ISBLANK ( [預算] ), BLANK (), [實際（預算範圍）] - [預算] )", MONEY,
@@ -259,12 +262,13 @@ SALES_MEASURES = [
 QUOTA_MEASURES = [
     ("配額", "SUM ( FactSalesQuota[SalesAmountQuota] )", MONEY_K, ""),
     ("配額期間實際", """SUMX (
-    SUMMARIZE ( FactSalesQuota, DimEmployee[EmployeeKey], DimDate[CalendarYear], DimDate[CalendarQuarter] ),
+    SUMMARIZE ( FactSalesQuota, DimEmployee[EmployeeKey], 配額期間[期間序] ),
     CALCULATE ( [經銷銷售額] )
-)""", MONEY_K, "只算有配額的那幾季：2013 年的配額只到 Q3，直接用年度的經銷銷售額會多算 Q4"),
+)""", MONEY_K, "每位業務員只算有配額的那幾期的經銷銷售額（業務員是陸續加入的）"),
     ("配額達成率", "DIVIDE ( [配額期間實際], [配額] )", PCT, ""),
     ("業務員數", "COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), NOT ISBLANK ( [配額] ) ) )", "0", ""),
-    ("達成人數", "COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), [配額達成率] >= 1 ) )", "0", "配額達成率 100% 以上的業務員"),
+    ("達成人數", "IF ( NOT ISBLANK ( [配額] ), COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), [配額達成率] >= 1 ) ) + 0 )",
+     "0", "配額達成率 100% 以上的業務員；沒有人達成時顯示 0，不是空白"),
     ("配額差額", "[配額期間實際] - [配額]", MONEY, "實際減配額：正數超過配額（藍），負數未達（橘）"),
 ]
 MEASURES = {"FactFinance": finance_measures(), "FactSales": SALES_MEASURES, "FactSalesQuota": QUOTA_MEASURES}
@@ -294,7 +298,7 @@ def indent(text: str, n: int) -> str:
 def column_tmdl(table: str, col: str, dtype: str, calc_table=False) -> str:
     hidden = col.endswith(("Key", "鍵")) or (table, col) in HIDDEN_EXTRA
     numeric = dtype in ("int64", "double") and not hidden and not col.endswith(
-        ("Year", "Quarter", "MonthNumberOfYear", "序", "方向", "順序", "縮排", "Flag", "LineNumber"))
+        ("Year", "Quarter", "MonthNumberOfYear", "序", "方向", "順序", "縮排", "Flag", "LineNumber", "年度"))
     lines = [f"\tcolumn {q(col)}", f"\t\tdataType: {dtype}"]
     if dtype == "double" and col in ("匯率", "AverageRate"):
         lines.append("\t\tformatString: 0.0000")
@@ -336,12 +340,6 @@ def table_tmdl(name: str, m: str, cols: list[tuple[str, str]]) -> str:
         out += [measure_tmdl(name, mname, dax, fmt, desc), ""]
     for col, mt in cols:
         out += [column_tmdl(name, col, TMDL_TYPE[mt]), ""]
-    if name == "DimDate":
-        # 業務配額的組合圖用：一季一個標籤（2013 Q1），依年季序排序
-        out += ["\tcolumn 年季 = DimDate[CalendarYear] & \" Q\" & DimDate[CalendarQuarter]", "\t\tdataType: string",
-                f"\t\tlineageTag: {tag(name, '年季')}", "\t\tsummarizeBy: none", "\t\tsortByColumn: 年季序", "",
-                "\tcolumn 年季序 = DimDate[CalendarYear] * 10 + DimDate[CalendarQuarter]", "\t\tdataType: int64",
-                "\t\tisHidden", f"\t\tlineageTag: {tag(name, '年季序')}", "\t\tsummarizeBy: none", ""]
     if name == "DimOrganization":
         out += ["\tcolumn 組織簡稱 = SUBSTITUTE ( DimOrganization[組織], \"美國\", \"\" )", "\t\tdataType: string",
                 f"\t\tlineageTag: {tag(name, '組織簡稱')}", "\t\tsummarizeBy: none", ""]
@@ -404,6 +402,8 @@ def roles_tmdl() -> dict[str, str]:
     return {r: "\n".join([f"role {q(r)}", "\tmodelPermission: read", "",
                           f'\ttablePermission DimOrganization = [區域] = "{v}"', "",
                           f'\ttablePermission DimSalesTerritory = [區域] = "{v}"', "",
+                          # 配額是全公司的考核，業務員常跨區接單：區域角色看不到配額，不顯示算錯的達成率
+                          "\ttablePermission FactSalesQuota = FALSE ()", "",
                           ])
             for r, v in ROLES.items()}
 

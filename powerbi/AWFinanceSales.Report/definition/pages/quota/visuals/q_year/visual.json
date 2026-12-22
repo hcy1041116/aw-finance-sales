@@ -20,15 +20,15 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "DimDate"
+                      "Entity": "配額期間"
                     }
                   },
-                  "Property": "CalendarYear"
+                  "Property": "配額年度"
                 }
               },
-              "queryRef": "DimDate.CalendarYear",
-              "nativeQueryRef": "CalendarYear",
-              "displayName": "年度"
+              "queryRef": "配額期間.配額年度",
+              "nativeQueryRef": "配額年度",
+              "displayName": "配額年度"
             }
           ]
         }
@@ -71,7 +71,7 @@
                 "From": [
                   {
                     "Name": "t",
-                    "Entity": "DimDate",
+                    "Entity": "配額期間",
                     "Type": 0
                   }
                 ],
@@ -87,7 +87,7 @@
                                   "Source": "t"
                                 }
                               },
-                              "Property": "CalendarYear"
+                              "Property": "配額年度"
                             }
                           }
                         ],
@@ -110,83 +110,5 @@
         }
       ]
     }
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "q_year_only",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "DimDate"
-              }
-            },
-            "Property": "CalendarYear"
-          }
-        },
-        "type": "Categorical",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "t",
-              "Entity": "DimDate",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "t"
-                          }
-                        },
-                        "Property": "CalendarYear"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "2010L"
-                        }
-                      }
-                    ],
-                    [
-                      {
-                        "Literal": {
-                          "Value": "2011L"
-                        }
-                      }
-                    ],
-                    [
-                      {
-                        "Literal": {
-                          "Value": "2012L"
-                        }
-                      }
-                    ],
-                    [
-                      {
-                        "Literal": {
-                          "Value": "2013L"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              }
-            }
-          ]
-        }
-      }
-    ]
   }
 }

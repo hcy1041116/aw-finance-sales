@@ -103,8 +103,24 @@ def test_sales_reconcile():
 def test_quota():
     out, info = aw_export.quota()
     assert len(out) == 163
-    assert info["有配額但該季沒有經銷銷售的筆數"] == 4
+    # 每筆配額都對得到同一期的經銷銷售，每筆經銷銷售都落在某一期（ADR-0014）
+    assert info["有配額但該期沒有經銷銷售的筆數"] == 0
+    assert info["不在任何配額期間的經銷銷售筆數"] == 0
     assert out["配額"].sum() == load("FactSalesQuota", ["SalesAmountQuota"]).SalesAmountQuota.astype(float).sum()
+    reseller = load("FactResellerSales", ["SalesAmount"]).SalesAmount.astype(float).sum()
+    # 每位業務員每期只有一筆配額，所以各期實際加總不會重複算
+    assert not out.duplicated(["業務員", "季度"]).any()
+    assert out["實際銷售額"].sum() <= reseller + 0.01
+
+
+def test_quota_calendar_quarter_double_counts():
+    """用日曆季歸類配額會出錯：20110701 和 20110929 都落在 2011 Q3，10 位業務員那一季各有兩筆配額。"""
+    q = load("FactSalesQuota", ["EmployeeKey", "DateKey"])
+    d = pd.to_datetime(q.DateKey.astype(str))
+    dup = q.assign(y=d.dt.year, qq=d.dt.quarter).duplicated(["EmployeeKey", "y", "qq"], keep=False)
+    assert sorted(q.loc[dup, "DateKey"].unique()) == [20110701, 20110929]
+    qp = aw_export.quota_periods(q.DateKey)
+    assert len(qp) == 12 and qp["季別"].is_unique
 
 
 def test_pbi_tables():
@@ -116,6 +132,10 @@ def test_pbi_tables():
     assert pd.to_datetime(d["Date"]).diff().dropna().dt.days.eq(1).all()
     for fact, key in [("FactFinance", "DateKey"), ("FactSalesQuota", "DateKey")]:
         assert t[fact][key].isin(d["DateKey"]).all()
+    # 配額和經銷銷售的日期都對得到配額期間
+    qp = t["配額期間"]
+    assert t["FactSalesQuota"]["DateKey"].isin(qp["DateKey"]).all()
+    assert t["FactResellerSales"]["OrderDateKey"].isin(qp["DateKey"]).all()
     for fact in ["FactInternetSales", "FactResellerSales"]:
         assert t[fact]["OrderDateKey"].isin(d["DateKey"]).all()
         assert t[fact]["ProductKey"].isin(t["DimProduct"]["ProductKey"]).all()

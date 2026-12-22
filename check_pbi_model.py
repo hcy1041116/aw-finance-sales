@@ -93,13 +93,16 @@ SALES = (fact_sales().merge(read("DimDate"), left_on="OrderDateKey", right_on="D
 def quota_attainment(year):
     """配額 = SUM ( FactSalesQuota[SalesAmountQuota] )
     經銷銷售額 = CALCULATE ( [銷售額], FactSales[通路] = "經銷" )
-    配額期間實際 = SUMX ( SUMMARIZE ( FactSalesQuota, DimEmployee[EmployeeKey], DimDate[CalendarYear], DimDate[CalendarQuarter] ),
+    配額期間實際 = SUMX ( SUMMARIZE ( FactSalesQuota, DimEmployee[EmployeeKey], '配額期間'[期間序] ),
                           CALCULATE ( [經銷銷售額] ) )
-    達成率 = DIVIDE ( [配額期間實際], [配額] )"""
-    q = read("FactSalesQuota").merge(read("DimDate"), on="DateKey", suffixes=("_q", ""))
-    q = q[q["CalendarYear"] == year]
-    keys = q[["EmployeeKey", "CalendarYear", "CalendarQuarter"]].drop_duplicates()
-    s = SALES[SALES["通路"] == "經銷"].merge(keys, on=["EmployeeKey", "CalendarYear", "CalendarQuarter"])
+    達成率 = DIVIDE ( [配額期間實際], [配額] )
+    FactSales[OrderDateKey] 和 FactSalesQuota[DateKey] 都接 配額期間[DateKey]；年度篩選是 配額期間[配額年度]"""
+    qp = read("配額期間")
+    q = read("FactSalesQuota").merge(qp, on="DateKey", validate="many_to_one")
+    q = q[q["配額年度"] == year]
+    keys = q[["EmployeeKey", "期間序"]].drop_duplicates()
+    s = (SALES[SALES["通路"] == "經銷"].merge(qp, left_on="OrderDateKey", right_on="DateKey", suffixes=("", "_qp"))
+         .merge(keys, on=["EmployeeKey", "期間序"]))
     act = s.groupby("EmployeeKey")["SalesAmount"].sum()
     quo = q.groupby("EmployeeKey")["SalesAmountQuota"].sum()
     emp = read("DimEmployee").set_index("EmployeeKey")["業務員"]
