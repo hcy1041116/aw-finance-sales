@@ -346,7 +346,7 @@ def header(page, title, purpose):
 
 
 def footer(page):
-    return textbox(f"{page}_source", M, 688, CONTENT, 16, [(SOURCE, 10, False, INK2)])
+    return textbox(f"{page}_source", M, 692, CONTENT, 24, [(SOURCE, 10, False, INK2)])  # 太矮會出現捲軸
 
 
 def slicer_x(i, n, w=184):
@@ -355,11 +355,12 @@ def slicer_x(i, n, w=184):
 
 
 # 每一頁都是 1280×720（16:9），一個畫面看完；長的表格在表格裡捲動
-ROW_KPI, KPI_H = 120, 112        # 篩選器 56–112，KPI 從 120 開始
+ROW_KPI, KPI_H = 120, 112        # 篩選器 56–112，KPI 120–232（再矮，大數字會被參考標籤蓋住）
 ROW2 = ROW_KPI + KPI_H + G        # 248
-HALF = 200                        # 兩層各 200：248–448、464–664
-ROW3 = ROW2 + HALF + G            # 464
-FULL = HALF * 2 + G               # 416：到 664，頁尾在 688
+BOTTOM = 680                      # 內容到 680，頁尾在 692
+FULL = BOTTOM - ROW2              # 432
+HALF = (FULL - G) // 2            # 兩層各 208：248–456、472–680
+ROW3 = ROW2 + HALF + G            # 472
 OPEX_CHILDREN = [59, 63, 64, 70, 73, 74, 75, 78, 79, 87]
 UP_TO_OPERATING_PROFIT = [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69,
                           70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 87, 101]
@@ -381,11 +382,10 @@ GROWTH_INFO = "法國、德國從 FY2012 才有財務資料，澳洲從 FY2013�
 
 
 def impact_bars(name, x, y, w, h, category, title, subtitle, row_keys, info, units=1000):
-    """依某個維度排的「對營業利益的影響」長條：往左、橘色不利，往右、藍色有利；下方有漸層圖例。"""
+    """依某個維度排的「對營業利益的影響」長條：往左、橘色不利，往右、藍色有利（顏色說明在「?」說明鈕）。"""
     objects = variance_colors(F("預算差異 影響"))
     objects["labels"] = [{"properties": {"labelDisplayUnits": D(units),
                                          "labelPrecision": {"expr": {"Literal": {"Value": "0L"}}}}}]
-    objects["legend"] = [{"properties": {"show": P(True), "position": P("Bottom")}}]
     return visual(name, "clusteredBarChart", x, y, w, h,
                   {"Category": [category], "Y": [named(F("預算差異 影響"), "對營業利益的影響")]}, title,
                   row_filter(f"{name}_row", row_keys), objects, sort=(F("預算差異 影響"), "Ascending"),
@@ -412,14 +412,17 @@ def pnl():
     v.append(table("pnl_table", xt, ROW2, wt, FULL, cols_, "損益表", sort=(col("報表列", "科目顯示"), "Ascending"),
                    cell_colors=[(f, F("報表列 底色")) for f in cols_], bars=[F("損益影響 長條")],
                    subtitle="所選會計年度與前一年", info=IMPACT_INFO.format(target="本期淨利")))
-    v.append(visual("pnl_trend", "lineChart", xr, ROW2, wr, HALF,
+    TREND_H = 176   # 趨勢圖矮一點，營業費用圖才放得下 6 列
+    v.append(visual("pnl_trend", "lineChart", xr, ROW2, wr, TREND_H,
                     {"Category": [named(col("財務期間", "期間"), "期間")],
                      "Y": [named(F("營業收入淨額"), "本年"), named(F("營業收入淨額 去年"), "去年")]},
                     "營業收入淨額", subtitle="依期間，本年與去年"))
-    v.append(visual("pnl_opex", "clusteredBarChart", xr, ROW3, wr, HALF,
-                    {"Category": [named(col("報表列", "科目"), "科目")], "Y": [named(F("損益金額"), "金額")]},
-                    "營業費用", row_filter("pnl_opex_rows", OPEX_CHILDREN), sort=(F("損益金額"), "Descending"),
-                    subtitle="依科目"))
+    # 10 個費用科目放不下（長條圖每個類別至少 20px），照財報慣例列前 5 大，其餘合併成「其他 5 項」放最後
+    v.append(visual("pnl_opex", "clusteredBarChart", xr, ROW2 + TREND_H + G, wr, FULL - TREND_H - G,
+                    {"Category": [named(col("報表列", "費用分組"), "科目")], "Y": [named(F("損益金額 合計"), "金額")]},
+                    "營業費用", row_filter("pnl_opex_rows", OPEX_CHILDREN), sort=(col("報表列", "費用分組"), "Ascending"),
+                    subtitle="前 5 大科目",
+                    info="營業費用有 10 個科目，金額最大的 5 個（依全部年度合計）各列一行，其餘 5 個（租金、辦公用品、專業服務費、行銷費用、其他費用）合併成「其他 5 項」。"))
     v.append(footer("pnl"))
     return {"name": "pnl", "displayName": "損益表", "visuals": v,
             "filters": [in_filter("pnl_actual", "DimScenario", "情境", ["實際"])]}
@@ -442,24 +445,33 @@ def budget():
                    filters=row_filter("bud_table_rows", UP_TO_OPERATING_PROFIT),
                    cell_colors=[(f, F("報表列 底色")) for f in cols_], bars=[F("預算影響 長條")],
                    subtitle="實際減預算", info=IMPACT_INFO.format(target="營業利益")))
-    series = [("橋 基底", "#FFFFFF", False), ("橋 預算或實際", GRAY, True), ("橋 有利", FAV, True), ("橋 不利", UNFAV, True)]
+    # 預算橋：疊加直條圖。白色「基底」把差異的柱子墊到前一步的高度。差異的柱子很細，數字放不進去，
+    # 所以差異的數字改用「自訂標籤值」顯示在白色基底的頂端（緊貼在差異柱子下方），格式和表格一樣：負數加括號
+    series = [("橋 基底", "#FFFFFF", False), ("橋 預算或實際", GRAY, True), ("橋 有利", FAV, False), ("橋 不利", UNFAV, False)]
+    base_sel = {"metadata": "FactFinance.橋 基底"}
     bridge = {
         "dataPoint": [{"properties": {"fill": color(c)}, "selector": {"metadata": f"FactFinance.{m}"}} for m, c, _ in series],
         "labels": [{"properties": {"show": P(True), "labelDisplayUnits": D(1000000),
                                    "labelPrecision": {"expr": {"Literal": {"Value": "2L"}}}}}]
-                  + [{"properties": {"show": P(show)}, "selector": {"metadata": f"FactFinance.{m}"}} for m, _, show in series],
+                  + [{"properties": {"show": P(show)}, "selector": {"metadata": f"FactFinance.{m}"}} for m, _, show in series[1:]]
+                  + [{"properties": {"show": P(True), "labelPosition": P("InsideEnd"), "color": color(INK)}, "selector": base_sel},
+                     # 自訂標籤值的寫法照微軟 BCApps 的 Power BI 報表：另外一筆、selector 帶 dataViewWildcard
+                     {"properties": {"dynamicLabelValue": {"expr": F("橋 影響")}},
+                      "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}], **base_sel, "highlightMatching": 1}}],
         "legend": [{"properties": {"show": P(False)}}],
         "valueAxis": [{"properties": {"show": P(False), "gridlineShow": P(False)}}]}
-    v.append(visual("bud_bridge", "columnChart", xa, ROW2, wa, HALF,
+    BRIDGE_H = 176   # 預算橋矮一點，下面兩張長條圖才放得下 6、7 個類別（每個類別至少 20px）
+    v.append(visual("bud_bridge", "columnChart", xa, ROW2, wa, BRIDGE_H,
                     {"Category": [named(col("預算橋", "項目"), "項目")],
-                     "Y": [named(F(m), m.replace("橋 ", "")) for m, _, _ in series]},
+                     "Y": [named(F(m), m.replace("橋 ", "")) for m, _, _ in series],
+                     "Tooltips": [named(F("橋 影響"), "差異")]},
                     "營業利益", objects=bridge, sort=(col("預算橋", "項目"), "Ascending"),
                     subtitle="從預算到實際",
                     info="灰色的第一根是預算營業利益，最後一根是實際營業利益；中間每一根是該項差異對營業利益的影響：藍色有利、橘色不利。"))
-    v.append(impact_bars("bud_org", xb, ROW3, wb, HALF, named(col("DimOrganization", "組織簡稱"), "組織"),
+    v.append(impact_bars("bud_org", xb, ROW2 + BRIDGE_H + G, wb, FULL - BRIDGE_H - G, named(col("DimOrganization", "組織簡稱"), "組織"),
                          "營業利益差異", "依組織", [48],
                          "長條是營業利益的差異（實際減預算）：往左、橘色是低於預算。標籤單位是千元，中區只差 $3,641，所以很短。"))
-    v.append(impact_bars("bud_dept", xc, ROW3, wc, HALF, named(col("DimDepartmentGroup", "部門"), "部門"),
+    v.append(impact_bars("bud_dept", xc, ROW2 + BRIDGE_H + G, wc, FULL - BRIDGE_H - G, named(col("DimDepartmentGroup", "部門"), "部門"),
                          "營業費用差異", "依部門，對營業利益的影響", [58],
                          "長條是費用差異對營業利益的影響：費用超支會讓營業利益變少，所以往左、橘色。標籤單位是千元。"))
     v.append(footer("budget"))

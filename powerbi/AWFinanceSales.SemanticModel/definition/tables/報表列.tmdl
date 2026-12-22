@@ -60,10 +60,30 @@ table 報表列
 		isNameInferred
 		sourceColumn: [末層]
 
+	column '費用分組'
+		dataType: string
+		lineageTag: 7b6a914b-837e-54ac-9ff1-f9ce20b6ea6f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [費用分組]
+		sortByColumn: 費用分組序
+
+	column '費用分組序'
+		dataType: int64
+		isHidden
+		lineageTag: cc5e13fe-5644-58d3-a826-e37c8f972a4b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [費用分組序]
+
 	partition 報表列 = calculated
 		mode: import
 		source =
 			SELECTCOLUMNS ( '損益科目', "科目鍵", '損益科目'[科目鍵], "科目", '損益科目'[科目],
 			    "對淨利方向", '損益科目'[對淨利方向], "報表順序", '損益科目'[報表順序],
 			    "縮排", '損益科目'[縮排], "小計", '損益科目'[小計],
-			    "科目顯示", REPT ( "　", '損益科目'[縮排] ) & '損益科目'[科目], "末層", '損益科目'[末層] )
+			    "科目顯示", REPT ( "　", '損益科目'[縮排] ) & '損益科目'[科目], "末層", '損益科目'[末層],
+			    "費用分組", IF ( '損益科目'[上層鍵] = 58,
+			        IF ( '損益科目'[科目鍵] IN { 59, 63, 75, 79, 64 }, '損益科目'[科目], "其他 5 項" ) ),
+			    "費用分組序", IF ( '損益科目'[上層鍵] = 58,
+			        SWITCH ( '損益科目'[科目鍵], 59, 1, 63, 2, 75, 3, 79, 4, 64, 5, 6 ) ) )

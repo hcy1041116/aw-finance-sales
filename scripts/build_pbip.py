@@ -163,7 +163,7 @@ RELATIONSHIPS = [
     ("FactSalesQuota", "EmployeeKey", "DimEmployee", "EmployeeKey"),
 ]
 SORT_BY = {("財務期間", "會計年度"): "年度序", ("財務期間", "期間"): "期間序"}
-HIDDEN_EXTRA = {("損益科目", "上層鍵"), ("損益科目", "路徑")}
+HIDDEN_EXTRA = {("損益科目", "上層鍵"), ("損益科目", "路徑"), ("報表列", "費用分組序")}
 
 MONEY = r"\$#,0;(\$#,0);\$0"   # 完整金額，負數加括號；卡片、圖表標籤在報表裡用「顯示單位：百萬」
 MONEY_K = MONEY
@@ -187,7 +187,9 @@ def finance_measures() -> list[tuple[str, str, str, str]]:
 VAR d = SELECTEDVALUE ( 報表列[對淨利方向] )
 RETURN
     d * CALCULATE ( [_帶號金額], FILTER ( ALL ( 損益科目 ), PATHCONTAINS ( 損益科目[路徑], r ) ) )""", MONEY,
-          "損益表矩陣用：每一列是它底下所有科目的加總，再轉回這一列自己的方向")]
+          "損益表矩陣用：每一列是它底下所有科目的加總，再轉回這一列自己的方向"),
+         ("損益金額 合計", "SUMX ( VALUES ( 報表列[科目鍵] ), [損益金額] )", MONEY,
+          "一列包含好幾個科目時（例如營業費用的「其他 5 項」）逐科目算損益金額再加總")]
     for name, key in KPI.items():
         sign = "- " if name == "營業費用" else ""
         m.append((name, f"{sign}CALCULATE ( [_帶號金額], FILTER ( ALL ( 損益科目 ), PATHCONTAINS ( 損益科目[路徑], {key} ) ) )",
@@ -279,9 +281,14 @@ BRIDGE_DAX = """DATATABLE ( "順序", INTEGER, "項目", STRING, "科目鍵", IN
 REPORT_ROWS_DAX = """SELECTCOLUMNS ( 損益科目, "科目鍵", 損益科目[科目鍵], "科目", 損益科目[科目],
     "對淨利方向", 損益科目[對淨利方向], "報表順序", 損益科目[報表順序],
     "縮排", 損益科目[縮排], "小計", 損益科目[小計],
-    "科目顯示", REPT ( "　", 損益科目[縮排] ) & 損益科目[科目], "末層", 損益科目[末層] )"""
+    "科目顯示", REPT ( "　", 損益科目[縮排] ) & 損益科目[科目], "末層", 損益科目[末層],
+    "費用分組", IF ( 損益科目[上層鍵] = 58,
+        IF ( 損益科目[科目鍵] IN { 59, 63, 75, 79, 64 }, 損益科目[科目], "其他 5 項" ) ),
+    "費用分組序", IF ( 損益科目[上層鍵] = 58,
+        SWITCH ( 損益科目[科目鍵], 59, 1, 63, 2, 75, 3, 79, 4, 64, 5, 6 ) ) )"""
 REPORT_ROWS_COLS = [("科目鍵", "int64"), ("科目", "string"), ("對淨利方向", "int64"), ("報表順序", "int64"),
-                    ("縮排", "int64"), ("小計", "boolean"), ("科目顯示", "string"), ("末層", "boolean")]
+                    ("縮排", "int64"), ("小計", "boolean"), ("科目顯示", "string"), ("末層", "boolean"),
+                    ("費用分組", "string"), ("費用分組序", "int64")]
 
 ROLES = {"北美": "北美", "歐洲": "歐洲", "亞太": "亞太"}
 
@@ -364,6 +371,8 @@ def report_rows_tmdl() -> str:
         c = column_tmdl("報表列", col, dt, calc_table=True)
         if col in ("科目", "科目顯示"):
             c += "\n\t\tsortByColumn: 報表順序"
+        if col == "費用分組":  # 營業費用的前 5 大照金額排，「其他 5 項」固定放最後
+            c += "\n\t\tsortByColumn: 費用分組序"
         out += [c, ""]
     out += ["\tpartition 報表列 = calculated", "\t\tmode: import", "\t\tsource =", indent(daxq(REPORT_ROWS_DAX), 3), ""]
     return "\n".join(out)
@@ -465,6 +474,8 @@ def build_report(pages: list[dict], theme: dict):
     write_json(d / "report.json", {
         "$schema": f"{SCHEMA}/report/2.0.0/schema.json",
         "themeCollection": {"customTheme": {"name": tname, "reportVersionAtImport": "5.55", "type": "RegisteredResources"}},
+        # 篩選窗格預設收合（照微軟 Regional Sales 範例），讀者要看再展開；頁面上的切片器才是主要的篩選方式
+        "objects": {"outspacePane": [{"properties": {"expanded": {"expr": {"Literal": {"Value": "false"}}}}}]},
         "resourcePackages": [{"name": "RegisteredResources", "type": "RegisteredResources",
                               "items": [{"name": tname, "path": tname, "type": "CustomTheme"}]}]})
     write_json(d / "pages" / "pages.json", {"$schema": f"{SCHEMA}/pagesMetadata/1.0.0/schema.json",

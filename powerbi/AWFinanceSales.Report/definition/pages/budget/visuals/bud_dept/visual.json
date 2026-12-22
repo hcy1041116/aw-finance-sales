@@ -3,10 +3,10 @@
   "name": "bud_dept",
   "position": {
     "x": 960,
-    "y": 464,
+    "y": 440,
     "z": 26000,
     "width": 296,
-    "height": 200,
+    "height": 240,
     "tabOrder": 26000
   },
   "visual": {
@@ -159,26 +159,6 @@
               "expr": {
                 "Literal": {
                   "Value": "0L"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "legend": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "position": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Bottom'"
                 }
               }
             }

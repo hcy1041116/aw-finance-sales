@@ -3,10 +3,10 @@
   "name": "sales_source",
   "position": {
     "x": 24,
-    "y": 688,
+    "y": 692,
     "z": 42000,
     "width": 1232,
-    "height": 16,
+    "height": 24,
     "tabOrder": 42000
   },
   "visual": {

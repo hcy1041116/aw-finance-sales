@@ -83,6 +83,14 @@ def checks() -> list[tuple[str, str, float]]:
             out.append((f"FY2011 {prefix}{k}",
                         f"CALCULATE ( {expr}, '財務期間'[會計年度] = \"FY2011\", '報表列'[科目鍵] = {key} )",
                         base["bud_kpi"][prefix + k]))
+    # 報表上的加總關係（儀表板沒有這兩張圖，用同一頁的 KPI 數字驗）：
+    # 營業費用圖的 6 列（前 5 大＋其他 5 項）加起來等於營業費用；預算橋的預算加 3 個差異等於實際營業利益
+    out.append(("FY2013 營業費用圖 6 列合計",
+                f"CALCULATE ( SUMX ( FILTER ( VALUES ( '報表列'[費用分組] ), NOT ISBLANK ( '報表列'[費用分組] ) ),"
+                f" [損益金額 合計] ), {fin('FY2013')} )", base["pnl_kpi"]["營業費用"]))
+    out.append(("FY2011 預算橋 預算＋差異",
+                "CALCULATE ( CALCULATE ( [預算], '報表列'[科目鍵] = 48 ) + SUMX ( VALUES ( '預算橋'[順序] ), [橋 影響] ),"
+                " '財務期間'[會計年度] = \"FY2011\" )", base["bud_kpi"]["利益實際"]))
     for k, expr in SALES.items():
         out.append((f"2013 {k}", f"CALCULATE ( {expr}, DimDate[CalendarYear] = 2013 )", base["s_kpi"][k]))
     for ch in base["s_channel"]:

@@ -3,10 +3,10 @@
   "name": "s_channel_bar",
   "position": {
     "x": 24,
-    "y": 464,
+    "y": 472,
     "z": 40000,
     "width": 296,
-    "height": 200,
+    "height": 208,
     "tabOrder": 40000
   },
   "visual": {

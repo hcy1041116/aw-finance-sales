@@ -16,6 +16,11 @@ table FactFinance
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: bae07fd4-b967-5fb6-9797-a1427a3bcd2b
 
+	/// 一列包含好幾個科目時（例如營業費用的「其他 5 項」）逐科目算損益金額再加總
+	measure '損益金額 合計' = SUMX ( VALUES ( '報表列'[科目鍵] ), [損益金額] )
+		formatString: \$#,0;(\$#,0);\$0
+		lineageTag: e4df1cdf-c98b-5bfb-9159-cb194d7349b5
+
 	/// 科目 50 底下所有科目的加總
 	measure '營業收入淨額' = CALCULATE ( [_帶號金額], FILTER ( ALL ( '損益科目' ), PATHCONTAINS ( '損益科目'[路徑], 50 ) ) )
 		formatString: \$#,0;(\$#,0);\$0
