@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd); P=$(cat "$ROOT/.pbi_preview.pid")
 WT=$(powershell.exe -NoProfile -Command '$env:TEMP' | tr -d '\r'); W=$(wslpath "$WT")/awpbi
 printf '%s' "$1" > "$W/tabname.txt"
-timeout 200 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$WT\\awpbi\\uia_tab.ps1" "$P" "$WT\\awpbi\\tabname.txt" | tr -d '\r'
+timeout 200 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$ROOT/scripts/pbi_tab.ps1")" "$P" "$WT\\awpbi\\tabname.txt" | tr -d '\r'
 sleep 8
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$WT\\awpbi\\winshot.ps1" "$WT\\awpbi\\shot.png" "$P" | tr -d '\r'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$ROOT/scripts/pbi_winshot.ps1")" "$WT\\awpbi\\shot.png" "$P" | tr -d '\r'
 cp "$W/shot.png" "$2"

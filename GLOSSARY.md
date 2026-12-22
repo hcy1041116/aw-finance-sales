@@ -49,6 +49,14 @@ _Avoid_：和銷售毛利混用
 **預算範圍（Budget scope）**：
 有預算的那一塊：FY2011、美國五區和加拿大共 6 個組織、只到營業利益。和預算比較的實際數也只取這個範圍，稱為「實際（預算範圍）」（[ADR-0006](docs/adr/0006-budget-comparison-scope.md)）。
 
+**對利潤的影響（Impact）**：
+差異乘上這一列的對淨利方向：收入多、費用少是正數（有利），收入少、費用多是負數（不利）。Power BI 報表的「影響」欄和藍、橘長條畫的都是它（[ADR-0011](docs/adr/0011-variance-colors-blue-orange.md)）。
+_Avoid_：直接用差異的正負號判斷好壞（費用增加的差異是正數，但對利潤不利）
+
+**預算橋（Budget bridge）**：
+從預算營業利益一步一步加上營收、銷貨成本、營業費用三項差異，走到實際營業利益的圖（[ADR-0012](docs/adr/0012-budget-bridge-stacked-column.md)）。
+_Avoid_：瀑布圖（Power BI 內建的瀑布圖是另一個視覺效果，這裡沒有用）
+
 ## 銷售
 
 **通路（Channel）**：

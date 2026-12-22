@@ -37,5 +37,5 @@ from check_powerbi import run
 print(run("tmsl", '{"refresh":{"type":"full","objects":[{"database":"__DB__"}]}}').strip())
 PY
 sleep 8
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$WT\\awpbi\\winshot.ps1" "$WT\\awpbi\\shot.png" "$new" | tr -d '\r'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$ROOT/scripts/pbi_winshot.ps1")" "$WT\\awpbi\\shot.png" "$new" | tr -d '\r'
 cp "$W/shot.png" "$out"

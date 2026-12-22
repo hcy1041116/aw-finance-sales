@@ -212,13 +212,7 @@ RETURN CALCULATE ( [損益金額], DimScenario[情境] = "實際", KEEPFILTERS (
            MONEY, "實際只取有編預算的組織（美國五區和加拿大），兩邊才能比較"),
           ("預算差異", "IF ( ISBLANK ( [預算] ), BLANK (), [實際（預算範圍）] - [預算] )", MONEY,
            "沒有編預算的科目（營業外收支、所得稅）是空白，不是實際數"),
-          ("累計 實際（預算範圍）", """VAR p = MAX ( 財務期間[期間序] )
-RETURN CALCULATE ( [實際（預算範圍）], REMOVEFILTERS ( 財務期間[期間], 財務期間[期間序] ), 財務期間[期間序] <= p )""", MONEY, ""),
-          ("累計 預算", """VAR p = MAX ( 財務期間[期間序] )
-RETURN CALCULATE ( [預算], REMOVEFILTERS ( 財務期間[期間], 財務期間[期間序] ), 財務期間[期間序] <= p )""", MONEY, ""),
-          ("預算差異率", "DIVIDE ( [預算差異], ABS ( [預算] ) )", PCT_SIGNED, ""),
-          ("差異有利", "SIGN ( [預算差異] ) * SELECTEDVALUE ( 報表列[對淨利方向] )", "0",
-           "差異對淨利是否有利：收入多是有利，費用多是不利")]
+          ("預算差異率", "DIVIDE ( [預算差異], ABS ( [預算] ) )", PCT_SIGNED, "")]
     m += [("損益差異 影響", "[損益金額 差異] * SELECTEDVALUE ( 報表列[對淨利方向] )", MONEY,
            "差異換算成對淨利的影響：正數有利、負數不利（費用增加是負數）。表格裡的藍、橘長條畫的是這個"),
           ("預算差異 影響", "[預算差異] * SELECTEDVALUE ( 報表列[對淨利方向] )", MONEY, ""),
@@ -242,7 +236,8 @@ RETURN IF ( NOT ISBLANK ( d ), MIN ( c, c + d ) )""", MONEY,
 RETURN SWITCH ( s, 1, CALCULATE ( [預算], 報表列[科目鍵] = 48 ), 5, CALCULATE ( [實際（預算範圍）], 報表列[科目鍵] = 48 ) )""",
            MONEY, "預算橋頭尾的灰色柱子：預算營業利益、實際營業利益"),
           ("橋 有利", "VAR d = [橋 影響] RETURN IF ( d > 0, d )", MONEY, ""),
-          ("橋 不利", "VAR d = [橋 影響] RETURN IF ( d < 0, -d )", r"-\$#,0;-\$#,0;\$0", "不利的差異畫成往下的柱子，標籤加負號"),
+          ("橋 不利", "VAR d = [橋 影響] RETURN IF ( d < 0, -d )", MONEY,
+           "不利的差異：疊加直條圖只能往上疊，所以取正值，靠「橋 基底」把它墊在對的位置"),
           ("報表列 底色", 'IF ( SELECTEDVALUE ( 報表列[縮排] ) = 0, "#F3F4F6", "#FFFFFF" )', "", "主要科目（沒有縮排的列）上淺灰底"),
           ]
     return m
@@ -270,7 +265,6 @@ QUOTA_MEASURES = [
     ("配額達成率", "DIVIDE ( [配額期間實際], [配額] )", PCT, ""),
     ("業務員數", "COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), NOT ISBLANK ( [配額] ) ) )", "0", ""),
     ("達成人數", "COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), [配額達成率] >= 1 ) )", "0", "配額達成率 100% 以上的業務員"),
-    ("達成人數 文字", '"共 " & [業務員數] & " 位業務員"', "", ""),
     ("配額差額", "[配額期間實際] - [配額]", MONEY, "實際減配額：正數超過配額（藍），負數未達（橘）"),
 ]
 MEASURES = {"FactFinance": finance_measures(), "FactSales": SALES_MEASURES, "FactSalesQuota": QUOTA_MEASURES}

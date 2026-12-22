@@ -27,9 +27,6 @@ table FactSalesQuota
 		formatString: 0
 		lineageTag: 9e4f224f-0a4e-53e1-98ed-5baccf8ffa58
 
-	measure '達成人數 文字' = "共 " & [業務員數] & " 位業務員"
-		lineageTag: 839800d9-1a88-520c-b2f6-268759bbb889
-
 	/// 實際減配額：正數超過配額（藍），負數未達（橘）
 	measure '配額差額' = [配額期間實際] - [配額]
 		formatString: \$#,0;(\$#,0);\$0

@@ -146,26 +146,9 @@ table FactFinance
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 97cafb04-c2bf-5d00-a0c8-d7c61d295154
 
-	measure '累計 實際（預算範圍）' =
-			VAR p = MAX ( '財務期間'[期間序] )
-			RETURN CALCULATE ( [實際（預算範圍）], REMOVEFILTERS ( '財務期間'[期間], '財務期間'[期間序] ), '財務期間'[期間序] <= p )
-		formatString: \$#,0;(\$#,0);\$0
-		lineageTag: 73508d07-64f8-5f2d-ba96-40cd22717da0
-
-	measure '累計 預算' =
-			VAR p = MAX ( '財務期間'[期間序] )
-			RETURN CALCULATE ( [預算], REMOVEFILTERS ( '財務期間'[期間], '財務期間'[期間序] ), '財務期間'[期間序] <= p )
-		formatString: \$#,0;(\$#,0);\$0
-		lineageTag: b60aedac-26b7-5eec-99f0-a7993fd45167
-
 	measure '預算差異率' = DIVIDE ( [預算差異], ABS ( [預算] ) )
 		formatString: +0.0%;-0.0%;0.0%
 		lineageTag: f09cd2e4-349f-5883-9b0a-808e5ec84f8b
-
-	/// 差異對淨利是否有利：收入多是有利，費用多是不利
-	measure '差異有利' = SIGN ( [預算差異] ) * SELECTEDVALUE ( '報表列'[對淨利方向] )
-		formatString: 0
-		lineageTag: cf3bf8be-5dd1-5688-b694-bb03d635334e
 
 	/// 差異換算成對淨利的影響：正數有利、負數不利（費用增加是負數）。表格裡的藍、橘長條畫的是這個
 	measure '損益差異 影響' = [損益金額 差異] * SELECTEDVALUE ( '報表列'[對淨利方向] )
@@ -222,9 +205,9 @@ table FactFinance
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: b483bbf3-2d85-587f-b1e6-8e0c9c9064f8
 
-	/// 不利的差異畫成往下的柱子，標籤加負號
+	/// 不利的差異：疊加直條圖只能往上疊，所以取正值，靠「橋 基底」把它墊在對的位置
 	measure '橋 不利' = VAR d = [橋 影響] RETURN IF ( d < 0, -d )
-		formatString: -\$#,0;-\$#,0;\$0
+		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 981a96c2-2514-573d-b5c7-b88f4641f727
 
 	/// 主要科目（沒有縮排的列）上淺灰底

@@ -10,15 +10,15 @@
 |---|---|---|
 | 資料 | 財務（實際、預算）、網路和經銷銷售、業務配額、匯率，共 16 張官方表 | 資產負債表科目、預測情境（原始資料沒有） |
 | 處理 | Python 補表頭、中文標籤、會計期間、科目樹；對帳測試 | |
-| 儀表板 | Claude 儀表板 5 頁（讀 `out/*.json`） | |
-| Power BI | 建置文件：Power Query、模型、DAX、頁面、RLS、發布；DAX 邏輯用 pandas 重算過 | 在 Power BI Desktop 實際建置和驗收 |
+| 儀表板 | Claude 儀表板 5 頁（讀 `out/*.json`），當作 Power BI 的對照答案 | |
+| Power BI | 建置文件和 Power BI 專案 `powerbi/`（4 頁、3 個 RLS 角色），在 Power BI Desktop 實測驗收 | 發布到 Power BI 服務（要 Pro 授權）、排程重新整理 |
 
 **怎樣算成功**
 
 - 整理後的筆數和金額合計等於官方原始資料（`tests/`）
 - 每個會計年度的損益恆等式成立
 - Power BI 文件的量值邏輯，用 pandas 重算出來和儀表板的數字一致（57 項）
-- Power BI 報表的驗收數字（`powerbi.md` 第 8 節）逐項一致（下一階段）
+- Power BI 報表的驗收數字（`powerbi.md` 第 8 節）逐項一致：在 Power BI Desktop 用模型裡的 DAX 比對 124 項（`scripts/check_powerbi.py`）
 
 ## 2. 架構總覽
 
@@ -121,18 +121,17 @@ erDiagram
 | 層 | 工具 | 檢查什麼 | 抓不到什麼 |
 |---|---|---|---|
 | 對帳 | `tests/test_exports.py` | 筆數、金額合計等於原始資料；缺匯率 0 筆；損益恆等式；預算範圍；維度鍵都對得到 | 口徑選錯（例如配額分子多算 Q4，帳還是平的） |
-| 邏輯 | `check_pbi_model.py` | pandas 照 DAX 重算 57 個數字，和儀表板頁面的數字比 | DAX 語法、Power BI 操作；沒被比對的量值（差異率、累計、占營收） |
-| 實測 | Power BI Desktop | `powerbi.md` 第 8 節 12 個驗收數字 | （下一階段） |
+| 邏輯 | `check_pbi_model.py` | pandas 照 DAX 重算 57 個數字，和儀表板頁面的數字比 | DAX 語法、Power BI 操作；沒被比對的量值（差異率、占營收） |
+| 實測 | `scripts/check_powerbi.py` | 連到開著的 Power BI Desktop，用模型裡的 DAX 算 116 個儀表板數字、2 個圖表加總、3 個 RLS 角色共 124 項 | 版面好不好讀（靠截圖檢查，`docs/screenshots/powerbi-*.png`） |
 
 ```mermaid
 flowchart LR
   raw[("官方原始資料")] --- t1{"對帳<br/>pytest 9 個"} --- agg[("out/、pbi/")]
   agg --- t2{"邏輯<br/>57 項"} --- page[("儀表板頁面數字")]
-  agg --- t3{"實測<br/>12 項驗收"} --- pbix[("Power BI 報表")]
-  style t3 stroke-dasharray: 5 5
+  agg --- t3{"實測<br/>124 項"} --- pbix[("Power BI 報表")]
 ```
 
-本機實測（2026-12-19）：資料 17 個檔案 SHA-256 一致、`pytest` 9 個通過、`check_pbi_model.py` 57 項一致。
+本機實測（2026-12-19）：資料 17 個檔案 SHA-256 一致、`pytest` 9 個通過、`check_pbi_model.py` 57 項一致。Power BI Desktop 實測（2026-12-23，版本 2.161）：`check_powerbi.py` 124 項一致。
 
 ## 7. 已知限制與下一步
 
@@ -144,17 +143,19 @@ flowchart LR
 - **配額沒有 2011 Q2，2013 年只到 Q3**（[ADR-0007](adr/0007-quota-actual-only-in-quota-quarters.md)）。
 - **金額不是合併報表**：沒有依持股比例或合併原則處理（[ADR-0005](adr/0005-no-ownership-adjustment.md)）。
 
+前 4 項已經寫在 Power BI 報表各圖表的「?」說明鈕裡（損益表的 KPI、銷售頁的 KPI 和趨勢圖、預算頁的 KPI、配額頁的圖表）；持股比例沒有寫進報表，只寫在 README。
+
 **驗證的限制**
 
-- Power BI 還沒在 Desktop 實際建過：DAX、M 語法和操作步驟都還沒驗（`powerbi.md` 的【未實測】【未查證】）。
+- Power BI 的專案是用程式產生（`scripts/build_pbip.py`）再在 Desktop 開啟驗收的；照 `powerbi.md` 從空白檔案手動建一次的步驟還沒走過。
+- RLS 只在 Desktop 用角色身分查詢驗過，沒有發布到服務、指派使用者。
 - `checks/page_values_*.json` 沒有程式能重新產生，儀表板改版後要重讀（[ADR-0010](adr/0010-verify-dax-logic-with-pandas.md)）。
 - 指標口徑有三份實作，改口徑要三份一起改。
 
 **下一步**
 
-1. 照 `powerbi.md` 在 Power BI Desktop 建一次，第 8 節的驗收數字逐項核對，把【未實測】換成實測結果
-2. 把上面「資料本身的限制」寫進報表的說明
-3. 教學教材
+1. 教學教材：從空白的 Power BI Desktop 一步一步建出 `powerbi/` 這份報表，做完用 `scripts/check_powerbi.py` 對答案
+2. 怎麼給別人看：README 的截圖之外，匯出 PDF；發布到網路要 Pro 授權
 
 ## 8. 相關文件
 

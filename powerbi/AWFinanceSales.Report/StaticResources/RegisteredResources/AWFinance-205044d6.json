@@ -1,5 +1,5 @@
 {
-  "name": "AWFinance-7d314623.json",
+  "name": "AWFinance-205044d6.json",
   "dataColors": [
     "#257DE0",
     "#8A93A0",
@@ -15,8 +15,8 @@
   "background": "#FFFFFF",
   "backgroundLight": "#F3F4F6",
   "tableAccent": "#257DE0",
-  "good": "#107C10",
-  "bad": "#D13438",
+  "good": "#118DFF",
+  "bad": "#E66C37",
   "neutral": "#605E5C",
   "textClasses": {
     "callout": {

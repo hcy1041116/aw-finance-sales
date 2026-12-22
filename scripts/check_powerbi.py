@@ -35,12 +35,17 @@ def ensure_adomd(work: Path):
     zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(ADOMD).read())).extractall(work / "adomd")
 
 
-def run(mode: str, text: str) -> str:
+def run(mode: str, text: str, role: str = "") -> str:
+    """role：用這個 RLS 角色的身分查詢（例如 "北美"）；空字串是不套角色。"""
     wt, work = win_temp()
     ensure_adomd(work)
     (work / "query.txt").write_text(text, encoding="utf-8")
-    r = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", SCRIPT, mode,
-                        wt + r"\awpbi\query.txt"], capture_output=True)
+    args = [mode, wt + r"\awpbi\query.txt"]
+    if role:
+        (work / "role.txt").write_text(role, encoding="utf-8")
+        args.append(wt + r"\awpbi\role.txt")
+    r = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", SCRIPT, *args],
+                       capture_output=True)
     out = r.stdout.decode("utf-8", "replace").replace("\r", "")
     if r.returncode or "Exception" in out:
         raise SystemExit(out + r.stderr.decode("utf-8", "replace"))
@@ -125,7 +130,21 @@ def main():
         ok = v is not None and abs(v - want) <= tol
         bad += not ok
         print(f"{'OK ' if ok else 'NG '} {name}: Power BI {v}  儀表板 {want}")
-    print(f"\n{len(cs)} 項，{len(cs) - bad} 項一致，{bad} 項不一致")
+    # 列層級安全性：用角色的身分查，要等於不套角色、只篩那個區域的數字
+    q = ("EVALUATE ROW ( \"f\", CALCULATE ( [營業收入淨額], '財務期間'[會計年度] = \"FY2013\", DimScenario[情境] = \"實際\" {f} ),"
+         " \"s\", CALCULATE ( [銷售額], DimDate[CalendarYear] = 2013 {s} ) )")
+    n_rls = 0
+    for role in ["北美", "歐洲", "亞太"]:
+        want = run("dax", q.format(f=f', DimOrganization[區域] = "{role}"', s=f', DimSalesTerritory[區域] = "{role}"'))
+        got_r = run("dax", q.format(f="", s=""), role)
+        for label, w, g in zip(["FY2013 營業收入淨額", "2013 銷售額"], want.strip().splitlines()[1].split("\t"),
+                               got_r.strip().splitlines()[1].split("\t")):
+            ok = abs(float(w) - float(g)) <= 0.01
+            bad += not ok
+            n_rls += 1
+            print(f"{'OK ' if ok else 'NG '} 角色「{role}」{label}: 套角色 {g}  只篩區域 {w}")
+    total = len(cs) + n_rls
+    print(f"\n{total} 項，{total - bad} 項一致，{bad} 項不一致")
     raise SystemExit(1 if bad else 0)
 
 

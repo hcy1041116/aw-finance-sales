@@ -7,9 +7,9 @@
 | **目標** | 以財務與銷售資料建立管理報表：損益表、預算達成、銷售分析、業務配額達成率 |
 | **資料** | 微軟官方範例資料倉儲 [AdventureWorksDW](https://github.com/microsoft/sql-server-samples/tree/master/samples/databases/adventure-works)（MIT 授權）：財務事實表 39,409 筆、網路與經銷銷售 121,253 筆、業務配額 163 筆 |
 | **方法** | Python 整理資料並與原始資料對帳；星型模型；在 Power BI 以 Power Query 換算匯率、合併事實表，以 DAX 計算父子科目樹、會計年度年增率、預算比較與配額達成率 |
-| **成果** | 5 頁互動式儀表板；Power BI 建置文件中的量值邏輯，已與儀表板上 57 個數字逐一比對，全部一致 |
+| **成果** | 4 頁 Power BI 報表（Power BI 專案 `.pbip`，可以直接用 Power BI Desktop 打開）：損益表、預算達成、銷售分析、業務配額。報表裡的 DAX 量值和另一份獨立計算的儀表板比對，加上圖表加總和列層級安全性的檢查，124 項全部一致 |
 
-![損益表](docs/screenshots/pnl.png)
+![損益表](docs/screenshots/powerbi-pnl.png)
 
 ---
 
@@ -37,7 +37,26 @@
 
 - 17 位業務員中，4 位達成配額；最低的達成率為 81.8%。
 
-![預算達成](docs/screenshots/budget.png)
+![預算達成](docs/screenshots/powerbi-budget.png)
+
+---
+
+## Power BI 報表
+
+`powerbi/AWFinanceSales.pbip` 是 Power BI 專案（PBIP）：語意模型用 TMDL、報表用 PBIR，都是文字檔，可以在 Git 裡看每次改了什麼。
+
+打開方式：
+
+1. `uv run fetch_data.py`、`uv run pbi_export.py`，產生 `pbi/` 的 16 個 CSV。
+2. 用 Power BI Desktop 打開 `powerbi/AWFinanceSales.pbip`。
+3. 常用 → 轉換資料 → 編輯參數，把 `DataFolder` 改成自己電腦上 `pbi/` 資料夾的完整路徑（結尾加 `\`）。
+4. 按「重新整理」。第一次會問隱私等級，選「組織」（Organizational）。
+
+報表的設計照微軟官方範例報表 Corporate Spend：數字一律黑色、負數加括號；差異換算成對利潤的影響後，有利畫藍色、不利畫橘色（[ADR-0011](docs/adr/0011-variance-colors-blue-orange.md)）。預算達成頁用預算橋說明營業利益少在哪裡（[ADR-0012](docs/adr/0012-budget-bridge-stacked-column.md)）。
+
+| 銷售分析 | 業務配額 |
+|---|---|
+| ![銷售分析](docs/screenshots/powerbi-sales.png) | ![業務配額](docs/screenshots/powerbi-quota.png) |
 
 ---
 
@@ -46,11 +65,12 @@
 ```
 fetch_data.py ─► data/（官方 CSV，以 SHA-256 確認版本）
                    │
-                   ├─► aw_export.py ─► out/*.json ─► Claude 儀表板
+                   ├─► aw_export.py ─► out/*.json ─► 對照用的儀表板（Claude 製作）
                    │
                    └─► pbi_export.py ─► pbi/*.csv ─► Power BI（Power Query + 星型模型 + DAX）
                                                      │
-check_pbi_model.py：以 pandas 照 DAX 公式重算 ◄───────┘，與儀表板頁面的數字比對
+check_pbi_model.py：以 pandas 照 DAX 公式重算 ◄───────┤，與儀表板頁面的數字比對
+scripts/check_powerbi.py：問開著的 Power BI Desktop ◄──┘，與儀表板頁面的數字比對
 ```
 
 | 檔案 | 說明 |
@@ -62,9 +82,9 @@ check_pbi_model.py：以 pandas 照 DAX 公式重算 ◄───────┘
 | `check_pbi_model.py` | 照 `docs/powerbi.md` 的 Power Query 步驟與 DAX 量值，以 pandas 重算 57 個數字並與儀表板比對 |
 | `checks/page_values_*.json` | 從儀表板頁面讀出的數字（預設篩選、FY2012 北美） |
 | `docs/powerbi.md` | Power BI 建置文件：Power Query、模型、DAX、頁面、RLS、發布 |
-| `powerbi/` | Power BI 專案（`.pbip`）：語意模型（TMDL）和 5 頁報表（PBIR）。資料快取不進 repo，打開後按「重新整理」 |
-| `scripts/build_pbip.py` | 照 `docs/powerbi.md` 產生 `powerbi/` 的初版（一次性） |
-| `scripts/check_powerbi.py` | 連到開著的 Power BI Desktop，用模型裡的 DAX 量值和儀表板數字比對 116 項 |
+| `powerbi/` | Power BI 專案（`.pbip`）：語意模型（TMDL）和 4 頁報表（PBIR）。資料快取不進 repo，打開後按「重新整理」 |
+| `scripts/build_pbip.py`、`scripts/pbip_pages.py` | 照 `docs/powerbi.md` 產生 `powerbi/`：模型、DAX、主題和 4 頁的版面 |
+| `scripts/check_powerbi.py` | 連到開著的 Power BI Desktop，用模型裡的 DAX 量值和儀表板數字比對，並檢查列層級安全性，共 124 項 |
 | `tests/` | 對帳測試：筆數、金額合計、損益恆等式、預算範圍、維度鍵完整性 |
 
 ---
@@ -98,7 +118,7 @@ uv run pytest -q             # 對帳測試
 ## 驗證
 
 - `tests/`：財務事實表的損益與非損益筆數加總等於 39,409；美國組織換匯後的金額等於原始金額；銷售額合計等於兩張銷售事實表的原始合計；每個會計年度都符合「毛利 = 營收 − 成本」「營業利益 = 毛利 − 費用」「淨利 = 營業利益 + 營業外收支 − 所得稅」；所有事實表的日期鍵與產品鍵都對得到維度表。
-- Power BI：`powerbi/` 的專案在 Power BI Desktop 重新整理後，用模型裡實際的 DAX 量值和儀表板頁面的數字比對 116 項，全部一致（`scripts/check_powerbi.py`，2026-12-22）。
+- Power BI：`powerbi/` 的專案在 Power BI Desktop 重新整理後，用模型裡實際的 DAX 量值和儀表板頁面的數字比對 116 項，再加上 2 項圖表的加總檢查（營業費用圖 6 列合計等於營業費用、預算橋的預算加差異等於實際），以及 3 個區域角色的列層級安全性 6 項，124 項全部一致（`scripts/check_powerbi.py`，2026-12-23）。
 - `check_pbi_model.py`：Power BI 文件中的量值邏輯（父子科目加總、會計年度去年、預算範圍、SAMEPERIODLASTYEAR、配額期間實際）以 pandas 重算 57 個數字，和儀表板顯示的數字一致。這一層只驗證公式邏輯；DAX 語法由上一條在 Power BI 裡驗證。
 - 儀表板：每個顯示的數字都標記了資料來源，並由測試工具與來源資料逐一比對；另在桌面寬度、窄螢幕和深色模式下截圖檢查版面。
 
@@ -118,6 +138,9 @@ uv run pytest -q             # 對帳測試
 - [ADR-0008](docs/adr/0008-sales-years-2011-2013.md)：銷售頁的年度只保留 2011–2013
 - [ADR-0009](docs/adr/0009-python-prepares-powerbi-computes.md)：Python 只準備檔案，換算、模型和指標都在 Power BI 做
 - [ADR-0010](docs/adr/0010-verify-dax-logic-with-pandas.md)：用 pandas 照 DAX 公式重算，和儀表板的數字比對
+- [ADR-0011](docs/adr/0011-variance-colors-blue-orange.md)：差異用藍色（有利）、橘色（不利）的長條表示，數字一律黑色
+- [ADR-0012](docs/adr/0012-budget-bridge-stacked-column.md)：預算達成頁用預算橋說明營業利益差在哪裡
+- [ADR-0013](docs/adr/0013-opex-top5-and-other.md)：營業費用圖列前 5 大科目，其餘合併成「其他 5 項」
 - [GLOSSARY.md](GLOSSARY.md)：專案裡的名詞，例如「毛利」和「銷售毛利」、財務和銷售的兩個「區域」
 - [LESSONS.md](LESSONS.md)：踩過的坑
 

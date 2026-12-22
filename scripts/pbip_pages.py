@@ -1,12 +1,11 @@
-"""PBIR 報表頁面和主題的定義（build_pbip.py 用）：5 頁，內容照 docs/powerbi.md 第 5 節。
+"""PBIR 報表頁面和主題的定義（build_pbip.py 用）：4 頁，內容照 docs/powerbi.md 第 5 節。
 
-設計依據（2026-12-22 研究）：
-- Microsoft 的 Power BI 報表設計指引（microsoft/skills-for-fabric 的 powerbi-report-cli design 參考）：
-  8px 網格、頁面邊界 24、群組內間距 16；1–3 個交叉分析篩選器放在標題列右側；KPI 要有比較基準
-  （較去年 +x%）；隱藏視覺效果標頭；卡片用 cardVisual；表格用 grow-to-fit。
-- 原本的 Claude 儀表板（docs/screenshots/）：白色圓角卡片放在淺灰頁面上、本年藍色、對照灰色、
-  損益表依層級縮排、差異依對淨利的影響上紅綠色。
-- 顏色：本年 #257DE0；去年、預算這類對照用灰 #8A93A0（對白底 3:1 以上）；綠 #107C10、紅 #D13438 只表示有利、不利。
+設計依據（決定和理由見 docs/adr/0011、0012、0013）：
+- 微軟的 Power BI 報表設計指引（microsoft/skills-for-fabric 的 powerbi-report-cli design 參考）：
+  8px 網格、頁面邊界 24、間距 16；交叉分析篩選器放在標題列右側；KPI 要有比較基準；卡片用 cardVisual。
+- 微軟官方範例報表 Corporate Spend（2026 版 powerbi-desktop-samples）：頁面標題後面接一句用途、
+  圖表有主標和副標、說明放在「?」說明鈕；數字一律黑色、負數加括號；差異用藍（有利）、橘（不利）的長條表示。
+- 顏色：本年 #257DE0；去年、預算這類對照用灰 #8A93A0（對白底 3:1 以上）；藍 #118DFF、橘 #E66C37 只表示有利、不利。
 """
 import json
 
@@ -25,7 +24,7 @@ THEME = {
     "dataColors": [BLUE, GRAY, "#F47230", "#00B894", "#F2A600", "#6A4CE2", "#EE7FAC", "#008A17"],
     "foreground": INK, "foregroundNeutralSecondary": INK2, "background": "#FFFFFF",
     "backgroundLight": "#F3F4F6", "tableAccent": BLUE,
-    "good": "#107C10", "bad": "#D13438", "neutral": INK2,
+    "good": FAV, "bad": UNFAV, "neutral": INK2,
     "textClasses": {
         "callout": {"fontSize": 24, "fontFace": FONT_SB, "color": INK},
         "title": {"fontSize": 12, "fontFace": FONT_SB, "color": INK},
