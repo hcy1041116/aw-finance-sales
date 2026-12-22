@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 56,
-    "z": 3000,
+    "z": 2000,
     "width": 600,
     "height": 40,
-    "tabOrder": 3000
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,19 @@
               {
                 "textRuns": [
                   {
-                    "value": "損益表",
+                    "value": "損益表　",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
                       "fontSize": "24px",
                       "color": "#252423"
+                    }
+                  },
+                  {
+                    "value": "所選會計年度與前一年比較",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "13px",
+                      "color": "#605E5C"
                     }
                   }
                 ],

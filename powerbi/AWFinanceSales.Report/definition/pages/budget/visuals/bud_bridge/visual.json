@@ -3,11 +3,11 @@
   "name": "bud_bridge",
   "position": {
     "x": 648,
-    "y": 264,
-    "z": 25000,
+    "y": 248,
+    "z": 24000,
     "width": 608,
-    "height": 208,
-    "tabOrder": 25000
+    "height": 200,
+    "tabOrder": 24000
   },
   "visual": {
     "visualType": "columnChart",
@@ -323,7 +323,60 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'營業利益：從預算到實際（藍色有利，橘色不利）'"
+                  "Value": "'營業利益'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'從預算到實際'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'灰色的第一根是預算營業利益，最後一根是實際營業利益；中間每一根是該項差異對營業利益的影響：藍色有利、橘色不利。'"
                 }
               }
             }
@@ -336,7 +389,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'營業利益：從預算到實際（藍色有利，橘色不利）'"
+                  "Value": "'營業利益'"
                 }
               }
             }

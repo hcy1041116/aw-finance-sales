@@ -35,12 +35,6 @@ table FactSalesQuota
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: e1919be6-6b03-5690-ac0e-cb9f39c85ee9
 
-	/// 業務配額頁的標題
-	measure '配額 重點' =
-			VAR y = SELECTEDVALUE ( DimDate[CalendarYear] )
-			RETURN y & " 年 " & [業務員數] & " 位業務員中 " & [達成人數] & " 位達成配額，整體達成率 " & FORMAT ( [配額達成率], "0.0%" )
-		lineageTag: fbaac62b-77e7-562f-9922-aa11da6a1a58
-
 	column SalesQuotaKey
 		dataType: int64
 		isHidden

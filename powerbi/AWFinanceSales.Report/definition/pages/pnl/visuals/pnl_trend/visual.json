@@ -3,11 +3,11 @@
   "name": "pnl_trend",
   "position": {
     "x": 752,
-    "y": 264,
-    "z": 15000,
+    "y": 248,
+    "z": 14000,
     "width": 504,
-    "height": 208,
-    "tabOrder": 15000
+    "height": 200,
+    "tabOrder": 14000
   },
   "visual": {
     "visualType": "lineChart",
@@ -83,7 +83,27 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'各期間營業收入淨額'"
+                  "Value": "'營業收入淨額'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'依期間，本年與去年'"
                 }
               }
             }
@@ -96,7 +116,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'各期間營業收入淨額'"
+                  "Value": "'營業收入淨額'"
                 }
               }
             }

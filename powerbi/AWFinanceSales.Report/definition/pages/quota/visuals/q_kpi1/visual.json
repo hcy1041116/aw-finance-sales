@@ -3,11 +3,11 @@
   "name": "q_kpi1",
   "position": {
     "x": 440,
-    "y": 136,
-    "z": 49000,
+    "y": 120,
+    "z": 48000,
     "width": 400,
     "height": 112,
-    "tabOrder": 49000
+    "tabOrder": 48000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -23,11 +23,11 @@
                       "Entity": "FactSalesQuota"
                     }
                   },
-                  "Property": "達成人數"
+                  "Property": "配額期間實際"
                 }
               },
-              "queryRef": "FactSalesQuota.達成人數",
-              "nativeQueryRef": "達成人數"
+              "queryRef": "FactSalesQuota.配額期間實際",
+              "nativeQueryRef": "配額期間實際"
             }
           ]
         }
@@ -53,6 +53,20 @@
                       "Value": "'#252423'"
                     }
                   }
+                }
+              }
+            },
+            "displayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000000D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "2L"
                 }
               }
             }
@@ -137,7 +151,7 @@
                       "Entity": "FactSalesQuota"
                     }
                   },
-                  "Property": "業務員數"
+                  "Property": "配額差額"
                 }
               }
             },
@@ -157,7 +171,7 @@
                 }
               }
             ],
-            "metadata": "FactSalesQuota.達成人數",
+            "metadata": "FactSalesQuota.配額期間實際",
             "id": "field-98e15b6a-d3bf-5a6d-a75d-ca0158b9c2dc",
             "order": 0
           }
@@ -187,7 +201,7 @@
             "titleText": {
               "expr": {
                 "Literal": {
-                  "Value": "'業務員'"
+                  "Value": "'差額'"
                 }
               }
             },
@@ -211,7 +225,7 @@
             }
           },
           "selector": {
-            "metadata": "FactSalesQuota.達成人數",
+            "metadata": "FactSalesQuota.配額期間實際",
             "id": "field-98e15b6a-d3bf-5a6d-a75d-ca0158b9c2dc"
           }
         }
@@ -246,7 +260,7 @@
             }
           },
           "selector": {
-            "metadata": "FactSalesQuota.達成人數",
+            "metadata": "FactSalesQuota.配額期間實際",
             "id": "field-98e15b6a-d3bf-5a6d-a75d-ca0158b9c2dc"
           }
         }
@@ -302,7 +316,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'達成配額的業務員'"
+                  "Value": "'有配額那幾季的經銷銷售額'"
                 }
               }
             },
@@ -368,13 +382,46 @@
           }
         }
       ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'配額達成率＝有配額那幾季的經銷銷售額 ÷ 配額。2013 年的配額只到 Q3；直接用全年經銷銷售額會多算 Q4，17 位業務員全部「達成」。'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "general": [
         {
           "properties": {
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'達成配額的業務員'"
+                  "Value": "'有配額那幾季的經銷銷售額'"
                 }
               }
             }

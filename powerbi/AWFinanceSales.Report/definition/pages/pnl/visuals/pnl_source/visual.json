@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
-  "name": "model_title",
+  "name": "pnl_source",
   "position": {
     "x": 24,
-    "y": 56,
-    "z": 55000,
-    "width": 600,
-    "height": 40,
-    "tabOrder": 55000
+    "y": 688,
+    "z": 16000,
+    "width": 1232,
+    "height": 16,
+    "tabOrder": 16000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "資料說明",
+                    "value": "資料來源：微軟 AdventureWorksDW 範例資料倉儲（MIT 授權）　金額單位：美元",
                     "textStyle": {
-                      "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "24px",
-                      "color": "#252423"
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "10px",
+                      "color": "#605E5C"
                     }
                   }
                 ],

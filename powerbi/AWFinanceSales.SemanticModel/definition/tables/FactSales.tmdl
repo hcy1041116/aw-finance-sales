@@ -26,7 +26,8 @@ table FactSales
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 11449cc6-a801-52d7-b7a3-80724b3ebca3
 
-	measure '銷售額 年增率' = DIVIDE ( [銷售額] - [銷售額 去年], [銷售額 去年] )
+	/// 今年沒有銷售就不算年增率：7 個子類別 2012-11 之後停賣，不然會顯示 -100%
+	measure '銷售額 年增率' = IF ( NOT ISBLANK ( [銷售額] ), DIVIDE ( [銷售額] - [銷售額 去年], [銷售額 去年] ) )
 		formatString: +0.0%;-0.0%;0.0%
 		lineageTag: 087eac1a-e5f3-5e7f-bfec-5f78dc6d58bf
 
@@ -41,15 +42,6 @@ table FactSales
 	measure '銷售毛利率 去年' = CALCULATE ( [銷售毛利率], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
 		formatString: 0.0%;-0.0%;0.0%
 		lineageTag: bbfdd8fc-172f-54b2-bd95-9d3cbbc0f251
-
-	/// 銷售頁的標題
-	measure '銷售 重點' =
-			VAR y = SELECTEDVALUE ( DimDate[CalendarYear] )
-			VAR web = CALCULATE ( [銷售額 年增率], FactSales[通路] = "網路" )
-			VAR rs = CALCULATE ( [銷售額 年增率], FactSales[通路] = "經銷" )
-			RETURN y & " 年銷售額較去年 " & FORMAT ( [銷售額 年增率], "+0.0%;-0.0%" )
-			    & "：網路 " & FORMAT ( web, "+0.0%;-0.0%" ) & "、經銷 " & FORMAT ( rs, "+0.0%;-0.0%" ) & "（經銷只到 2013 年 11 月）"
-		lineageTag: a5c70823-b473-5057-b032-1381502ab83a
 
 	column ProductKey
 		dataType: int64

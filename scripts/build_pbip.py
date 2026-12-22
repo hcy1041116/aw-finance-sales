@@ -220,21 +220,9 @@ RETURN CALCULATE ( [預算], REMOVEFILTERS ( 財務期間[期間], 財務期間[
     m += [("損益差異 影響", "[損益金額 差異] * SELECTEDVALUE ( 報表列[對淨利方向] )", MONEY,
            "差異換算成對淨利的影響：正數有利、負數不利（費用增加是負數）。表格裡的藍、橘長條畫的是這個"),
           ("預算差異 影響", "[預算差異] * SELECTEDVALUE ( 報表列[對淨利方向] )", MONEY, ""),
-          ("損益表 重點", """VAR fy = SELECTEDVALUE ( 財務期間[會計年度] )
-VAR g = [營業收入淨額 年增率]
-VAR ge = [營業費用 年增率]
-RETURN
-    IF ( ISBLANK ( [營業收入淨額 去年] ), fy & " 是第一個會計年度，沒有前一年可比較",
-        "營收 " & FORMAT ( g, "+0.0%;-0.0%" ) & "、營業費用 " & FORMAT ( ge, "+0.0%;-0.0%" )
-            & IF ( ge > g, "，費用成長較快", "，營收成長較快" )
-            & "；營業利益率 " & FORMAT ( [營業利益率], "0.0%" ) & "（去年 " & FORMAT ( [營業利益率 去年], "0.0%" ) & "）" )""",
-           "", "損益表頁的標題：一句話講結論，跟著篩選器變"),
-          ("預算 重點", """VAR op = CALCULATE ( DIVIDE ( [實際（預算範圍）], [預算] ), 報表列[科目鍵] = 48 )
-VAR rev = CALCULATE ( [預算差異率], 報表列[科目鍵] = 50 )
-VAR ex = CALCULATE ( [預算差異率], 報表列[科目鍵] = 58 )
-RETURN "營業利益只達成預算的 " & FORMAT ( op, "0.0%" )
-    & "：營收比預算" & IF ( rev < 0, "少 ", "多 " ) & FORMAT ( ABS ( rev ), "0.0%" )
-    & "，營業費用比預算" & IF ( ex < 0, "少 ", "多 " ) & FORMAT ( ABS ( ex ), "0.0%" )""", "", "預算頁的標題"),
+          ("損益影響 長條", "IF ( SELECTEDVALUE ( 報表列[末層] ), [損益差異 影響] )", MONEY,
+           "表格的長條只畫最底層的明細科目，大家用同一把尺比；小計列不畫，否則小計會把明細壓扁"),
+          ("預算影響 長條", "IF ( SELECTEDVALUE ( 報表列[末層] ), [預算差異 影響] )", MONEY, ""),
           ("橋 影響", """VAR s = SELECTEDVALUE ( 預算橋[順序] )
 VAR k = SELECTEDVALUE ( 預算橋[科目鍵] )
 RETURN IF ( s >= 2 && s <= 4, CALCULATE ( [預算差異 影響], 報表列[科目鍵] = k ) )""", MONEY,
@@ -265,17 +253,11 @@ SALES_MEASURES = [
     ("銷售毛利率", "DIVIDE ( [銷售毛利], [銷售額] )", PCT, ""),
     ("銷售數量", "SUM ( FactSales[OrderQuantity] )", "#,0", ""),
     ("銷售額 去年", "CALCULATE ( [銷售額], SAMEPERIODLASTYEAR ( DimDate[Date] ) )", MONEY, ""),
-    ("銷售額 年增率", "DIVIDE ( [銷售額] - [銷售額 去年], [銷售額 去年] )", PCT_SIGNED, ""),
+    ("銷售額 年增率", "IF ( NOT ISBLANK ( [銷售額] ), DIVIDE ( [銷售額] - [銷售額 去年], [銷售額 去年] ) )", PCT_SIGNED,
+     "今年沒有銷售就不算年增率：7 個子類別 2012-11 之後停賣，不然會顯示 -100%"),
     ("經銷銷售額", 'CALCULATE ( [銷售額], FactSales[通路] = "經銷" )', MONEY, ""),
     ("銷售數量 去年", "CALCULATE ( [銷售數量], SAMEPERIODLASTYEAR ( DimDate[Date] ) )", "#,0", ""),
     ("銷售毛利率 去年", "CALCULATE ( [銷售毛利率], SAMEPERIODLASTYEAR ( DimDate[Date] ) )", PCT, ""),
-    ("銷售 重點", """VAR y = SELECTEDVALUE ( DimDate[CalendarYear] )
-VAR web = CALCULATE ( [銷售額 年增率], FactSales[通路] = "網路" )
-VAR rs = CALCULATE ( [銷售額 年增率], FactSales[通路] = "經銷" )
-RETURN y & " 年銷售額較去年 " & FORMAT ( [銷售額 年增率], "+0.0%;-0.0%" )
-    & "：網路 " & FORMAT ( web, "+0.0%;-0.0%" ) & "、經銷 " & FORMAT ( rs, "+0.0%;-0.0%" ) & "（經銷只到 2013 年 11 月）"
-""", "",
-     "銷售頁的標題"),
 ]
 QUOTA_MEASURES = [
     ("配額", "SUM ( FactSalesQuota[SalesAmountQuota] )", MONEY_K, ""),
@@ -288,9 +270,6 @@ QUOTA_MEASURES = [
     ("達成人數", "COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), [配額達成率] >= 1 ) )", "0", "配額達成率 100% 以上的業務員"),
     ("達成人數 文字", '"共 " & [業務員數] & " 位業務員"', "", ""),
     ("配額差額", "[配額期間實際] - [配額]", MONEY, "實際減配額：正數超過配額（藍），負數未達（橘）"),
-    ("配額 重點", """VAR y = SELECTEDVALUE ( DimDate[CalendarYear] )
-RETURN y & " 年 " & [業務員數] & " 位業務員中 " & [達成人數] & " 位達成配額，整體達成率 " & FORMAT ( [配額達成率], "0.0%" )""",
-     "", "業務配額頁的標題"),
 ]
 MEASURES = {"FactFinance": finance_measures(), "FactSales": SALES_MEASURES, "FactSalesQuota": QUOTA_MEASURES}
 
@@ -300,9 +279,9 @@ BRIDGE_DAX = """DATATABLE ( "順序", INTEGER, "項目", STRING, "科目鍵", IN
 REPORT_ROWS_DAX = """SELECTCOLUMNS ( 損益科目, "科目鍵", 損益科目[科目鍵], "科目", 損益科目[科目],
     "對淨利方向", 損益科目[對淨利方向], "報表順序", 損益科目[報表順序],
     "縮排", 損益科目[縮排], "小計", 損益科目[小計],
-    "科目顯示", REPT ( "　", 損益科目[縮排] ) & 損益科目[科目] )"""
+    "科目顯示", REPT ( "　", 損益科目[縮排] ) & 損益科目[科目], "末層", 損益科目[末層] )"""
 REPORT_ROWS_COLS = [("科目鍵", "int64"), ("科目", "string"), ("對淨利方向", "int64"), ("報表順序", "int64"),
-                    ("縮排", "int64"), ("小計", "boolean"), ("科目顯示", "string")]
+                    ("縮排", "int64"), ("小計", "boolean"), ("科目顯示", "string"), ("末層", "boolean")]
 
 ROLES = {"北美": "北美", "歐洲": "歐洲", "亞太": "亞太"}
 

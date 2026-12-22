@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 56,
-    "z": 19000,
+    "z": 18000,
     "width": 600,
     "height": 40,
-    "tabOrder": 19000
+    "tabOrder": 18000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,19 @@
               {
                 "textRuns": [
                   {
-                    "value": "預算達成：FY2011 美國五區與加拿大",
+                    "value": "預算達成　",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
                       "fontSize": "24px",
                       "color": "#252423"
+                    }
+                  },
+                  {
+                    "value": "FY2011　美國五區與加拿大　實際與預算比較",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "13px",
+                      "color": "#605E5C"
                     }
                   }
                 ],

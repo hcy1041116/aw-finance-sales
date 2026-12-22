@@ -3,11 +3,11 @@
   "name": "bud_kpi1",
   "position": {
     "x": 440,
-    "y": 136,
-    "z": 22000,
+    "y": 120,
+    "z": 21000,
     "width": 400,
     "height": 112,
-    "tabOrder": 22000
+    "tabOrder": 21000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -377,6 +377,39 @@
               "expr": {
                 "Literal": {
                   "Value": "16D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'只有 FY2011、美國五區和加拿大編了預算，而且只編到營業利益；實際數取同樣的範圍。'"
                 }
               }
             }

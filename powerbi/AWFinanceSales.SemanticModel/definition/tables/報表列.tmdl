@@ -53,10 +53,17 @@ table 報表列
 		sourceColumn: [科目顯示]
 		sortByColumn: 報表順序
 
+	column '末層'
+		dataType: boolean
+		lineageTag: 2ffdde9a-e22f-51c4-9acc-936775c2212f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [末層]
+
 	partition 報表列 = calculated
 		mode: import
 		source =
 			SELECTCOLUMNS ( '損益科目', "科目鍵", '損益科目'[科目鍵], "科目", '損益科目'[科目],
 			    "對淨利方向", '損益科目'[對淨利方向], "報表順序", '損益科目'[報表順序],
 			    "縮排", '損益科目'[縮排], "小計", '損益科目'[小計],
-			    "科目顯示", REPT ( "　", '損益科目'[縮排] ) & '損益科目'[科目] )
+			    "科目顯示", REPT ( "　", '損益科目'[縮排] ) & '損益科目'[科目], "末層", '損益科目'[末層] )

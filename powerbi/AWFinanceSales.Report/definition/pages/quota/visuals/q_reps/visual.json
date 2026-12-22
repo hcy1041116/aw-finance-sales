@@ -3,11 +3,11 @@
   "name": "q_reps",
   "position": {
     "x": 544,
-    "y": 264,
-    "z": 52000,
+    "y": 248,
+    "z": 51000,
     "width": 712,
-    "height": 432,
-    "tabOrder": 52000
+    "height": 416,
+    "tabOrder": 51000
   },
   "visual": {
     "visualType": "tableEx",
@@ -255,7 +255,60 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'業務員達成率（所選年度）　差額：藍色超過配額，橘色未達'"
+                  "Value": "'配額達成率'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'依業務員，所選年度'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'「差額」欄的長條是實際減配額：藍色超過配額，橘色未達；長度依這一欄絕對值最大的數字等比例縮放。配額達成率＝有配額那幾季的經銷銷售額 ÷ 配額。2013 年的配額只到 Q3；直接用全年經銷銷售額會多算 Q4，17 位業務員全部「達成」。'"
                 }
               }
             }
@@ -268,7 +321,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'業務員達成率（所選年度）　差額：藍色超過配額，橘色未達'"
+                  "Value": "'配額達成率'"
                 }
               }
             }

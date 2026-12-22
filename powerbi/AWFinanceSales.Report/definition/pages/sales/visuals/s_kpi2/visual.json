@@ -3,11 +3,11 @@
   "name": "s_kpi2",
   "position": {
     "x": 856,
-    "y": 136,
-    "z": 37000,
+    "y": 120,
+    "z": 36000,
     "width": 400,
     "height": 112,
-    "tabOrder": 37000
+    "tabOrder": 36000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -362,6 +362,39 @@
               "expr": {
                 "Literal": {
                   "Value": "16D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'經銷銷售只到 2013 年 11 月，2013 年的經銷少了 12 月，年增率會偏低。'"
                 }
               }
             }

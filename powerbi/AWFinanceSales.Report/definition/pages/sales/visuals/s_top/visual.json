@@ -3,11 +3,11 @@
   "name": "s_top",
   "position": {
     "x": 336,
-    "y": 488,
-    "z": 42000,
+    "y": 464,
+    "z": 41000,
     "width": 920,
-    "height": 208,
-    "tabOrder": 42000
+    "height": 200,
+    "tabOrder": 41000
   },
   "visual": {
     "visualType": "tableEx",
@@ -167,7 +167,60 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'子類別銷售額（依銷售額排序）'"
+                  "Value": "'銷售額'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'依子類別'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'只列所選年度有銷售的子類別。Wheels、Forks 等 7 個子類別 2012 年 11 月之後停賣，2013 年不會出現。'"
                 }
               }
             }
@@ -180,7 +233,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'子類別銷售額（依銷售額排序）'"
+                  "Value": "'銷售額'"
                 }
               }
             }

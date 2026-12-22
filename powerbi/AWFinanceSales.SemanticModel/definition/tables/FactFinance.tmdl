@@ -171,27 +171,14 @@ table FactFinance
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: d7a1a3c6-dfdf-5ff1-9f40-e73ff9419d4b
 
-	/// 損益表頁的標題：一句話講結論，跟著篩選器變
-	measure '損益表 重點' =
-			VAR fy = SELECTEDVALUE ( '財務期間'[會計年度] )
-			VAR g = [營業收入淨額 年增率]
-			VAR ge = [營業費用 年增率]
-			RETURN
-			    IF ( ISBLANK ( [營業收入淨額 去年] ), fy & " 是第一個會計年度，沒有前一年可比較",
-			        "營收 " & FORMAT ( g, "+0.0%;-0.0%" ) & "、營業費用 " & FORMAT ( ge, "+0.0%;-0.0%" )
-			            & IF ( ge > g, "，費用成長較快", "，營收成長較快" )
-			            & "；營業利益率 " & FORMAT ( [營業利益率], "0.0%" ) & "（去年 " & FORMAT ( [營業利益率 去年], "0.0%" ) & "）" )
-		lineageTag: dee8df90-0043-5a2f-83ab-0faa0deddace
+	/// 表格的長條只畫最底層的明細科目，大家用同一把尺比；小計列不畫，否則小計會把明細壓扁
+	measure '損益影響 長條' = IF ( SELECTEDVALUE ( '報表列'[末層] ), [損益差異 影響] )
+		formatString: \$#,0;(\$#,0);\$0
+		lineageTag: 537db57e-9628-5642-91da-9894ea5c90fa
 
-	/// 預算頁的標題
-	measure '預算 重點' =
-			VAR op = CALCULATE ( DIVIDE ( [實際（預算範圍）], [預算] ), '報表列'[科目鍵] = 48 )
-			VAR rev = CALCULATE ( [預算差異率], '報表列'[科目鍵] = 50 )
-			VAR ex = CALCULATE ( [預算差異率], '報表列'[科目鍵] = 58 )
-			RETURN "營業利益只達成預算的 " & FORMAT ( op, "0.0%" )
-			    & "：營收比預算" & IF ( rev < 0, "少 ", "多 " ) & FORMAT ( ABS ( rev ), "0.0%" )
-			    & "，營業費用比預算" & IF ( ex < 0, "少 ", "多 " ) & FORMAT ( ABS ( ex ), "0.0%" )
-		lineageTag: f1630ea9-c4a7-5b49-8ccc-8994ea2726bc
+	measure '預算影響 長條' = IF ( SELECTEDVALUE ( '報表列'[末層] ), [預算差異 影響] )
+		formatString: \$#,0;(\$#,0);\$0
+		lineageTag: dcec3400-48c5-5180-aaab-447c1b9ff14b
 
 	/// 預算橋中間三步：營收、銷貨成本、營業費用的差異對營業利益的影響
 	measure '橋 影響' =

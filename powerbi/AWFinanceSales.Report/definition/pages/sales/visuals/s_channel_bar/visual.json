@@ -3,11 +3,11 @@
   "name": "s_channel_bar",
   "position": {
     "x": 24,
-    "y": 488,
-    "z": 41000,
+    "y": 464,
+    "z": 40000,
     "width": 296,
-    "height": 208,
-    "tabOrder": 41000
+    "height": 200,
+    "tabOrder": 40000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -86,7 +86,27 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'各通路'"
+                  "Value": "'銷售額'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'依通路'"
                 }
               }
             }
@@ -99,7 +119,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'各通路'"
+                  "Value": "'銷售額'"
                 }
               }
             }

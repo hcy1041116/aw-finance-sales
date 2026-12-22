@@ -1,5 +1,5 @@
 {
-  "name": "AWFinance-c3ee9da6.json",
+  "name": "AWFinance-7d314623.json",
   "dataColors": [
     "#257DE0",
     "#8A93A0",
@@ -91,6 +91,18 @@
             "fontColor": {
               "solid": {
                 "color": "#252423"
+              }
+            },
+            "alignment": "left"
+          }
+        ],
+        "subTitle": [
+          {
+            "fontSize": 10,
+            "fontFamily": "Segoe UI",
+            "fontColor": {
+              "solid": {
+                "color": "#605E5C"
               }
             },
             "alignment": "left"
@@ -299,7 +311,8 @@
               }
             },
             "labelDisplayUnits": 1000000,
-            "labelPrecision": 2
+            "labelPrecision": 2,
+            "labelPosition": "OutsideEnd"
           }
         ],
         "valueAxis": [

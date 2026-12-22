@@ -3,11 +3,11 @@
   "name": "bud_table",
   "position": {
     "x": 24,
-    "y": 264,
-    "z": 24000,
+    "y": 248,
+    "z": 23000,
     "width": 608,
-    "height": 432,
-    "tabOrder": 24000
+    "height": 416,
+    "tabOrder": 23000
   },
   "visual": {
     "visualType": "tableEx",
@@ -98,11 +98,11 @@
                       "Entity": "FactFinance"
                     }
                   },
-                  "Property": "預算差異 影響"
+                  "Property": "預算影響 長條"
                 }
               },
-              "queryRef": "FactFinance.預算差異 影響",
-              "nativeQueryRef": "預算差異 影響",
+              "queryRef": "FactFinance.預算影響 長條",
+              "nativeQueryRef": "預算影響 長條",
               "displayName": "影響"
             }
           ]
@@ -358,7 +358,7 @@
                 }
               }
             ],
-            "metadata": "FactFinance.預算差異 影響"
+            "metadata": "FactFinance.預算影響 長條"
           }
         }
       ],
@@ -416,7 +416,7 @@
             }
           },
           "selector": {
-            "metadata": "FactFinance.預算差異 影響"
+            "metadata": "FactFinance.預算影響 長條"
           }
         }
       ]
@@ -435,7 +435,60 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'預算差異表（實際 − 預算）　影響：藍色有利，橘色不利'"
+                  "Value": "'預算差異表'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'實際減預算'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'「影響」欄的長條是差異對營業利益的影響：藍色有利（收入增加或費用減少），橘色不利。長條長度依這一欄絕對值最大的數字等比例縮放；只畫最底層的明細科目，小計列不畫，否則小計會把明細壓扁。'"
                 }
               }
             }
@@ -448,7 +501,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'預算差異表（實際 − 預算）　影響：藍色有利，橘色不利'"
+                  "Value": "'預算差異表'"
                 }
               }
             }

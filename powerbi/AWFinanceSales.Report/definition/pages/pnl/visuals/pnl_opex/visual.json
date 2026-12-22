@@ -3,11 +3,11 @@
   "name": "pnl_opex",
   "position": {
     "x": 752,
-    "y": 488,
-    "z": 16000,
+    "y": 464,
+    "z": 15000,
     "width": 504,
-    "height": 208,
-    "tabOrder": 16000
+    "height": 200,
+    "tabOrder": 15000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -86,7 +86,27 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'營業費用結構'"
+                  "Value": "'營業費用'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'依科目'"
                 }
               }
             }
@@ -99,7 +119,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'營業費用結構'"
+                  "Value": "'營業費用'"
                 }
               }
             }

@@ -3,11 +3,11 @@
   "name": "s_bar0",
   "position": {
     "x": 648,
-    "y": 264,
-    "z": 39000,
+    "y": 248,
+    "z": 38000,
     "width": 296,
-    "height": 208,
-    "tabOrder": 39000
+    "height": 200,
+    "tabOrder": 38000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -86,7 +86,27 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'各產品類別'"
+                  "Value": "'銷售額'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'依產品類別'"
                 }
               }
             }
@@ -99,7 +119,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'各產品類別'"
+                  "Value": "'銷售額'"
                 }
               }
             }

@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 56,
-    "z": 45000,
+    "z": 44000,
     "width": 600,
     "height": 40,
-    "tabOrder": 45000
+    "tabOrder": 44000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,19 @@
               {
                 "textRuns": [
                   {
-                    "value": "業務配額",
+                    "value": "業務配額　",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
                       "fontSize": "24px",
                       "color": "#252423"
+                    }
+                  },
+                  {
+                    "value": "業務員每季配額與經銷銷售額",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "13px",
+                      "color": "#605E5C"
                     }
                   }
                 ],

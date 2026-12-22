@@ -3,11 +3,11 @@
   "name": "bud_dept",
   "position": {
     "x": 960,
-    "y": 488,
-    "z": 27000,
+    "y": 464,
+    "z": 26000,
     "width": 296,
-    "height": 208,
-    "tabOrder": 27000
+    "height": 200,
+    "tabOrder": 26000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -144,6 +144,46 @@
             ]
           }
         }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "0L"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bottom'"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -160,7 +200,60 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'各部門費用：對營業利益的影響'"
+                  "Value": "'營業費用差異'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'依部門，對營業利益的影響'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'長條是費用差異對營業利益的影響：費用超支會讓營業利益變少，所以往左、橘色。標籤單位是千元。'"
                 }
               }
             }
@@ -173,7 +266,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'各部門費用：對營業利益的影響'"
+                  "Value": "'營業費用差異'"
                 }
               }
             }

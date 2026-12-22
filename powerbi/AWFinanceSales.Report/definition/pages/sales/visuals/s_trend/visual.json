@@ -3,11 +3,11 @@
   "name": "s_trend",
   "position": {
     "x": 24,
-    "y": 264,
-    "z": 38000,
+    "y": 248,
+    "z": 37000,
     "width": 608,
-    "height": 208,
-    "tabOrder": 38000
+    "height": 200,
+    "tabOrder": 37000
   },
   "visual": {
     "visualType": "lineChart",
@@ -83,7 +83,60 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'每月銷售額'"
+                  "Value": "'銷售額'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'依月份，本年與去年'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'經銷銷售只到 2013 年 11 月，2013 年的經銷少了 12 月，年增率會偏低。'"
                 }
               }
             }
@@ -96,7 +149,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'每月銷售額'"
+                  "Value": "'銷售額'"
                 }
               }
             }

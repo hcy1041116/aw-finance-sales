@@ -3,11 +3,11 @@
   "name": "pnl_table",
   "position": {
     "x": 24,
-    "y": 264,
-    "z": 14000,
+    "y": 248,
+    "z": 13000,
     "width": 712,
-    "height": 432,
-    "tabOrder": 14000
+    "height": 416,
+    "tabOrder": 13000
   },
   "visual": {
     "visualType": "tableEx",
@@ -98,11 +98,11 @@
                       "Entity": "FactFinance"
                     }
                   },
-                  "Property": "損益差異 影響"
+                  "Property": "損益影響 長條"
                 }
               },
-              "queryRef": "FactFinance.損益差異 影響",
-              "nativeQueryRef": "損益差異 影響",
+              "queryRef": "FactFinance.損益影響 長條",
+              "nativeQueryRef": "損益影響 長條",
               "displayName": "影響"
             },
             {
@@ -373,7 +373,7 @@
                 }
               }
             ],
-            "metadata": "FactFinance.損益差異 影響"
+            "metadata": "FactFinance.損益影響 長條"
           }
         },
         {
@@ -461,7 +461,7 @@
             }
           },
           "selector": {
-            "metadata": "FactFinance.損益差異 影響"
+            "metadata": "FactFinance.損益影響 長條"
           }
         }
       ]
@@ -480,7 +480,60 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'損益表　金額單位：美元　影響：藍色對淨利有利，橘色不利'"
+                  "Value": "'損益表'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'所選會計年度與前一年'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'「影響」欄的長條是差異對本期淨利的影響：藍色有利（收入增加或費用減少），橘色不利。長條長度依這一欄絕對值最大的數字等比例縮放；只畫最底層的明細科目，小計列不畫，否則小計會把明細壓扁。'"
                 }
               }
             }
@@ -493,7 +546,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'損益表　金額單位：美元　影響：藍色對淨利有利，橘色不利'"
+                  "Value": "'損益表'"
                 }
               }
             }

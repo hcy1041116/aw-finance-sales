@@ -3,11 +3,11 @@
   "name": "q_combo",
   "position": {
     "x": 24,
-    "y": 264,
-    "z": 51000,
+    "y": 248,
+    "z": 50000,
     "width": 504,
-    "height": 432,
-    "tabOrder": 51000
+    "height": 416,
+    "tabOrder": 50000
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -83,7 +83,60 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'每季配額與實際（所有年度）'"
+                  "Value": "'配額與實際'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'依季，所有年度'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'沒有 2011 Q2 的配額；2013 年只到 Q3。'"
                 }
               }
             }
@@ -96,7 +149,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'每季配額與實際（所有年度）'"
+                  "Value": "'配額與實際'"
                 }
               }
             }

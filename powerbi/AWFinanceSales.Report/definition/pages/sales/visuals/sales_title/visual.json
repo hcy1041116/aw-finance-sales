@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 56,
-    "z": 30000,
+    "z": 29000,
     "width": 600,
     "height": 40,
-    "tabOrder": 30000
+    "tabOrder": 29000
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,19 @@
               {
                 "textRuns": [
                   {
-                    "value": "銷售分析",
+                    "value": "銷售分析　",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
                       "fontSize": "24px",
                       "color": "#252423"
+                    }
+                  },
+                  {
+                    "value": "所選年度與前一年比較",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "13px",
+                      "color": "#605E5C"
                     }
                   }
                 ],

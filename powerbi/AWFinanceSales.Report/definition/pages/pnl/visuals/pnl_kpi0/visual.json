@@ -3,11 +3,11 @@
   "name": "pnl_kpi0",
   "position": {
     "x": 24,
-    "y": 136,
-    "z": 8000,
+    "y": 120,
+    "z": 7000,
     "width": 192,
     "height": 112,
-    "tabOrder": 8000
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -376,6 +376,39 @@
               "expr": {
                 "Literal": {
                   "Value": "16D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'法國、德國從 FY2012 才有財務資料，澳洲從 FY2013。年增率包含新加入組織的金額。'"
                 }
               }
             }
