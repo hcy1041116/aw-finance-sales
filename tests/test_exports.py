@@ -146,3 +146,11 @@ def test_powerbi_logic_matches_dashboard(capsys):
     import check_pbi_model
     check_pbi_model.main()
     assert "全部一致" in capsys.readouterr().out
+
+
+def test_load_strips_crlf():
+    """DimProduct.csv 每行是 \r\n 結尾：最後一欄不能帶 \r。"""
+    status = load("DimProduct", ["Status"]).Status
+    assert not status.str.contains("\r").any()
+    assert set(status) <= {"Current", ""}
+
