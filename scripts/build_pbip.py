@@ -213,7 +213,8 @@ RETURN
         m.append((f"{name} 去年", last_year(name), fmt,
                   "會計年度不是真的日期，不能用 SAMEPERIODLASTYEAR：改成年度序減 1，保留期間的篩選"))
         if not name.endswith("率"):
-            m.append((f"{name} 年增率", f"DIVIDE ( [{name}] - [{name} 去年], [{name} 去年] )", PCT_SIGNED, ""))
+            m.append((f"{name} 年增率", f"IF ( [{name} 去年] > 0, DIVIDE ( [{name}] - [{name} 去年], [{name} 去年] ) )",
+                      PCT_SIGNED, "去年是虧損（0 或負數）時不算年增率（財報寫 n.m.），否則由虧轉盈會顯示成負成長"))
     m += [("損益金額 去年", last_year("損益金額"), MONEY, ""),
           ("損益金額 差異", "IF ( NOT ISBLANK ( [損益金額 去年] ), [損益金額] - [損益金額 去年] )", MONEY,
            "去年沒有資料（FY2011、新加入的組織）時是空白，不然差異會等於整個本年金額"),

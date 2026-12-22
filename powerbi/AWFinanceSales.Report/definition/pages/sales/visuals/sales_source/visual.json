@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "資料來源：微軟 AdventureWorksDW 範例資料倉儲（MIT 授權）　金額單位：美元　｜　經銷資料到 2013-11；銷售和財務是範例資料庫裡各自獨立的資料，金額不能互相對帳",
+                    "value": "資料來源：微軟 AdventureWorksDW 範例資料倉儲（MIT 授權）　金額單位：美元　｜　經銷訂單日期被位移，日曆年 2013 只有 11 批；銷售和財務是範例資料庫裡各自獨立的資料，金額不能互相對帳",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10px",

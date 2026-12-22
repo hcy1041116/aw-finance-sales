@@ -1,4 +1,4 @@
-"""用 pandas 照 docs/powerbi.md 的 Power Query 步驟和 DAX 量值重算一次，確認和儀表板的數字一樣。
+"""用 pandas 照 docs/powerbi.md 的 Power Query 步驟和 DAX 量值重算一次，確認和答案（checks/page_values_*.json）一樣。
 
 只讀 pbi/ 的 CSV（Power BI 會讀的那些檔），不讀 out/。每個函式對應文件裡的一個量值，註解寫的是對應的 DAX。
 這不是在 Power BI 裡跑，只能確認「量值的邏輯」對；Power BI 本身的操作仍要在 Power BI Desktop 裡驗。
@@ -112,13 +112,13 @@ def quota_attainment(year):
 
 
 def main():
-    """儀表板那一側的數字是測試工具從儀表板頁面讀出來的（checks/page_values_*.json），不是從 out/ 重算。"""
+    """答案是從儀表板頁面讀出來的數字（checks/page_values_*.json），不是從 out/ 重算；例外是配額（q_rep），改口徑後由 aw_export.quota() 重算（ADR-0014）。"""
     base = json.loads((HERE / "checks" / "page_values_base.json").read_text(encoding="utf-8"))
     na12 = json.loads((HERE / "checks" / "page_values_fy2012_na.json").read_text(encoding="utf-8"))
     rows = []
 
     def cmp(name, got, want, tol=0.01):
-        rows.append({"項目": name, "Power BI 邏輯": f"{got:,.4f}", "儀表板": f"{want:,.4f}", "一致": abs(got - want) <= tol})
+        rows.append({"項目": name, "Power BI 邏輯": f"{got:,.4f}", "答案": f"{want:,.4f}", "一致": abs(got - want) <= tol})
 
     p = base["pnl_kpi"]
     cmp("FY2013 營業收入淨額", report_amount(actual("FY2013"), 50), p["營收"])

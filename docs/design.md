@@ -17,8 +17,8 @@
 
 - 整理後的筆數和金額合計等於官方原始資料（`tests/`）
 - 每個會計年度的損益恆等式成立
-- Power BI 文件的量值邏輯，用 pandas 重算出來和儀表板的數字一致（57 項）
-- Power BI 報表的驗收數字（`powerbi.md` 第 8 節）逐項一致：在 Power BI Desktop 用模型裡的 DAX 比對 128 項（`scripts/check_powerbi.py`）
+- Power BI 文件的量值邏輯，用 pandas 重算出來和答案一致（57 項；23 項的答案來自儀表板頁面，配額的 34 項來自 `aw_export.quota()`，ADR-0010）
+- Power BI 報表的驗收數字（`powerbi.md` 第 8 節）逐項一致：在 Power BI Desktop 用模型裡的 DAX 比對 129 項（`scripts/check_powerbi.py`）
 
 ## 2. 架構總覽
 
@@ -37,7 +37,7 @@ flowchart LR
 ```
 
 - **兩條路、同一份口徑**：儀表板讀 Python 彙總好的 JSON；Power BI 讀明細 CSV，換算和指標自己做（[ADR-0009](adr/0009-python-prepares-powerbi-computes.md)）。會計期間和科目樹兩段邏輯兩邊共用同一份程式。
-- **用第三份實作對答案**：Power BI 還沒實際建置之前，先用 pandas 照 DAX 的邏輯重算，和儀表板頁面上的數字比（[ADR-0010](adr/0010-verify-dax-logic-with-pandas.md)）。
+- **用第三份實作對答案**：Power BI 還沒實際建置之前，先用 pandas 照 DAX 的邏輯重算，和儀表板頁面上的數字比（[ADR-0010](adr/0010-verify-dax-logic-with-pandas.md)）。配額改口徑之後，配額的答案改由 `aw_export.quota()` 重算。
 - **資料版本鎖住**：官方檔案更新時 `fetch_data.py` 會報錯，不會默默換資料（[ADR-0001](adr/0001-adventureworksdw-official-csv.md)）。
 
 ## 3. 資料流
@@ -125,29 +125,29 @@ erDiagram
 | 層 | 工具 | 檢查什麼 | 抓不到什麼 |
 |---|---|---|---|
 | 對帳 | `tests/test_exports.py` | 筆數、金額合計等於原始資料；缺匯率 0 筆；損益恆等式；預算範圍；維度鍵都對得到 | 口徑選錯（例如配額用日曆季歸類，2011 Q3 算了兩次配額，帳還是平的） |
-| 邏輯 | `check_pbi_model.py` | pandas 照 DAX 重算 57 個數字，和儀表板頁面的數字比 | DAX 語法、Power BI 操作；沒被比對的量值（差異率、占營收） |
-| 實測 | `scripts/check_powerbi.py` | 連到開著的 Power BI Desktop，用模型裡的 DAX 算 116 個儀表板數字、3 個加總、3 個 RLS 角色（9 項）共 128 項 | 版面好不好讀（靠截圖檢查，`docs/screenshots/powerbi-*.png`） |
+| 邏輯 | `check_pbi_model.py` | pandas 照 DAX 重算 57 個數字，和答案比（23 個來自儀表板頁面，34 個配額數字來自 `aw_export.quota()`） | DAX 語法、Power BI 操作；沒被比對的量值（差異率、占營收） |
+| 實測 | `scripts/check_powerbi.py` | 連到開著的 Power BI Desktop，用模型裡的 DAX 算 116 個答案（65 個來自儀表板頁面，51 個配額數字來自 `aw_export.quota()`）、3 個加總、1 個「去年虧損時年增率空白」、3 個 RLS 角色（9 項）共 129 項 | 版面好不好讀（靠截圖檢查，`docs/screenshots/powerbi-*.png`） |
 
 ```mermaid
 flowchart LR
   raw[("官方原始資料")] --- t1{"對帳<br/>pytest 12 個"} --- agg[("out/、pbi/")]
-  agg --- t2{"邏輯<br/>57 項"} --- page[("儀表板頁面數字")]
-  agg --- t3{"實測<br/>128 項"} --- pbix[("Power BI 報表")]
+  agg --- t2{"邏輯<br/>57 項"} --- page[("答案 checks/<br/>儀表板頁面＋配額重算")]
+  agg --- t3{"實測<br/>129 項"} --- pbix[("Power BI 報表")]
 ```
 
-本機實測（2026-12-19）：資料 17 個檔案 SHA-256 一致、`pytest` 9 個通過、`check_pbi_model.py` 57 項一致。Power BI Desktop 實測（2026-12-23，版本 2.161）：`pytest` 12 個通過（加了配額期間、讀檔換行、文件 DAX 的測試）、`check_powerbi.py` 128 項一致。
+本機實測（2026-12-19）：資料 17 個檔案 SHA-256 一致、`pytest` 9 個通過、`check_pbi_model.py` 57 項一致。Power BI Desktop 實測（2026-12-23，版本 2.161）：`pytest` 12 個通過（加了配額期間、讀檔換行、文件 DAX 的測試）、`check_powerbi.py` 129 項一致。
 
 ## 7. 已知限制與下一步
 
 **資料本身的限制**（報表上要寫明，口徑沒辦法修）
 
 - **組織是陸續加入的**：法國、德國從 FY2012 才有財務資料，澳洲從 FY2013。FY2013 營業收入淨額成長 26.6%，扣掉澳洲是 20.9%；營業費用成長 32.8%，扣掉澳洲是 25.8%。「費用成長快於營收」的結論不變。
-- **2013 年的經銷銷售沒有 12 月**：2013 年經銷成長 19.1% 是 11 個月比 12 個月；兩年都只比 1–11 月是 31.5%（[ADR-0008](adr/0008-sales-years-2011-2013.md)）。
+- **日曆年 2013 的經銷訂單只有 11 批**：經銷一個月一批，日期被位移後第一批落在 2010-12-29，日曆年 2013 只有 11 批，2013 年經銷成長 19.1% 是 11 批比 12 批；兩年都只比 1–11 月是 31.5%（[ADR-0008](adr/0008-sales-years-2011-2013.md)）。
 - **預算只有一年、6 個組織、到營業利益**（[ADR-0006](adr/0006-budget-comparison-scope.md)）。
 - **日期被整批位移過**：財務、銷售、配額的日期都不在月初或月底，經銷訂單 2011 年 2、4、6 月沒有批次。財務和配額另外劃分期間（[ADR-0002](adr/0002-fiscal-periods-by-date-order.md)、[ADR-0014](adr/0014-quota-periods-by-date-order.md)），銷售頁的月份趨勢沒有處理（[ADR-0008](adr/0008-sales-years-2011-2013.md)）。
 - **金額不是合併報表**：沒有依持股比例或合併原則處理（[ADR-0005](adr/0005-no-ownership-adjustment.md)）。
 
-前 4 項已經寫在 Power BI 報表各圖表的「?」說明鈕裡（損益表的 KPI、銷售頁的 KPI 和趨勢圖、預算頁的 KPI、配額頁的圖表）；持股比例沒有寫進報表，只寫在 README。
+前 4 項已經寫在 Power BI 報表裡：損益表的 KPI 說明鈕和頁尾（組織陸續加入）、銷售頁的 KPI 和趨勢圖說明鈕、副標和頁尾（日曆年 2013 只有 11 批、日期位移造成的月份空缺）、預算頁的 KPI 說明鈕和頁尾（預算範圍）、配額頁的說明鈕和頁尾（配額期間）。持股比例沒有寫進報表，只寫在 README。
 
 **驗證的限制**
 
@@ -176,7 +176,7 @@ flowchart LR
 | [ADR-0007](adr/0007-quota-actual-only-in-quota-quarters.md) | 配額達成率的分子只算有配額的那幾季（已被 ADR-0014 取代） |
 | [ADR-0008](adr/0008-sales-years-2011-2013.md) | 銷售頁的年度只保留 2011–2013 |
 | [ADR-0009](adr/0009-python-prepares-powerbi-computes.md) | Python 只準備檔案，換算、模型和指標都在 Power BI 做 |
-| [ADR-0010](adr/0010-verify-dax-logic-with-pandas.md) | 用 pandas 照 DAX 公式重算，和儀表板的數字比對 |
+| [ADR-0010](adr/0010-verify-dax-logic-with-pandas.md) | 用 pandas 照 DAX 公式重算，和答案比對 |
 | [ADR-0011](adr/0011-variance-colors-blue-orange.md) | 差異用藍色（有利）、橘色（不利）的長條表示，數字一律黑色 |
 | [ADR-0012](adr/0012-budget-bridge-stacked-column.md) | 預算達成頁用預算橋說明營業利益差在哪裡 |
 | [ADR-0013](adr/0013-opex-top5-and-other.md) | 營業費用圖列前 5 大科目，其餘合併成「其他 5 項」 |

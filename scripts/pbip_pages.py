@@ -514,7 +514,8 @@ def sales():
                  only=[2011, 2012, 2013]),
           slicer("s_channel", slicer_x(1, 3), 56, 184, "FactSales", "通路", "通路"),
           slicer("s_region", slicer_x(2, 3), 56, 184, "DimSalesTerritory", "區域", "區域")]
-    reseller_note = "經銷銷售只到 2013 年 11 月，2013 年的經銷少了 12 月，年增率會偏低。"
+    reseller_note = ("經銷訂單一個月一批，日期被整批往前位移過：第一批落在 2010-12-29，最後一批是 2013-11-29。"
+                     "所以日曆年 2013 只有 11 批（2012 年 12 批），年增率會偏低；2011 年 2、4、6 月沒有批次，3、5、8 月各有兩批。")
     for i, (m, money, growth) in enumerate([("銷售額", True, "銷售額 年增率"), ("銷售毛利率", False, None),
                                             ("銷售數量", False, None)]):
         x, w = cols(3, i)
@@ -525,7 +526,7 @@ def sales():
     v.append(visual("s_trend", "lineChart", x0, ROW2, w0, HALF,
                     {"Category": [named(col("DimDate", "MonthNumberOfYear"), "月")],
                      "Y": [named(S("銷售額"), "本年"), named(S("銷售額 去年"), "去年")]}, "銷售額",
-                    subtitle="依月份，本年與去年（經銷資料到 2013-11）", info=reseller_note))
+                    subtitle="依月份，本年與去年（2013 年經銷只有 11 批）", info=reseller_note))
     for i, (e_, p_, sub) in enumerate([("DimProduct", "產品類別", "依產品類別"), ("DimSalesTerritory", "區域", "依區域")]):
         x, w = grid(6 + 3 * i, 3)
         v.append(visual(f"s_bar{i}", "clusteredBarChart", x, ROW2, w, HALF,
@@ -541,7 +542,7 @@ def sales():
                     named(S("銷售毛利率"), "銷售毛利率"), named(S("銷售額 年增率"), "年增率")],
                    "銷售額", sort=(S("銷售額"), "Descending"), subtitle="依子類別",
                    info="只列所選年度有銷售的子類別。Wheels、Forks 等 7 個子類別 2012 年 11 月之後停賣，2013 年不會出現。"))
-    v.append(footer("sales", "經銷資料到 2013-11；銷售和財務是範例資料庫裡各自獨立的資料，金額不能互相對帳"))
+    v.append(footer("sales", "經銷訂單日期被位移，日曆年 2013 只有 11 批；銷售和財務是範例資料庫裡各自獨立的資料，金額不能互相對帳"))
     return {"name": "sales", "displayName": "銷售分析", "visuals": v}
 
 

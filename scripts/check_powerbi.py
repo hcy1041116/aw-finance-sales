@@ -1,4 +1,4 @@
-"""用 Power BI Desktop 裡真正的 DAX 量值，和儀表板頁面的數字比對（checks/page_values_*.json）。
+"""用 Power BI Desktop 裡真正的 DAX 量值，和答案比對（checks/page_values_*.json：儀表板頁面的數字；配額改口徑後由 aw_export.quota() 重算，ADR-0014）。
 
 check_pbi_model.py 是用 pandas 照 DAX 的邏輯重算；這支是直接問 Power BI，驗的是模型裡實際的 DAX。
 
@@ -111,6 +111,9 @@ def checks() -> list[tuple[str, str, float]]:
                 "CALCULATE ( SUMX ( VALUES ( DimDepartmentGroup[部門] ), [預算差異 影響] ),"
                 " '財務期間'[會計年度] = \"FY2011\", '報表列'[科目鍵] = 58 )",
                 -(base["bud_kpi"]["費用實際"] - base["bud_kpi"]["費用預算"])))
+    # 去年虧損時年增率不算：德國 FY2013 營業利益由虧損 $51,035 轉為獲利，年增率要是空白（第三輪審查）
+    out.append(("FY2013 德國 營業利益年增率是空白（去年虧損）",
+                "IF ( ISBLANK ( CALCULATE ( [營業利益 年增率], " + fin("FY2013", ', DimOrganization[國家] = "德國"') + " ) ), 1, 0 )", 1))
     for k, expr in SALES.items():
         out.append((f"2013 {k}", f"CALCULATE ( {expr}, DimDate[CalendarYear] = 2013 )", base["s_kpi"][k]))
     for ch in base["s_channel"]:
@@ -144,7 +147,7 @@ def main():
         tol = 0.01 if abs(want) > 10 else 1e-9
         ok = v is not None and abs(v - want) <= tol
         bad += not ok
-        print(f"{'OK ' if ok else 'NG '} {name}: Power BI {v}  儀表板 {want}")
+        print(f"{'OK ' if ok else 'NG '} {name}: Power BI {v}  答案 {want}")
     # 列層級安全性：用角色的身分查，要等於不套角色、只篩那個區域的數字
     q = ("EVALUATE ROW ( \"f\", CALCULATE ( [營業收入淨額], '財務期間'[會計年度] = \"FY2013\", DimScenario[情境] = \"實際\" {f} ),"
          " \"s\", CALCULATE ( [銷售額], DimDate[CalendarYear] = 2013 {s} ) )")

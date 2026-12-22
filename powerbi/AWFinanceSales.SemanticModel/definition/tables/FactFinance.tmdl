@@ -61,7 +61,8 @@ table FactFinance
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: a9b7ed75-1ad5-5864-ba89-dc88084f4ef1
 
-	measure '營業收入淨額 年增率' = DIVIDE ( [營業收入淨額] - [營業收入淨額 去年], [營業收入淨額 去年] )
+	/// 去年是虧損（0 或負數）時不算年增率（財報寫 n.m.），否則由虧轉盈會顯示成負成長
+	measure '營業收入淨額 年增率' = IF ( [營業收入淨額 去年] > 0, DIVIDE ( [營業收入淨額] - [營業收入淨額 去年], [營業收入淨額 去年] ) )
 		formatString: +0.0%;-0.0%;0.0%
 		lineageTag: c762af3f-8a06-59c5-8388-eb5d66d057d2
 
@@ -72,7 +73,8 @@ table FactFinance
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: be821add-0133-57d6-836f-26a53c684012
 
-	measure '營業費用 年增率' = DIVIDE ( [營業費用] - [營業費用 去年], [營業費用 去年] )
+	/// 去年是虧損（0 或負數）時不算年增率（財報寫 n.m.），否則由虧轉盈會顯示成負成長
+	measure '營業費用 年增率' = IF ( [營業費用 去年] > 0, DIVIDE ( [營業費用] - [營業費用 去年], [營業費用 去年] ) )
 		formatString: +0.0%;-0.0%;0.0%
 		lineageTag: 4da97269-d3d8-5750-a271-8dcaddd86cf7
 
@@ -83,7 +85,8 @@ table FactFinance
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: ac7dbc3c-a639-5154-9927-c39cc896e4f3
 
-	measure '營業利益 年增率' = DIVIDE ( [營業利益] - [營業利益 去年], [營業利益 去年] )
+	/// 去年是虧損（0 或負數）時不算年增率（財報寫 n.m.），否則由虧轉盈會顯示成負成長
+	measure '營業利益 年增率' = IF ( [營業利益 去年] > 0, DIVIDE ( [營業利益] - [營業利益 去年], [營業利益 去年] ) )
 		formatString: +0.0%;-0.0%;0.0%
 		lineageTag: bca04123-f90b-598d-8b55-6757c95a5074
 
@@ -94,7 +97,8 @@ table FactFinance
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: b8bfd6d2-2011-5630-babf-23b06296513e
 
-	measure '本期淨利 年增率' = DIVIDE ( [本期淨利] - [本期淨利 去年], [本期淨利 去年] )
+	/// 去年是虧損（0 或負數）時不算年增率（財報寫 n.m.），否則由虧轉盈會顯示成負成長
+	measure '本期淨利 年增率' = IF ( [本期淨利 去年] > 0, DIVIDE ( [本期淨利] - [本期淨利 去年], [本期淨利 去年] ) )
 		formatString: +0.0%;-0.0%;0.0%
 		lineageTag: c87e3aee-5f95-5f79-8385-30d7d3189448
 
