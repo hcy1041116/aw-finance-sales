@@ -179,6 +179,41 @@
         },
         {
           "properties": {
+            "value": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactFinance"
+                    }
+                  },
+                  "Property": "預算達成率"
+                }
+              }
+            },
+            "backgroundShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 0
+                }
+              }
+            ],
+            "metadata": "FactFinance.實際（預算範圍）",
+            "id": "field-dda4279b-5b9c-522f-bb4f-0e74911a24b6",
+            "order": 1
+          }
+        },
+        {
+          "properties": {
             "backgroundShow": {
               "expr": {
                 "Literal": {
@@ -229,9 +264,89 @@
             "metadata": "FactFinance.實際（預算範圍）",
             "id": "field-62afd627-feb0-55f0-be07-80c3d7c36074"
           }
+        },
+        {
+          "properties": {
+            "titleContentType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'custom'"
+                }
+              }
+            },
+            "titleText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'達成'"
+                }
+              }
+            },
+            "titleFontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#605E5C'"
+                    }
+                  }
+                }
+              }
+            },
+            "titleFontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactFinance.實際（預算範圍）",
+            "id": "field-dda4279b-5b9c-522f-bb4f-0e74911a24b6"
+          }
         }
       ],
       "referenceLabelValue": [
+        {
+          "properties": {
+            "valueDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000000D"
+                }
+              }
+            },
+            "valuePrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "2L"
+                }
+              }
+            },
+            "valueFontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#252423'"
+                    }
+                  }
+                }
+              }
+            },
+            "valueFontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FactFinance.實際（預算範圍）",
+            "id": "field-62afd627-feb0-55f0-be07-80c3d7c36074"
+          }
+        },
         {
           "properties": {
             "valueDisplayUnits": {
@@ -262,7 +377,7 @@
           },
           "selector": {
             "metadata": "FactFinance.實際（預算範圍）",
-            "id": "field-62afd627-feb0-55f0-be07-80c3d7c36074"
+            "id": "field-dda4279b-5b9c-522f-bb4f-0e74911a24b6"
           }
         }
       ],
@@ -298,7 +413,31 @@
                   "Value": "'rows'"
                 }
               }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'right'"
+                }
+              }
+            },
+            "verticalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'bottom'"
+                }
+              }
+            },
+            "horizontalAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'left'"
+                }
+              }
             }
+          },
+          "selector": {
+            "id": "default"
           }
         }
       ]

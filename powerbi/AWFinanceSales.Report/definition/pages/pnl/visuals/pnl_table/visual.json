@@ -68,11 +68,11 @@
                       "Entity": "FactFinance"
                     }
                   },
-                  "Property": "損益金額 差異"
+                  "Property": "損益差異 影響"
                 }
               },
-              "queryRef": "FactFinance.損益金額 差異",
-              "nativeQueryRef": "損益金額 差異",
+              "queryRef": "FactFinance.損益差異 影響",
+              "nativeQueryRef": "損益差異 影響",
               "displayName": "差異"
             },
             {
@@ -83,11 +83,11 @@
                       "Entity": "FactFinance"
                     }
                   },
-                  "Property": "損益金額 差異率"
+                  "Property": "損益差異率 影響"
                 }
               },
-              "queryRef": "FactFinance.損益金額 差異率",
-              "nativeQueryRef": "損益金額 差異率",
+              "queryRef": "FactFinance.損益差異率 影響",
+              "nativeQueryRef": "損益差異率 影響",
               "displayName": "差異率"
             },
             {
@@ -313,7 +313,7 @@
                 }
               }
             ],
-            "metadata": "FactFinance.損益金額 差異"
+            "metadata": "FactFinance.損益差異 影響"
           }
         },
         {
@@ -343,7 +343,7 @@
                 }
               }
             ],
-            "metadata": "FactFinance.損益金額 差異率"
+            "metadata": "FactFinance.損益差異率 影響"
           }
         },
         {
@@ -500,7 +500,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'所選會計年度與前一年'"
+                  "Value": "'差異：正數對淨利有利，(括號) 不利'"
                 }
               }
             }
@@ -533,7 +533,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'「影響」欄的長條是差異對本期淨利的影響：藍色有利（收入增加或費用減少），橘色不利。長條長度依這一欄絕對值最大的數字等比例縮放；只畫最底層的明細科目，小計列不畫，否則小計會把明細壓扁。'"
+                  "Value": "'「差異」照財務報表的慣例換算成對本期淨利的影響：收入增加、費用減少是正數（有利），反過來加括號（不利）。「影響」欄的長條畫同一個數字：藍色有利，橘色不利。長條長度依這一欄絕對值最大的數字等比例縮放；只畫最底層的明細科目，小計列不畫，否則小計會把明細壓扁。'"
                 }
               }
             }

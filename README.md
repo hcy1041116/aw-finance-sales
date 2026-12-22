@@ -7,7 +7,7 @@
 | **目標** | 以財務與銷售資料建立管理報表：損益表、預算達成、銷售分析、業務配額達成率 |
 | **資料** | 微軟官方範例資料倉儲 [AdventureWorksDW](https://github.com/microsoft/sql-server-samples/tree/master/samples/databases/adventure-works)（MIT 授權）：財務事實表 39,409 筆、網路與經銷銷售 121,253 筆、業務配額 163 筆 |
 | **方法** | Python 整理資料並與原始資料對帳；星型模型；在 Power BI 以 Power Query 換算匯率、合併事實表，以 DAX 計算父子科目樹、會計年度年增率、預算比較與配額達成率 |
-| **成果** | 4 頁 Power BI 報表（Power BI 專案 `.pbip`，可以直接用 Power BI Desktop 打開）：損益表、預算達成、銷售分析、業務配額。報表裡的 DAX 量值和另一份獨立計算的儀表板比對，加上圖表加總和列層級安全性的檢查，124 項全部一致 |
+| **成果** | 4 頁 Power BI 報表（Power BI 專案 `.pbip`，可以直接用 Power BI Desktop 打開）：損益表、預算達成、銷售分析、業務配額。報表裡的 DAX 量值和另一份獨立計算的儀表板比對，加上圖表加總和列層級安全性的檢查，128 項全部一致 |
 
 ![損益表](docs/screenshots/powerbi-pnl.png)
 
@@ -33,9 +33,10 @@
 - 經銷銷售的資料只到 2013 年 11 月。兩年都只比 1–11 月的話，經銷通路成長 31.5%，全部通路成長 56.3%。
 - 網路通路的銷售毛利率為 41.4%，經銷通路為 -1.5%。銷售毛利是銷售額減產品成本（TotalProductCost），計算口徑和損益表的毛利不同。
 
-### 業務配額（2013 年 Q1–Q3）
+### 業務配額（2013 配額年度）
 
-- 17 位業務員中，4 位達成配額；最低的達成率為 81.8%。
+- 整體達成率 83.8%，17 位業務員都沒有達成配額；最高 David Campbell 95.9%，最低 Rachel Valdez 78.3%。
+- 2011 Q1 到 2013 Q4 共 12 期，每一期的整體達成率都在 79.6%–89.1%：配額一直訂得比實際高。
 
 ![預算達成](docs/screenshots/powerbi-budget.png)
 
@@ -47,12 +48,12 @@
 
 打開方式：
 
-1. `uv run fetch_data.py`、`uv run pbi_export.py`，產生 `pbi/` 的 16 個 CSV。
+1. `uv run fetch_data.py`、`uv run pbi_export.py`，產生 `pbi/` 的 17 個 CSV。
 2. 用 Power BI Desktop 打開 `powerbi/AWFinanceSales.pbip`。
 3. 常用 → 轉換資料 → 編輯參數，把 `DataFolder` 改成自己電腦上 `pbi/` 資料夾的完整路徑（結尾加 `\`）。
 4. 按「重新整理」。第一次會問隱私等級，選「組織」（Organizational）。
 
-報表的設計照微軟官方範例報表 Corporate Spend：數字一律黑色、負數加括號；差異換算成對利潤的影響後，有利畫藍色、不利畫橘色（[ADR-0011](docs/adr/0011-variance-colors-blue-orange.md)）。預算達成頁用預算橋說明營業利益少在哪裡（[ADR-0012](docs/adr/0012-budget-bridge-stacked-column.md)）。
+報表的設計參考微軟官方範例報表 Corporate Spend 和 IBCS：數字一律黑色；差異照財務報表的慣例換算成對利潤的影響，正數有利、括號不利，長條藍色有利、橘色不利；本年、實際用深灰，彩色只留給差異（[ADR-0011](docs/adr/0011-variance-colors-blue-orange.md)）。預算達成頁用預算橋說明營業利益少在哪裡（[ADR-0012](docs/adr/0012-budget-bridge-stacked-column.md)）。
 
 | 銷售分析 | 業務配額 |
 |---|---|
@@ -84,7 +85,7 @@ scripts/check_powerbi.py：問開著的 Power BI Desktop ◄──┘，與儀�
 | `docs/powerbi.md` | Power BI 建置文件：Power Query、模型、DAX、頁面、RLS、發布 |
 | `powerbi/` | Power BI 專案（`.pbip`）：語意模型（TMDL）和 4 頁報表（PBIR）。資料快取不進 repo，打開後按「重新整理」 |
 | `scripts/build_pbip.py`、`scripts/pbip_pages.py` | 照 `docs/powerbi.md` 產生 `powerbi/`：模型、DAX、主題和 4 頁的版面 |
-| `scripts/check_powerbi.py` | 連到開著的 Power BI Desktop，用模型裡的 DAX 量值和儀表板數字比對，並檢查列層級安全性，共 124 項 |
+| `scripts/check_powerbi.py` | 連到開著的 Power BI Desktop，用模型裡的 DAX 量值和儀表板數字比對，並檢查列層級安全性，共 128 項 |
 | `tests/` | 對帳測試：筆數、金額合計、損益恆等式、預算範圍、維度鍵完整性 |
 
 ---
@@ -110,7 +111,7 @@ uv run pytest -q             # 對帳測試
 - **損益科目**：只取「本期淨利」底下的 48 個科目；資產負債表與統計科目（9,563 筆）不納入。每個科目的正負號，是沿著科目樹往上到本期淨利，把每一層的加減號相乘而得。
 - **預算比較**：預算只有 FY2011，範圍是美國五區與加拿大，且沒有編列營業外收支與所得稅。因此實際數只取這 6 個組織，並且只比到營業利益。
 - **銷售年度**：2010 年只有 12/29–31、2014 年只有 1 月，年度篩選只保留 2011–2013 年。經銷銷售最後一筆是 2013-11-29，2013 年沒有 12 月。
-- **配額達成率**：分子只計算有配額的那幾季的經銷銷售額。2013 年的配額只到 Q3，直接用全年銷售額會多算 Q4。原始資料沒有 2011 Q2 的配額。
+- **配額期間**：配額日期和經銷訂單日期也被整批位移過，配額落在季初的前幾天（例如 20110701、20110929）。用日曆季歸類的話，2011 Q3 會有兩筆配額。因此每一期從這筆配額日期起，到下一筆配額日期的前一天，共 12 期，每期剛好 3 批經銷訂單。配額達成率的分子只計算業務員有配額的那幾期的經銷銷售額。
 - **不在列層級四捨五入**：彙總檔保留完整精度，避免加總時累積誤差。
 
 ---
@@ -118,7 +119,7 @@ uv run pytest -q             # 對帳測試
 ## 驗證
 
 - `tests/`：財務事實表的損益與非損益筆數加總等於 39,409；美國組織換匯後的金額等於原始金額；銷售額合計等於兩張銷售事實表的原始合計；每個會計年度都符合「毛利 = 營收 − 成本」「營業利益 = 毛利 − 費用」「淨利 = 營業利益 + 營業外收支 − 所得稅」；所有事實表的日期鍵與產品鍵都對得到維度表。
-- Power BI：`powerbi/` 的專案在 Power BI Desktop 重新整理後，用模型裡實際的 DAX 量值和儀表板頁面的數字比對 116 項，再加上 2 項圖表的加總檢查（營業費用圖 6 列合計等於營業費用、預算橋的預算加差異等於實際），以及 3 個區域角色的列層級安全性 6 項，124 項全部一致（`scripts/check_powerbi.py`，2026-12-23）。
+- Power BI：`powerbi/` 的專案在 Power BI Desktop 重新整理後，用模型裡實際的 DAX 量值和儀表板頁面的數字比對 116 項，再加上 3 項加總檢查（營業費用圖 6 列合計等於營業費用、預算橋的預算加差異等於實際、各部門的預算差異合計等於營業費用差異），以及 3 個區域角色的列層級安全性 9 項，128 項全部一致（`scripts/check_powerbi.py`，2026-12-23）。
 - `check_pbi_model.py`：Power BI 文件中的量值邏輯（父子科目加總、會計年度去年、預算範圍、SAMEPERIODLASTYEAR、配額期間實際）以 pandas 重算 57 個數字，和儀表板顯示的數字一致。這一層只驗證公式邏輯；DAX 語法由上一條在 Power BI 裡驗證。
 - 儀表板：每個顯示的數字都標記了資料來源，並由測試工具與來源資料逐一比對；另在桌面寬度、窄螢幕和深色模式下截圖檢查版面。
 
@@ -134,13 +135,14 @@ uv run pytest -q             # 對帳測試
 - [ADR-0004](docs/adr/0004-pnl-accounts-and-direction.md)：損益只取本期淨利底下的科目，正負號用「對淨利方向」
 - [ADR-0005](docs/adr/0005-no-ownership-adjustment.md)：不依持股比例調整，每個組織都以全額計入
 - [ADR-0006](docs/adr/0006-budget-comparison-scope.md)：預算比較只在有預算的範圍裡比
-- [ADR-0007](docs/adr/0007-quota-actual-only-in-quota-quarters.md)：配額達成率的分子只算有配額的那幾季
+- [ADR-0007](docs/adr/0007-quota-actual-only-in-quota-quarters.md)：配額達成率的分子只算有配額的那幾季（已被 ADR-0014 取代）
 - [ADR-0008](docs/adr/0008-sales-years-2011-2013.md)：銷售頁的年度只保留 2011–2013
 - [ADR-0009](docs/adr/0009-python-prepares-powerbi-computes.md)：Python 只準備檔案，換算、模型和指標都在 Power BI 做
 - [ADR-0010](docs/adr/0010-verify-dax-logic-with-pandas.md)：用 pandas 照 DAX 公式重算，和儀表板的數字比對
 - [ADR-0011](docs/adr/0011-variance-colors-blue-orange.md)：差異用藍色（有利）、橘色（不利）的長條表示，數字一律黑色
 - [ADR-0012](docs/adr/0012-budget-bridge-stacked-column.md)：預算達成頁用預算橋說明營業利益差在哪裡
 - [ADR-0013](docs/adr/0013-opex-top5-and-other.md)：營業費用圖列前 5 大科目，其餘合併成「其他 5 項」
+- [ADR-0014](docs/adr/0014-quota-periods-by-date-order.md)：配額期間依配額日期的先後劃分，不用日曆季
 - [GLOSSARY.md](GLOSSARY.md)：專案裡的名詞，例如「毛利」和「銷售毛利」、財務和銷售的兩個「區域」
 - [LESSONS.md](LESSONS.md)：踩過的坑
 

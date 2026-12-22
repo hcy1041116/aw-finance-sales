@@ -28,5 +28,6 @@
 ## 後果
 
 - `pbi/` 的 16 個 CSV 是 UTF-8、逗號分隔、有表頭，Power Query 每張表用同一個讀法。
+- 2026-12-23 補充：同樣的理由，又加了第三張由程式產生的維度表「配額期間」（[ADR-0014](0014-quota-periods-by-date-order.md)），共用 `aw_export.quota_periods()`，`pbi/` 變成 17 個 CSV。
 - 指標口徑有三份實作：`aw_export.py`（儀表板）、`docs/powerbi.md` 的 DAX（Power BI）、`check_pbi_model.py`（pandas 照 DAX 重算）。改口徑時三份都要改，見 [ADR-0010](0010-verify-dax-logic-with-pandas.md)。
 - Power BI 的資料來源是本機 CSV，發布後要排程重新整理就需要閘道（`docs/powerbi.md` 第 7 節）。

@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "資料來源：微軟 AdventureWorksDW 範例資料倉儲（MIT 授權）　金額單位：美元",
+                    "value": "資料來源：微軟 AdventureWorksDW 範例資料倉儲（MIT 授權）　金額單位：美元　｜　法國、德國 FY2012、澳洲 FY2013 起才有財務資料，年增率包含新加入的組織",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10px",

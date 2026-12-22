@@ -5,12 +5,15 @@
   8px 網格、頁面邊界 24、間距 16；交叉分析篩選器放在標題列右側；KPI 要有比較基準；卡片用 cardVisual。
 - 微軟官方範例報表 Corporate Spend（2026 版 powerbi-desktop-samples）：頁面標題後面接一句用途、
   圖表有主標和副標、說明放在「?」說明鈕；數字一律黑色、負數加括號；差異用藍（有利）、橘（不利）的長條表示。
-- 顏色：本年 #257DE0；去年、預算這類對照用灰 #8A93A0（對白底 3:1 以上）；藍 #118DFF、橘 #E66C37 只表示有利、不利。
+- 顏色：本年、實際用深灰 #3A4250；去年、預算這類對照用灰 #8A93A0（對白底 3:1 以上）；藍 #118DFF、橘 #E66C37 只表示有利、不利。
 """
 import json
 
 INK, INK2, LINE, PAGE_BG = "#252423", "#605E5C", "#E6E8EB", "#F4F5F7"
-BLUE, GRAY = "#257DE0", "#8A93A0"
+BLUE, GRAY = "#257DE0", "#8A93A0"   # BLUE 只用在頁籤（介面元素），不用在資料上
+# 本年、實際用深灰，去年、預算這類對照用中灰：照 IBCS 的慣例，彩色只留給差異（藍有利、橘不利），
+# 否則藍色的長條會被讀成「有利」（2026-12-23 審查意見，ADR-0011）
+ACT = "#3A4250"
 # 差異的顏色照微軟官方 Corporate Spend 範例：藍＝有利（例如花費低於計畫）、橘＝不利，中間近白。
 # 藍橘色盲也分得清楚；數字本身一律黑色，顏色只畫在長條上
 FAV, UNFAV, MID = "#118DFF", "#E66C37", "#FAFAFA"
@@ -21,7 +24,7 @@ CONTENT = W - 2 * M              # 1232
 
 THEME = {
     "name": "AWFinance",
-    "dataColors": [BLUE, GRAY, "#F47230", "#00B894", "#F2A600", "#6A4CE2", "#EE7FAC", "#008A17"],
+    "dataColors": [ACT, GRAY, "#F47230", "#00B894", "#F2A600", "#6A4CE2", "#EE7FAC", "#008A17"],
     "foreground": INK, "foregroundNeutralSecondary": INK2, "background": "#FFFFFF",
     "backgroundLight": "#F3F4F6", "tableAccent": BLUE,
     "good": FAV, "bad": UNFAV, "neutral": INK2,
@@ -244,8 +247,9 @@ def slicer(name, x, y, w, entity, prop_, label, default=None, single=False, only
 
 
 def kpi(name, x, y, w, h, value, title, refs=(), filters=None, millions=True, info=None):
-    """KPI 卡片：指標名稱、大數字（金額顯示成 $39.96M），下面是參考標籤（例如「去年 $31,562,689」）。
-    不上紅綠色：照微軟官方 Corporate Spend 範例，卡片只放數字和比較基準。"""
+    """KPI 卡片：指標名稱、大數字（金額顯示成 $39.96M），下面是參考標籤（例如「預算 $22.11M　達成 90.4%」）。
+    refs：[(標籤, 量值)] 或 [(標籤, 量值, 顯示單位)]；金額的參考標籤用和大數字一樣的單位（百萬、小數 2 位）。
+    不上顏色：照微軟官方 Corporate Spend 範例，卡片只放數字和比較基準。"""
     import uuid
     units = {"displayUnits": D(1000000), "labelPrecision": {"expr": {"Literal": {"Value": "2L"}}}} if millions else {}
     qref = ref(value)[0]
@@ -261,20 +265,33 @@ def kpi(name, x, y, w, h, value, title, refs=(), filters=None, millions=True, in
         objects["referenceLabel"] = [
             {"properties": {"value": {"expr": m}, "backgroundShow": P(False)},
              "selector": {"data": [{"dataViewWildcard": {"matchingOption": 0}}], "metadata": qref, "id": i, "order": n}}
-            for n, ((_, m), i) in enumerate(zip(refs, ids))]
+            for n, ((_, m, *_u), i) in enumerate(zip(refs, ids))]
         # 屬性名稱照官方範例的主題：title*／value* 前綴（titleFontSize、valueFontColor…）
         objects["referenceLabelTitle"] = [
             {"properties": {"titleContentType": P("custom"), "titleText": P(label), "titleFontColor": color(INK2),
                             "titleFontSize": D(10)},
-             "selector": {"metadata": qref, "id": i}} for (label, _), i in zip(refs, ids)]
+             "selector": {"metadata": qref, "id": i}} for (label, *_r), i in zip(refs, ids)]
+        def ref_units(r):
+            u = r[2] if len(r) > 2 else 1
+            out = {"valueDisplayUnits": D(u)}
+            if u > 1:
+                out["valuePrecision"] = {"expr": {"Literal": {"Value": "2L" if u >= 1000000 else "1L"}}}
+            return out
         objects["referenceLabelValue"] = [
-            {"properties": {"valueDisplayUnits": D(1), "valueFontColor": color(INK), "valueFontSize": D(10)},
-             "selector": {"metadata": qref, "id": i}} for i in ids]
+            {"properties": {**ref_units(r), "valueFontColor": color(INK), "valueFontSize": D(10)},
+             "selector": {"metadata": qref, "id": i}} for r, i in zip(refs, ids)]
         objects["divider"] = [{"properties": {"show": P(False)}, "selector": {"id": "default"}}]
         # 屬性名稱和可用值查自 Power BI 的主題 schema（reportThemeSchema 2.160 的 visual-cardVisual）：
         # 自訂標題要 titleContentType=custom；sentence＝標題和數值排同一行；關掉參考標籤的灰底
         objects["referenceLabel"].append({"properties": {"backgroundShow": P(False)}})
-        objects["referenceLabelLayout"] = [{"properties": {"style": P("sentence"), "arrangement": P("rows")}}]
+        # 一個參考標籤放在大數字下面；兩個的話放在大數字右邊、上下排（卡片高度只放得下一行）。
+        # position 的寫法照官方範例；橫排（arrangement=columns）會把標題和數值拆成兩行，實測放不下
+        layout = {"style": P("sentence"), "arrangement": P("rows")}
+        if len(refs) > 1:
+            layout.update(position=P("right"), verticalAlignment=P("bottom"), horizontalAlignment=P("left"))
+            objects["referenceLabelLayout"] = [{"properties": layout, "selector": {"id": "default"}}]
+        else:
+            objects["referenceLabelLayout"] = [{"properties": layout}]
     vco = {"title": [{"properties": {"show": P(True), "text": P(title), "fontSize": D(11),
                                      "fontFamily": P(FONT), "fontColor": color(INK2)}}],
            "padding": [{"properties": {"top": D(12), "bottom": D(12), "left": D(16), "right": D(16)}}]}
@@ -341,11 +358,13 @@ def header(page, title, purpose):
             {"value": title + "　", "textStyle": {"fontFamily": FONT_SB, "fontSize": "24px", "color": INK}},
             {"value": purpose, "textStyle": {"fontFamily": FONT, "fontSize": "13px", "color": INK2}}],
             "horizontalTextAlignment": "left"}]}}]}})
-    return [textbox(f"{page}_brand", M, 16, 560, 24, [("AdventureWorks 財務與銷售儀表板", 13, True, INK2)]), nav, title_box]
+    return [textbox(f"{page}_brand", M, 16, 560, 24, [("AdventureWorks 財務與銷售報表", 13, True, INK2)]), nav, title_box]
 
 
-def footer(page):
-    return textbox(f"{page}_source", M, 692, CONTENT, 24, [(SOURCE, 10, False, INK2)])  # 太矮會出現捲軸
+def footer(page, note=""):
+    """頁尾：資料來源，加上這一頁最重要的資料說明（靜態截圖、PDF 也看得到，不只放在「?」說明鈕）。"""
+    text = SOURCE + ("　｜　" + note if note else "")
+    return textbox(f"{page}_source", M, 692, CONTENT, 24, [(text, 10, False, INK2)])  # 太矮會出現捲軸
 
 
 def slicer_x(i, n, w=184):
@@ -375,7 +394,8 @@ def cols(n, i, span=1):
     return round(M + i * (w + G)), round(w * span + G * (span - 1))
 
 
-IMPACT_INFO = ("「影響」欄的長條是差異對{target}的影響：藍色有利（收入增加或費用減少），橘色不利。"
+IMPACT_INFO = ("「差異」照財務報表的慣例換算成對{target}的影響：收入增加、費用減少是正數（有利），反過來加括號（不利）。"
+               "「影響」欄的長條畫同一個數字：藍色有利，橘色不利。"
                "長條長度依這一欄絕對值最大的數字等比例縮放；只畫最底層的明細科目，小計列不畫，否則小計會把明細壓扁。")
 GROWTH_INFO = "法國、德國從 FY2012 才有財務資料，澳洲從 FY2013。年增率包含新加入組織的金額。"
 
@@ -406,11 +426,11 @@ def pnl():
     xt, wt = grid(0, 7)
     xr, wr = grid(7, 5)
     cols_ = [named(col("報表列", "科目顯示"), "科目"), named(F("損益金額 去年"), "去年"), named(F("損益金額"), "本年"),
-             named(F("損益金額 差異"), "差異"), named(F("損益金額 差異率"), "差異率"),
+             named(F("損益差異 影響"), "差異"), named(F("損益差異率 影響"), "差異率"),
              named(F("損益影響 長條"), "影響"), named(F("占營收"), "占營收")]
     v.append(table("pnl_table", xt, ROW2, wt, FULL, cols_, "損益表", sort=(col("報表列", "科目顯示"), "Ascending"),
                    cell_colors=[(f, F("報表列 底色")) for f in cols_], bars=[F("損益影響 長條")],
-                   subtitle="所選會計年度與前一年", info=IMPACT_INFO.format(target="本期淨利")))
+                   subtitle="差異：正數對淨利有利，(括號) 不利", info=IMPACT_INFO.format(target="本期淨利")))
     TREND_H = 176   # 趨勢圖矮一點，營業費用圖才放得下 6 列
     v.append(visual("pnl_trend", "lineChart", xr, ROW2, wr, TREND_H,
                     {"Category": [named(col("財務期間", "期間"), "期間")],
@@ -420,9 +440,9 @@ def pnl():
     v.append(visual("pnl_opex", "clusteredBarChart", xr, ROW2 + TREND_H + G, wr, FULL - TREND_H - G,
                     {"Category": [named(col("報表列", "費用分組"), "科目")], "Y": [named(F("損益金額 合計"), "金額")]},
                     "營業費用", row_filter("pnl_opex_rows", OPEX_CHILDREN), sort=(col("報表列", "費用分組"), "Ascending"),
-                    subtitle="前 5 大科目",
+                    subtitle="本年，前 5 大科目和其他",
                     info="營業費用有 10 個科目，金額最大的 5 個（依全部年度合計）各列一行，其餘 5 個（租金、辦公用品、專業服務費、行銷費用、其他費用）合併成「其他 5 項」。"))
-    v.append(footer("pnl"))
+    v.append(footer("pnl", "法國、德國 FY2012、澳洲 FY2013 起才有財務資料，年增率包含新加入的組織"))
     return {"name": "pnl", "displayName": "損益表", "visuals": v,
             "filters": [in_filter("pnl_actual", "DimScenario", "情境", ["實際"])]}
 
@@ -432,18 +452,18 @@ def budget():
     for i, (key, t_) in enumerate([(50, "營業收入淨額"), (58, "營業費用"), (48, "營業利益")]):
         x, w = cols(3, i)
         v.append(kpi(f"bud_kpi{i}", x, ROW_KPI, w, KPI_H, named(F("實際（預算範圍）"), "實際"), f"{t_}（實際）",
-                     [("預算", F("預算"))], row_filter(f"bud_kpi{i}_row", [key]),
+                     [("預算", F("預算"), 1000000), ("達成", F("預算達成率"))], row_filter(f"bud_kpi{i}_row", [key]),
                      info="只有 FY2011、美國五區和加拿大編了預算，而且只編到營業利益；實際數取同樣的範圍。"))
     xt, wt = grid(0, 6)
     xa, wa = grid(6, 6)
     xb, wb = grid(6, 3)
     xc, wc = grid(9, 3)
     cols_ = [named(col("報表列", "科目顯示"), "科目"), named(F("實際（預算範圍）"), "實際"), named(F("預算"), "預算"),
-             named(F("預算差異"), "差異"), named(F("預算差異率"), "差異率"), named(F("預算影響 長條"), "影響")]
+             named(F("預算差異 影響"), "差異"), named(F("預算差異率 影響"), "差異率"), named(F("預算影響 長條"), "影響")]
     v.append(table("bud_table", xt, ROW2, wt, FULL, cols_, "預算差異表", sort=(col("報表列", "科目顯示"), "Ascending"),
                    filters=row_filter("bud_table_rows", UP_TO_OPERATING_PROFIT),
                    cell_colors=[(f, F("報表列 底色")) for f in cols_], bars=[F("預算影響 長條")],
-                   subtitle="實際減預算", info=IMPACT_INFO.format(target="營業利益")))
+                   subtitle="差異：正數對營業利益有利，(括號) 不利", info=IMPACT_INFO.format(target="營業利益")))
     # 預算橋：疊加直條圖。白色「基底」把差異的柱子墊到前一步的高度。差異的柱子很細，數字放不進去，
     # 所以差異的數字改用「自訂標籤值」顯示在白色基底的頂端（緊貼在差異柱子下方），格式和表格一樣：負數加括號
     series = [("橋 基底", "#FFFFFF", False), ("橋 預算或實際", GRAY, True), ("橋 有利", FAV, False), ("橋 不利", UNFAV, False)]
@@ -473,7 +493,7 @@ def budget():
     v.append(impact_bars("bud_dept", xc, ROW2 + BRIDGE_H + G, wc, FULL - BRIDGE_H - G, named(col("DimDepartmentGroup", "部門"), "部門"),
                          "營業費用差異", "依部門，對營業利益的影響", [58],
                          "長條是費用差異對營業利益的影響：費用超支會讓營業利益變少，所以往左、橘色。標籤單位是千元。"))
-    v.append(footer("budget"))
+    v.append(footer("budget", "預算只有 FY2011、美國五區和加拿大，只編到營業利益"))
     return {"name": "budget", "displayName": "預算達成", "visuals": v,
             "filters": [in_filter("bud_fy", "財務期間", "會計年度", ["FY2011"])]}
 
@@ -488,13 +508,14 @@ def sales():
     for i, (m, money, growth) in enumerate([("銷售額", True, "銷售額 年增率"), ("銷售毛利率", False, None),
                                             ("銷售數量", False, None)]):
         x, w = cols(3, i)
-        refs = [("年增率", S(growth))] if growth else [("去年", S(f"{m} 去年"))]
+        refs = ([("年增率", S(growth))] if growth else
+                [("去年", S(f"{m} 去年"), 1000)] if m == "銷售數量" else [("去年", S(f"{m} 去年"))])
         v.append(kpi(f"s_kpi{i}", x, ROW_KPI, w, KPI_H, S(m), m, refs, millions=money, info=reseller_note))
     x0, w0 = grid(0, 6)
     v.append(visual("s_trend", "lineChart", x0, ROW2, w0, HALF,
                     {"Category": [named(col("DimDate", "MonthNumberOfYear"), "月")],
                      "Y": [named(S("銷售額"), "本年"), named(S("銷售額 去年"), "去年")]}, "銷售額",
-                    subtitle="依月份，本年與去年", info=reseller_note))
+                    subtitle="依月份，本年與去年（經銷資料到 2013-11）", info=reseller_note))
     for i, (e_, p_, sub) in enumerate([("DimProduct", "產品類別", "依產品類別"), ("DimSalesTerritory", "區域", "依區域")]):
         x, w = grid(6 + 3 * i, 3)
         v.append(visual(f"s_bar{i}", "clusteredBarChart", x, ROW2, w, HALF,
@@ -510,7 +531,7 @@ def sales():
                     named(S("銷售毛利率"), "銷售毛利率"), named(S("銷售額 年增率"), "年增率")],
                    "銷售額", sort=(S("銷售額"), "Descending"), subtitle="依子類別",
                    info="只列所選年度有銷售的子類別。Wheels、Forks 等 7 個子類別 2012 年 11 月之後停賣，2013 年不會出現。"))
-    v.append(footer("sales"))
+    v.append(footer("sales", "經銷資料到 2013-11；銷售和財務是範例資料庫裡各自獨立的資料，金額不能互相對帳"))
     return {"name": "sales", "displayName": "銷售分析", "visuals": v}
 
 
@@ -520,8 +541,8 @@ def quota():
     rule = ("配額達成率＝有配額那幾期的經銷銷售額 ÷ 配額。每一期從這筆配額的日期起，到下一筆配額日期的前一天，"
             "不用日曆季：資料的日期整批往前位移了幾天，用日曆季的話 2011 Q3 會有兩筆配額。")
     for i, (m, title, ref_, money) in enumerate([
-            ("配額達成率", "整體配額達成率", ("配額", Q("配額")), False),
-            ("配額期間實際", "有配額那幾期的經銷銷售額", ("差額", Q("配額差額")), True),
+            ("配額達成率", "整體配額達成率", ("配額", Q("配額"), 1000000), False),
+            ("配額期間實際", "有配額那幾期的經銷銷售額", ("差額", Q("配額差額"), 1000000), True),
             ("達成人數", "達成配額的業務員", ("業務員", Q("業務員數")), False)]):
         x, w = cols(3, i)
         v.append(kpi(f"q_kpi{i}", x, ROW_KPI, w, KPI_H, Q(m), title, [ref_], millions=money, info=rule))
@@ -539,7 +560,7 @@ def quota():
                    "配額達成率", sort=(Q("配額達成率"), "Descending"), bars=[Q("配額差額")],
                    subtitle="依業務員，所選年度",
                    info="「差額」欄的長條是實際減配額：藍色超過配額，橘色未達；長度依這一欄絕對值最大的數字等比例縮放。" + rule))
-    v.append(footer("quota"))
+    v.append(footer("quota", "配額期間：從一筆配額日期起，到下一筆配額日期的前一天"))
     return {"name": "quota", "displayName": "業務配額", "visuals": v, "interactions": [("q_year", "q_combo")]}
 
 

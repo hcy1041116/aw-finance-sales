@@ -1,9 +1,9 @@
-"""產生 Power BI 專案（.pbip）的初版到 powerbi/：語意模型用 TMDL，報表用 PBIR。
+"""產生 Power BI 專案（.pbip）到 powerbi/：語意模型用 TMDL，報表用 PBIR（頁面和主題在 pbip_pages.py）。
 
-一次性的起手式：內容照 docs/powerbi.md（Power Query、模型、DAX、RLS、頁面）。產生之後以 Power BI Desktop
-存出來的檔案為準，不要再重跑這支程式蓋掉手動的修改（要重跑先加 --force）。
+powerbi/ 的內容都由這支程式產生，要改報表就改程式再重跑（`--force` 會整個覆蓋 powerbi/）。
+在 Power BI Desktop 裡手動改的話，要把改動搬回程式，否則下次重跑會被蓋掉。
 
-和 docs/powerbi.md 不一樣的地方（實測後要改回文件）：
+實測時踩到、已經寫回 docs/powerbi.md 的地方：
 - 每張表在 Power Query 裡明確寫型態，不用「偵測資料類型」
 - FactFinance 拆成 FactFinanceRaw（只讀檔）和 FactFinance（只合併），避免舊版的 Formula.Firewall
 - DimProductRaw 是讀 DimProduct.csv 的查詢（文件漏寫）
@@ -215,8 +215,12 @@ RETURN CALCULATE ( [損益金額], DimScenario[情境] = "實際", KEEPFILTERS (
            MONEY, "實際只取有編預算的組織（美國五區和加拿大），兩邊才能比較"),
           ("預算差異", "IF ( ISBLANK ( [預算] ), BLANK (), [實際（預算範圍）] - [預算] )", MONEY,
            "沒有編預算的科目（營業外收支、所得稅）是空白，不是實際數"),
-          ("預算差異率", "DIVIDE ( [預算差異], ABS ( [預算] ) )", PCT_SIGNED, "")]
-    m += [("損益差異 影響", "[損益金額 差異] * SELECTEDVALUE ( 報表列[對淨利方向] )", MONEY,
+          ("預算差異率", "DIVIDE ( [預算差異], ABS ( [預算] ) )", PCT_SIGNED, ""),
+          ("預算達成率", "DIVIDE ( [實際（預算範圍）], [預算] )", PCT, "實際除以預算；費用的達成率超過 100% 是超支")]
+    m += [("損益差異率 影響", "DIVIDE ( [損益差異 影響], ABS ( [損益金額 去年] ) )", PCT_SIGNED,
+           "差異率照財務報表的慣例：正數有利、負數不利"),
+          ("預算差異率 影響", "DIVIDE ( [預算差異 影響], ABS ( [預算] ) )", PCT_SIGNED, "差異率照財務報表的慣例：正數有利、負數不利"),
+          ("損益差異 影響", "[損益金額 差異] * SELECTEDVALUE ( 報表列[對淨利方向] )", MONEY,
            "差異換算成對淨利的影響：正數有利、負數不利（費用增加是負數）。表格裡的藍、橘長條畫的是這個"),
           ("預算差異 影響", "[預算差異] * SELECTEDVALUE ( 報表列[對淨利方向] )", MONEY, ""),
           ("損益影響 長條", "IF ( SELECTEDVALUE ( 報表列[末層] ), [損益差異 影響] )", MONEY,
@@ -499,7 +503,7 @@ def main():
     args = ap.parse_args()
     if OUT.exists():
         if not args.force:
-            raise SystemExit("powerbi/ 已經存在。這是一次性的起手式；確定要覆蓋 Power BI 裡的修改就加 --force")
+            raise SystemExit("powerbi/ 已經存在。確定要用程式的版本覆蓋（Power BI 裡手動改的會不見）就加 --force")
         shutil.rmtree(OUT)
     from pbip_pages import THEME, pages  # 報表頁面和主題定義放在另一個檔案
     build_model()

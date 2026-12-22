@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/2.0.0/schema.json",
   "themeCollection": {
     "customTheme": {
-      "name": "AWFinance-205044d6.json",
+      "name": "AWFinance-e4ad2823.json",
       "reportVersionAtImport": "5.55",
       "type": "RegisteredResources"
     }
@@ -28,8 +28,8 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "AWFinance-205044d6.json",
-          "path": "AWFinance-205044d6.json",
+          "name": "AWFinance-e4ad2823.json",
+          "path": "AWFinance-e4ad2823.json",
           "type": "CustomTheme"
         }
       ]

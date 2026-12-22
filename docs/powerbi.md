@@ -4,40 +4,41 @@
 
 分工：Python（`pbi_export.py`）只把官方 CSV 補上表頭、加上中文標籤，並產生兩張需要程式邏輯的維度表。匯率換算、合併事實表、星型模型和所有指標都放在 Power BI 裡做。
 
-> 實測（2026-12-22 首次、2026-12-23 改版後重測，Power BI Desktop 2.161，Microsoft Store 版）：照這份文件的 Power Query、模型、DAX 和頁面，產生 Power BI 專案 `powerbi/AWFinanceSales.pbip`（`scripts/build_pbip.py`），在 Desktop 開啟、重新整理後，用模型裡實際的 DAX 量值和儀表板頁面的數字比對 116 項，再加上 2 項圖表的加總檢查、6 項列層級安全性（RLS）檢查，124 項全部一致（`uv run scripts/check_powerbi.py`）。實測發現 DAX 的中文表名要加單引號（`'財務期間'[年度序]`），本文件已改正。4 頁的截圖在 `docs/screenshots/powerbi-*.png`。
+> 實測（2026-12-22 首次、2026-12-23 改版後重測，Power BI Desktop 2.161，Microsoft Store 版）：照這份文件的 Power Query、模型、DAX 和頁面，產生 Power BI 專案 `powerbi/AWFinanceSales.pbip`（`scripts/build_pbip.py`），在 Desktop 開啟、重新整理後，用模型裡實際的 DAX 量值和儀表板頁面的數字比對 116 項，再加上 2 項圖表的加總檢查、9 項列層級安全性（RLS）檢查，128 項全部一致（`uv run scripts/check_powerbi.py`）。實測發現 DAX 的中文表名要加單引號（`'財務期間'[年度序]`），本文件已改正。4 頁的截圖在 `docs/screenshots/powerbi-*.png`。
 >
 > 標記說明：【未實測】表示還沒在 Power BI Desktop 實際操作過，【未查證】表示還沒對照官方文件。
 
 ## 1. 資料
 
-執行 `uv run pbi_export.py`，產生 `pbi/` 資料夾，共 16 個 CSV（UTF-8、逗號分隔、含表頭）：
+執行 `uv run pbi_export.py`，產生 `pbi/` 資料夾，共 17 個 CSV（UTF-8、逗號分隔、含表頭）：
 
 | 類型 | 檔案 | 列數 | 說明 |
 |---|---|---|---|
 | 事實 | FactFinance | 39,409 | 財務事實表，原幣金額，含實際與預算兩種情境 |
 | 事實 | FactInternetSales／FactResellerSales | 60,398／60,855 | 網路與經銷銷售明細，在 Power Query 合併成 FactSales |
-| 事實 | FactSalesQuota | 163 | 業務員每季配額 |
+| 事實 | FactSalesQuota | 163 | 業務員每季配額（官方的 CalendarYear、CalendarQuarter 不輸出，見下面的配額期間） |
 | 只在 Power Query 用 | FactCurrencyRate | 14,264 | 每日匯率，換算美元用，不載入模型 |
 | 維度 | DimOrganization、DimDepartmentGroup、DimScenario | 14／7／3 | 組織（含幣別、區域、國家）、部門、情境 |
 | 維度 | 損益科目 | 48 | 本期淨利底下的科目樹，含對淨利方向、報表順序、縮排、小計 |
 | 維度 | 財務期間 | 39 | 財務日期 → 會計年度、期間 |
+| 維度 | 配額期間 | 1,096 | 每一天 → 所屬的配額期間（2011 Q1–2013 Q4） |
 | 維度 | DimDate | 3,652 | 2005–2014 每天一列 |
 | 維度 | DimProduct、DimProductSubcategory、DimProductCategory | 606／37／4 | 在 Power Query 攤平成一張 DimProduct |
 | 維度 | DimSalesTerritory、DimEmployee | 11／296 | 銷售區域、員工 |
 
-兩張由 Python 產生的維度表：
+三張由 Python 產生的維度表：
 
 - **財務期間**：這個版本的資料日期被整批位移過，財務事實表的日期不在月底，例如 2010-12-29、2011-01-29。程式依日期先後把每個月編成期間 P01–P12，每 12 期為一個會計年度（FY2011–FY2013）。每年最後幾筆數量很少的結帳調整，併入當年度的 P12。
+- **配額期間**：配額日期也被位移過，落在季初的前幾天（20101229、20110331、20110701、20110929……）。用日曆季歸類的話，20110701 和 20110929 都算 2011 Q3，配額會算兩次。所以每一期從這筆配額日期起，到下一筆配額日期的前一天，名稱取起日往後 7 天所在的季，共 12 期（ADR-0014）。
 - **損益科目**：DimAccount 是父子結構，每個科目有自己的加減號。程式把每個科目一路往上到本期淨利的加減號相乘，得到「對淨利方向」：收入類是 +1，成本費用類是 -1。報表順序讓小計（毛利、營業利益、本期淨利）排在明細的後面。
 
 ## 2. Power Query
 
-實測時和下面寫法不一樣的地方（`powerbi/` 的專案檔用的是這些做法）：
+下面的程式碼就是 `powerbi/` 專案裡實際用的版本。幾個要注意的地方（都是實測時踩到的）：
 
 - **每張表明確指定型態**：在查詢裡用 `Table.TransformColumnTypes` 寫出每一欄的型態，不用「偵測資料類型」。合併的兩邊型態不同時（一邊整數、一邊文字），Power Query 不會報錯，只會一列都對不到。
 - **FactFinance 拆成兩個查詢**：`FactFinanceRaw` 只讀檔，`FactFinance` 只做合併。舊版 Power BI Desktop 不允許同一個查詢既讀資料來源、又參照其他查詢（`Formula.Firewall` 錯誤）；2026 年 7 月版之後預設放寬，但拆開在每個版本都能跑。
-- **`DimProductRaw`** 是讀 `DimProduct.csv` 的查詢，不載入模型；攤平後的查詢才叫 DimProduct。
-- **FactSales 合併後再指定 EmployeeKey 為整數**：只有經銷有這一欄。
+- **只在 Power Query 用、不載入模型的查詢**：FactFinanceRaw、FactCurrencyRate、FactInternetSales、FactResellerSales、DimProductRaw（讀 `DimProduct.csv`）、DimProductSubcategory、DimProductCategory。右鍵 → 取消勾選「啟用載入」。
 - **第一次重新整理會問隱私等級**：資料夾選「組織」（Organizational）。這個設定存在自己電腦的 Power BI 裡，不在專案檔裡，每台電腦第一次都要設。
 - 關掉「自動日期/時間」（檔案 → 選項 → 目前的檔案 → 資料載入）：已經有 DimDate，不需要 Power BI 替每個日期欄位產生隱藏的日期表。
 
@@ -47,24 +48,28 @@
 let
     Source = Csv.Document(File.Contents(DataFolder & "DimOrganization.csv"),
                           [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
-    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true])
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+    Typed = Table.TransformColumnTypes(Promoted, {
+        {"OrganizationKey", Int64.Type},
+        {"OrganizationName", type text},
+        {"CurrencyKey", Int64.Type},
+        {"幣別", type text},
+        {"區域", type text},
+        {"國家", type text},
+        {"組織", type text}})
 in
-    Promoted
+    Typed
 ```
 
-讀完後到「轉換 → 偵測資料類型」設定型態，或手動指定：鍵值用整數，Amount、SalesAmount 這類金額用小數，DimDate[Date] 用日期。
+型態的規則：`Key`、`鍵` 結尾和年、季、序號這類欄位用整數（`Int64.Type`），Amount、Rate、Cost、Quota 這類金額用小數（`type number`），DimDate[Date] 用日期，其他用文字。每一張表都照這個模式寫，只有欄位清單不同。
 
 ### FactFinance：只留損益科目，換算成美元
 
+先建 `FactFinanceRaw`：照上面的模式讀 `FactFinance.csv`、指定型態，不載入模型。再建 `FactFinance` 只做合併：
+
 ```powerquery
 let
-    Source = Csv.Document(File.Contents(DataFolder & "FactFinance.csv"),
-                          [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
-    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-    Typed = Table.TransformColumnTypes(Promoted, {
-        {"FinanceKey", Int64.Type}, {"DateKey", Int64.Type}, {"OrganizationKey", Int64.Type},
-        {"DepartmentGroupKey", Int64.Type}, {"ScenarioKey", Int64.Type}, {"AccountKey", Int64.Type},
-        {"Amount", type number}}),
+    Typed = FactFinanceRaw,
     // 只留損益科目（資產負債表、統計科目不納入）
     PnlOnly = Table.NestedJoin(Typed, {"AccountKey"}, 損益科目, {"科目鍵"}, "acc", JoinKind.Inner),
     DropAcc = Table.RemoveColumns(PnlOnly, {"acc"}),
@@ -83,7 +88,6 @@ in
 
 - 驗收：新增一個暫時步驟 `Table.SelectRows(Result, each [匯率] = null)`，結果應為 0 列（外幣列都找得到匯率）。確認後刪除這個步驟。
 - FactCurrencyRate 和 DimOrganization 讀取時要把 CurrencyKey、DateKey 設成整數，合併的兩邊型態才會一致。
-- FactCurrencyRate：右鍵 → 取消勾選「啟用載入」。它只在這裡用，不必進入模型。
 - 持股比例沒有套用，每個組織都以 100% 計入，和儀表板一致。
 
 ### FactSales：合併網路與經銷
@@ -92,12 +96,14 @@ in
 let
     Internet = Table.AddColumn(FactInternetSales, "通路", each "網路", type text),
     Reseller = Table.AddColumn(FactResellerSales, "通路", each "經銷", type text),
-    Combined = Table.Combine({Internet, Reseller})
+    Combined = Table.Combine({Internet, Reseller}),
+    // 只有經銷有 EmployeeKey，合併後重新指定型態，才能和 DimEmployee 建關聯
+    Typed = Table.TransformColumnTypes(Combined, {{"EmployeeKey", Int64.Type}})
 in
-    Combined
+    Typed
 ```
 
-網路銷售沒有 EmployeeKey，合併後該欄是空值，屬於正常情況。FactInternetSales 和 FactResellerSales 兩張原始查詢都取消勾選「啟用載入」。
+網路銷售沒有 EmployeeKey，合併後該欄是空值，屬於正常情況。
 
 ### DimProduct：雪花攤平成星型
 
@@ -112,7 +118,7 @@ in
     Renamed
 ```
 
-子類別和類別兩張查詢都取消勾選「啟用載入」。沒有子類別的產品（零件）類別會是空值，但銷售事實表裡不會出現這些產品：`pbi_export.py` 的檢核「對不到產品類別的筆數」為 0。
+沒有子類別的產品（零件）類別會是空值，但銷售事實表裡不會出現這些產品：`pbi_export.py` 的檢核「對不到產品類別的筆數」為 0。
 
 ## 3. 模型
 
@@ -127,13 +133,14 @@ in
 | FactSales[ProductKey] | DimProduct[ProductKey] | |
 | FactSales[SalesTerritoryKey] | DimSalesTerritory[SalesTerritoryKey] | |
 | FactSales[EmployeeKey] | DimEmployee[EmployeeKey] | 網路銷售為空值 |
-| FactSalesQuota[DateKey] | DimDate[DateKey] | 配額日期都在季內，對應的年和季與 CalendarYear、CalendarQuarter 一致（已檢查 163 列） |
+| FactSales[OrderDateKey] | 配額期間[DateKey] | 業務配額頁用：經銷銷售依配額期間歸類 |
+| FactSalesQuota[DateKey] | 配額期間[DateKey] | 配額不接 DimDate：日曆季會把 2011 Q3 的配額算兩次（ADR-0014） |
 | FactSalesQuota[EmployeeKey] | DimEmployee[EmployeeKey] | |
 
-- 所有關聯都是多對一、單向篩選。DimDate 和 DimEmployee 是 FactSales 和 FactSalesQuota 共用的維度，兩張事實表可以在同一張圖裡依員工和季比較。
+- 所有關聯都是多對一、單向篩選。配額期間和 DimEmployee 是 FactSales 和 FactSalesQuota 共用的維度，兩張事實表可以在同一張圖裡依業務員和配額期間比較。
 - DimDate：資料表工具 → 標示為日期資料表，日期欄選 DimDate[Date]。DimDate 涵蓋 2005–2014 每一天，沒有缺日。
 - 隱藏所有鍵值欄位，報表只顯示中文標籤欄位。
-- 依其他資料行排序：財務期間[會計年度] 依 財務期間[年度序]；財務期間[期間] 依 財務期間[期間序]。
+- 依其他資料行排序：財務期間[會計年度] 依 財務期間[年度序]；財務期間[期間] 依 財務期間[期間序]；配額期間[季別] 依 配額期間[期間序]。
 - 損益科目新增計算資料行：
 
 ```DAX
@@ -169,9 +176,6 @@ in
 - 其他計算資料行：
 
 ```DAX
--- DimDate：業務配額的組合圖一季一個標籤（2013 Q1），年季 依 年季序 排序，年季序 隱藏
-年季 = DimDate[CalendarYear] & " Q" & DimDate[CalendarQuarter]
-年季序 = DimDate[CalendarYear] * 10 + DimDate[CalendarQuarter]
 -- DimOrganization：圖表上的組織名稱去掉「美國」兩字（美國西南區 → 西南區），比較短
 組織簡稱 = SUBSTITUTE ( DimOrganization[組織], "美國", "" )
 -- DimEmployee：職稱翻成中文
@@ -212,7 +216,7 @@ RETURN
 VAR y = MAX ( '財務期間'[年度序] )
 RETURN CALCULATE ( [營業收入淨額], REMOVEFILTERS ( '財務期間'[會計年度] ), '財務期間'[年度序] = y - 1 )
 營業收入淨額 年增率 = DIVIDE ( [營業收入淨額] - [營業收入淨額 去年], [營業收入淨額 去年] )
--- 營業費用、營業利益、本期淨利、損益金額的去年和年增率照同樣寫法，例如：
+-- 營業費用、營業利益、本期淨利的去年和年增率，毛利率、營業利益率、損益金額的去年，都照同樣寫法，例如：
 損益金額 去年 =
 VAR y = MAX ( '財務期間'[年度序] )
 RETURN CALCULATE ( [損益金額], REMOVEFILTERS ( '財務期間'[會計年度] ), '財務期間'[年度序] = y - 1 )
@@ -222,6 +226,8 @@ RETURN CALCULATE ( [損益金額], REMOVEFILTERS ( '財務期間'[會計年度] 
 
 -- 差異換算成對淨利的影響：正數有利、負數不利（費用增加是負數），表格裡藍、橘長條畫的是這個（ADR-0011）
 損益差異 影響 = [損益金額 差異] * SELECTEDVALUE ( '報表列'[對淨利方向] )
+-- 表格的「差異率」也照財務報表的慣例：正數有利、負數不利
+損益差異率 影響 = DIVIDE ( [損益差異 影響], ABS ( [損益金額 去年] ) )
 -- 長條只畫最底層的明細科目，小計列不畫，否則小計會把明細壓扁
 損益影響 長條 = IF ( SELECTEDVALUE ( '報表列'[末層] ), [損益差異 影響] )
 -- 主要科目（沒有縮排的列）上淺灰底，用在表格的「依欄位值設定背景色彩」
@@ -238,13 +244,18 @@ RETURN CALCULATE ( [損益金額], REMOVEFILTERS ( '財務期間'[會計年度] 
 
 -- 實際只取有編預算的組織（美國五區和加拿大），兩邊才能比較
 實際（預算範圍） =
-VAR orgs = CALCULATETABLE ( VALUES ( FactFinance[OrganizationKey] ), DimScenario[情境] = "預算" )
+-- 範圍的粒度是組織：找組織時移除部門的篩選，否則各部門的差異加起來不等於營業費用的差異（ADR-0006）
+VAR orgs = CALCULATETABLE ( VALUES ( FactFinance[OrganizationKey] ), DimScenario[情境] = "預算",
+    REMOVEFILTERS ( DimDepartmentGroup ) )
 RETURN CALCULATE ( [損益金額], DimScenario[情境] = "實際", KEEPFILTERS ( TREATAS ( orgs, DimOrganization[OrganizationKey] ) ) )
 
 -- 沒有編預算的科目（營業外收支、所得稅）是空白，不是實際數
 預算差異 = IF ( ISBLANK ( [預算] ), BLANK (), [實際（預算範圍）] - [預算] )
 預算差異率 = DIVIDE ( [預算差異], ABS ( [預算] ) )
 預算差異 影響 = [預算差異] * SELECTEDVALUE ( '報表列'[對淨利方向] )
+預算差異率 影響 = DIVIDE ( [預算差異 影響], ABS ( [預算] ) )
+-- KPI 卡片的參考標籤：實際除以預算，費用超過 100% 是超支
+預算達成率 = DIVIDE ( [實際（預算範圍）], [預算] )
 預算影響 長條 = IF ( SELECTEDVALUE ( '報表列'[末層] ), [預算差異 影響] )
 
 -- 預算橋（ADR-0012）。中間三步：營收、銷貨成本、營業費用的差異對營業利益的影響
@@ -300,20 +311,22 @@ RETURN SWITCH ( s, 1, CALCULATE ( [預算], '報表列'[科目鍵] = 48 ), 5, CA
 配額 = SUM ( FactSalesQuota[SalesAmountQuota] )
 經銷銷售額 = CALCULATE ( [銷售額], FactSales[通路] = "經銷" )
 
--- 只算有配額的那幾季：2013 年的配額只到 Q3，直接用年度的經銷銷售額會多算 Q4
+-- 每位業務員只算有配額的那幾期的經銷銷售額（業務員是陸續加入的）
 配額期間實際 =
 SUMX (
-    SUMMARIZE ( FactSalesQuota, DimEmployee[EmployeeKey], DimDate[CalendarYear], DimDate[CalendarQuarter] ),
+    SUMMARIZE ( FactSalesQuota, DimEmployee[EmployeeKey], '配額期間'[期間序] ),
     CALCULATE ( [經銷銷售額] )
 )
 配額達成率 = DIVIDE ( [配額期間實際], [配額] )
 -- 實際減配額：正數超過配額（藍），負數未達（橘）
 配額差額 = [配額期間實際] - [配額]
 業務員數 = COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), NOT ISBLANK ( [配額] ) ) )
-達成人數 = COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), [配額達成率] >= 1 ) )
+-- 沒有人達成時要顯示 0，不是空白
+達成人數 = IF ( NOT ISBLANK ( [配額] ),
+    COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), [配額達成率] >= 1 ) ) + 0 )
 ```
 
-SUMMARIZE 要用 DimEmployee 和 DimDate 的欄位分組，不能用 FactSalesQuota[EmployeeKey]：篩選只會從維度傳到事實表，篩 FactSalesQuota 自己的欄位傳不到 FactSales。
+SUMMARIZE 要用 DimEmployee 和配額期間的欄位分組，不能用 FactSalesQuota 自己的欄位：篩選只會從維度傳到事實表，篩 FactSalesQuota 自己的欄位傳不到 FactSales。
 
 ## 5. 頁面與視覺效果
 
@@ -323,11 +336,12 @@ SUMMARIZE 要用 DimEmployee 和 DimDate 的欄位分組，不能用 FactSalesQu
 
 - **8px 網格**：頁面邊界 24、元件間距 16。每頁由上到下是：頁首（品牌名稱、頁籤）→ 標題列（頁面標題＋一句用途，右邊是交叉分析篩選器）→ KPI 卡片列（y 120，高 112）→ 圖表區（y 248 到 680）→ 頁尾（資料來源、金額單位）。
 - **頁籤**：頁面導覽器（Page navigator），選到的頁面藍底白字。
-- **自訂主題**：白色圓角卡片放在淺灰頁面上；本年藍 `#257DE0`，去年、預算這類對照用灰 `#8A93A0`。
-- **KPI 卡片**用新版卡片（cardVisual）：指標名稱、大數字（$39.96M），下面一行參考標籤（「年增率 +26.6%」或「預算 $22,105,059」）。卡片不上顏色。
+- **自訂主題**：白色圓角卡片放在淺灰頁面上；本年、實際用深灰 `#3A4250`，去年、預算這類對照用中灰 `#8A93A0`。彩色只留給差異（藍有利、橘不利）；藍色 `#257DE0` 只用在頁籤。
+- **KPI 卡片**用新版卡片（cardVisual）：指標名稱、大數字（$39.96M），下面一行參考標籤（「年增率 +26.6%」）。金額的參考標籤用和大數字一樣的單位（百萬）。有兩個參考標籤時放在大數字右邊（「預算 $22.11M／達成 90.4%」）。卡片不上顏色。
 - **圖表都有主標和副標**，例如「營業費用／前 5 大科目」。口徑、顏色的意思放在圖表右上角的「?」說明鈕（視覺效果標頭的工具提示）。
-- **差異的顏色**（ADR-0011）：數字一律黑色，負數加括號；差異換算成對利潤的影響後，有利畫藍色 `#118DFF`、不利畫橘色 `#E66C37`。表格用資料橫條（只顯示長條，不顯示數字），長條圖用雙色漸層（負數橘、零近白、正數藍）。
+- **差異**（ADR-0011）：照財務報表的慣例，表格的「差異」「差異率」是對利潤的影響：正數有利，括號（負數）不利，副標寫明。數字一律黑色；有利畫藍色 `#118DFF`、不利畫橘色 `#E66C37`。表格用資料橫條（只顯示長條，不顯示數字），長條圖用雙色漸層（負數橘、零近白、正數藍）。
 - **篩選窗格預設收合**：頁面上的交叉分析篩選器才是主要的篩選方式。
+- **頁尾**：資料來源，加上這一頁最重要的資料說明（例如「經銷資料到 2013-11」）。說明鈕只有在 Power BI 裡看得到，靜態截圖和 PDF 看不到，所以會影響解讀的說明要放在頁面上。
 - 長條圖每個類別至少要 20px，類別太多會出現捲軸。這是版面決定圖表內容的原因之一（見損益表頁的營業費用圖）。
 
 ### 第 1 頁：損益表
@@ -338,9 +352,9 @@ SUMMARIZE 要用 DimEmployee 和 DimDate 的欄位分組，不能用 FactSalesQu
 |---|---|---|
 | 標題列右側 | 下拉式交叉分析篩選器 × 3 | 財務期間[會計年度]（單選，預設 FY2013）、DimOrganization[區域]、DimOrganization[國家] |
 | KPI 列 | 卡片 × 6 | 營業收入淨額、毛利率、營業費用、營業利益、營業利益率、本期淨利。金額的參考標籤放年增率，比率的放去年值 |
-| 左（7 欄寬） | 資料表 | 報表列[科目顯示]、損益金額 去年、損益金額、損益金額 差異、損益金額 差異率、損益影響 長條（欄名「影響」，資料橫條）、占營收。依科目顯示排序；每一欄的背景色彩依 `報表列 底色` |
+| 左（7 欄寬） | 資料表 | 報表列[科目顯示]、損益金額 去年、損益金額、損益差異 影響（欄名「差異」）、損益差異率 影響（欄名「差異率」）、損益影響 長條（欄名「影響」，資料橫條）、占營收。依科目顯示排序；每一欄的背景色彩依 `報表列 底色` |
 | 右上 | 折線圖 | X：財務期間[期間]；Y：營業收入淨額（本年）、營業收入淨額 去年 |
-| 右下 | 橫條圖 | Y：報表列[費用分組]；X：損益金額 合計。視覺效果層級篩選：報表列[科目鍵] 是營業費用底下的 10 個科目。依費用分組排序（ADR-0013） |
+| 右下 | 橫條圖 | Y：報表列[費用分組]；X：損益金額 合計（本年）。視覺效果層級篩選：報表列[科目鍵] 是營業費用底下的 10 個科目。依費用分組排序（ADR-0013） |
 
 ### 第 2 頁：預算達成
 
@@ -348,8 +362,8 @@ SUMMARIZE 要用 DimEmployee 和 DimDate 的欄位分組，不能用 FactSalesQu
 
 | 位置 | 視覺效果 | 欄位與設定 |
 |---|---|---|
-| KPI 列 | 卡片 × 3 | 實際（預算範圍），參考標籤是預算；各自用視覺效果層級篩選固定報表列[科目鍵] = 50 營業收入淨額、58 營業費用、48 營業利益 |
-| 左（6 欄寬） | 資料表 | 報表列[科目顯示]、實際（預算範圍）、預算、預算差異、預算差異率、預算影響 長條（欄名「影響」）。報表列篩選到營業利益以上的科目 |
+| KPI 列 | 卡片 × 3 | 實際（預算範圍），參考標籤是預算和預算達成率；各自用視覺效果層級篩選固定報表列[科目鍵] = 50 營業收入淨額、58 營業費用、48 營業利益 |
+| 左（6 欄寬） | 資料表 | 報表列[科目顯示]、實際（預算範圍）、預算、預算差異 影響（欄名「差異」）、預算差異率 影響（欄名「差異率」）、預算影響 長條（欄名「影響」）。報表列篩選到營業利益以上的科目 |
 | 右上 | 疊加直條圖（預算橋） | X：預算橋[項目]；Y：橋 基底（白色、不顯示標籤）、橋 預算或實際（灰）、橋 有利（藍）、橋 不利（橘）。差異的數字用「自訂標籤值」顯示在橋 基底的頂端，值是 `橋 影響`（ADR-0012） |
 | 右下左 | 橫條圖 | Y：DimOrganization[組織簡稱]；X：預算差異 影響（報表列篩選營業利益）；依金額由小到大排序，標籤單位千元 |
 | 右下右 | 橫條圖 | Y：DimDepartmentGroup[部門]；X：預算差異 影響（報表列篩選營業費用）；其餘同上 |
@@ -371,16 +385,16 @@ SUMMARIZE 要用 DimEmployee 和 DimDate 的欄位分組，不能用 FactSalesQu
 
 ### 第 4 頁：業務配額
 
-「業務員每季配額與經銷銷售額」。
+「業務員每季配額與經銷銷售額」。這頁的「年」和「季」都是配額期間（ADR-0014），不是日曆年、季。
 
 | 位置 | 視覺效果 | 欄位與設定 |
 |---|---|---|
-| 標題列右側 | 下拉式交叉分析篩選器 | DimDate[CalendarYear]（單選，預設 2013，只列 2010–2013） |
+| 標題列右側 | 下拉式交叉分析篩選器 | 配額期間[配額年度]（單選，預設 2013） |
 | KPI 列 | 卡片 × 3 | 配額達成率（參考標籤：配額）、配額期間實際（差額 = 配額差額）、達成人數（業務員 = 業務員數） |
-| 左（5 欄寬） | 群組直條圖 | X：DimDate[年季]；Y：配額期間實際（藍）、配額（灰）。年度篩選器不篩這張圖（編輯互動設成「無」），一直顯示所有季 |
+| 左（5 欄寬） | 群組直條圖 | X：配額期間[季別]；Y：配額期間實際（藍）、配額（灰）。年度篩選器不篩這張圖（編輯互動設成「無」），一直顯示 12 期 |
 | 右（7 欄寬） | 資料表 | DimEmployee[業務員]、DimEmployee[職稱]、配額、配額期間實際、配額達成率、配額差額（資料橫條）；依達成率排序 |
 
-原始資料沒有 2011 Q2 的配額，所以那一季不會出現。業務員姓名是範例資料庫裡的虛構人物。
+12 期（2011 Q1 到 2013 Q4）每一期都有配額，也都有經銷銷售。業務員姓名是範例資料庫裡的虛構人物。
 
 ### 和 Claude 儀表板不同的地方
 
@@ -394,11 +408,11 @@ SUMMARIZE 要用 DimEmployee 和 DimDate 的欄位分組，不能用 FactSalesQu
 區域主管只能看自己區域的財務和銷售：
 
 1. 模型化 → 管理角色 → 新增角色「北美」。
-2. 資料表選 DimOrganization，切換到 DAX 編輯器，輸入 `[區域] = "北美"`；再選 DimSalesTerritory，輸入 `[區域] = "北美"`。
+2. 資料表選 DimOrganization，切換到 DAX 編輯器，輸入 `[區域] = "北美"`；再選 DimSalesTerritory，輸入 `[區域] = "北美"`；再選 FactSalesQuota，輸入 `FALSE ()`（區域角色看不到配額，理由見下面）。
 3. 「歐洲」「亞太」照同樣方式建立。
 4. 模型化 → 以角色身分檢視，選「北美」，確認損益表只剩美國五區和加拿大、銷售只剩北美。
 
-> 實測（2026-12-23）：`powerbi/` 的模型已建好這 3 個角色。用角色的身分查詢（連線字串加 `Roles=北美`），FY2013 營業收入淨額和 2013 年銷售額都等於不套角色、只篩該區域的數字，3 個角色 6 項全部一致（`uv run scripts/check_powerbi.py` 的最後 6 項）。北美角色只看得到 6 個組織。配額不受角色影響，和下面說的一樣。
+> 實測（2026-12-23）：`powerbi/` 的模型已建好這 3 個角色。用角色的身分查詢（連線字串加 `Roles=北美`），FY2013 營業收入淨額和 2013 年銷售額都等於不套角色、只篩該區域的數字，配額合計是 0，3 個角色 9 項全部一致（`uv run scripts/check_powerbi.py` 的最後 9 項）。北美角色只看得到 6 個組織。
 
 用同一套角色依登入者動態篩選：新增一張不建關聯的「使用者區域」表（Email、區域），建一個角色，規則為：
 
@@ -410,7 +424,7 @@ SUMMARIZE 要用 DimEmployee 和 DimDate 的欄位分組，不能用 FactSalesQu
 
 - 在 Power BI Desktop 不能把使用者加進角色，要發布後在服務的語意模型「安全性」頁面指派。
 - 在服務中，RLS 只對工作區的「檢視者」生效，管理員、成員、參與者不受 RLS 限制。
-- 配額頁不在這套角色的範圍內：FactSalesQuota 沒有區域欄位。如果把規則加在 DimEmployee，網路銷售沒有員工，可能整批被篩掉【未查證】，所以不建議這樣做。要限制配額頁，可以在 DimEmployee 加上區域欄位，並另外設計角色。
+- **區域角色看不到配額**（FactSalesQuota 的規則是 `FALSE ()`）。配額是全公司的考核，業務員常跨區接單：英國的 Jae Pak 有 6,738 筆經銷訂單在北美，加拿大的 José Saraiva 有 3,165 筆在歐洲。套用區域角色後，實際銷售額會被銷售區域篩掉，配額卻不會，算出來的達成率是錯的（審查時實測：2013 年北美角色 66.7%、歐洲角色 20.2%，全公司是 91.0%，當時還是舊口徑），而且 DAX 沒辦法移除 RLS 的篩選。所以讓角色看不到配額，配額頁在角色下是空白。要讓區域主管看自己業務員的配額，需要另外依業務員設計角色。
 
 ## 7. 發布與重新整理
 
@@ -434,9 +448,10 @@ SUMMARIZE 要用 DimEmployee 和 DimDate 的欄位分組，不能用 FactSalesQu
 | 2013 年 | 銷售額 | $49,926,384.50 |
 | 2013 年 | 銷售額 去年 | $34,036,116.73 |
 | 2013 年 | 網路／經銷銷售額 | $16,351,550.34／$33,574,834.16 |
-| 2013 年 | Syed Abbas 配額／配額期間實際 | $73,000／$151,257.12 |
+| 2013 配額年度 | Syed Abbas 配額／配額期間實際 | $205,000／$172,524.45 |
+| 2013 配額年度 | 整體配額達成率／達成人數 | 83.8%／0 人（17 位業務員） |
 
-完整的 57 項比對見 `uv run check_pbi_model.py`（pandas 照 DAX 重算）；在 Power BI Desktop 裡用實際的量值比對 124 項見 `uv run scripts/check_powerbi.py`。
+完整的 57 項比對見 `uv run check_pbi_model.py`（pandas 照 DAX 重算）；在 Power BI Desktop 裡用實際的量值比對 128 項見 `uv run scripts/check_powerbi.py`。
 
 參考資料：
 - [SAMEPERIODLASTYEAR](https://learn.microsoft.com/dax/sameperiodlastyear-function-dax)

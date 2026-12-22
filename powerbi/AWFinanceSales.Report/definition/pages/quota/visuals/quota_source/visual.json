@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "資料來源：微軟 AdventureWorksDW 範例資料倉儲（MIT 授權）　金額單位：美元",
+                    "value": "資料來源：微軟 AdventureWorksDW 範例資料倉儲（MIT 授權）　金額單位：美元　｜　配額期間：從一筆配額日期起，到下一筆配額日期的前一天",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10px",

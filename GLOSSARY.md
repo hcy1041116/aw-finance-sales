@@ -16,7 +16,7 @@ _Avoid_：月、月份（期間的日期不在月底，不能當成日曆月）
 每個會計年度最後一個數量很少的財務日期：2011-12-28（18 筆）、2012-12-27（28 筆）、2013-12-28（33 筆）。其他日期每個都有 975 筆以上。併入當年度的 P12。
 
 **日曆年（Calendar year）**：
-銷售和配額用的年度，取自 DimDate 的 `CalendarYear`。銷售頁只看 2011–2013 年（[ADR-0008](docs/adr/0008-sales-years-2011-2013.md)）。
+銷售用的年度，取自 DimDate 的 `CalendarYear`。業務配額不用日曆年，用配額年度（見〈配額期間〉）。銷售頁只看 2011–2013 年（[ADR-0008](docs/adr/0008-sales-years-2011-2013.md)）。
 
 ## 財務
 
@@ -75,10 +75,14 @@ _Avoid_：毛利（不加「銷售」）
 ## 業務配額
 
 **配額（Quota）**：
-業務員每季的經銷銷售目標，FactSalesQuota 的 `SalesAmountQuota`。網路銷售沒有業務員，不算配額。
+業務員每一期的經銷銷售目標，FactSalesQuota 的 `SalesAmountQuota`。網路銷售沒有業務員，不算配額。
+
+**配額期間（Quota period）**：
+從一筆配額日期起，到下一筆配額日期的前一天。共 12 期，名稱是 2011 Q1 到 2013 Q4，年度稱為「配額年度」。日期被位移過，所以不用日曆季（[ADR-0014](docs/adr/0014-quota-periods-by-date-order.md)）。
+_Avoid_：季（單講「季」會被當成日曆季）
 
 **配額期間實際（Actual in quota periods）**：
-業務員在「有配額的那幾季」的經銷銷售額。沒有配額的季不算，例如 2013 年的配額只到 Q3，Q4 的銷售額就不計入（[ADR-0007](docs/adr/0007-quota-actual-only-in-quota-quarters.md)）。
+業務員在「有配額的那幾期」的經銷銷售額。業務員是陸續加入的，加入之前沒有配額的期間不算（[ADR-0014](docs/adr/0014-quota-periods-by-date-order.md)）。
 
 **配額達成率（Quota attainment）**：
 配額期間實際除以配額。
@@ -89,7 +93,7 @@ _Avoid_：毛利（不加「銷售」）
 整理後的資料和官方原始資料比：筆數、金額合計要一樣，損益恆等式要成立。由 `tests/` 檢查。
 
 **儀表板（Dashboard）**：
-用 `out/*.json` 做的 Claude 儀表板，README 的截圖就是它。
+用 `out/*.json` 做的 Claude 儀表板，是 Power BI 報表的對照答案；截圖是 `docs/screenshots/pnl.png`、`budget.png`、`sales.png`、`quota.png`、`model.png`。README 放的是 Power BI 報表的截圖（`powerbi-*.png`）。配額頁還是舊口徑（日曆季），見 ADR-0014。
 _Avoid_：報表（留給 Power BI）
 
 **Power BI 報表（Power BI report）**：

@@ -151,6 +151,21 @@ table FactFinance
 		formatString: +0.0%;-0.0%;0.0%
 		lineageTag: f09cd2e4-349f-5883-9b0a-808e5ec84f8b
 
+	/// 實際除以預算；費用的達成率超過 100% 是超支
+	measure '預算達成率' = DIVIDE ( [實際（預算範圍）], [預算] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: afa23e8d-2320-582b-8e5e-763c9bb175ad
+
+	/// 差異率照財務報表的慣例：正數有利、負數不利
+	measure '損益差異率 影響' = DIVIDE ( [損益差異 影響], ABS ( [損益金額 去年] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 7d3d848d-6c3d-5755-af5d-88b49a21f1d3
+
+	/// 差異率照財務報表的慣例：正數有利、負數不利
+	measure '預算差異率 影響' = DIVIDE ( [預算差異 影響], ABS ( [預算] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 04a31de6-a2b9-5334-ae2d-8d79dde16b94
+
 	/// 差異換算成對淨利的影響：正數有利、負數不利（費用增加是負數）。表格裡的藍、橘長條畫的是這個
 	measure '損益差異 影響' = [損益金額 差異] * SELECTEDVALUE ( '報表列'[對淨利方向] )
 		formatString: \$#,0;(\$#,0);\$0
