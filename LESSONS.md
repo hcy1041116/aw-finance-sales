@@ -152,3 +152,15 @@
 - 原因：年增率 = (本年 − 去年) ÷ 去年，去年是負數時分母是負的，結果的正負號就反了。
 - 做法：照財報慣例，去年 ≤ 0 時年增率不算（財報寫 n.m.，not meaningful），量值回傳空白；check_powerbi 加一項檢查。
 
+
+## 2026-12-24 公開的 Power BI 專案檔裡有開發者電腦的路徑
+
+- 現象：push 前檢查，`powerbi/.../expressions.tmdl` 的 `DataFolder` 是 `\\wsl.localhost\Ubuntu\home\<使用者>\...`，會公開電腦上的使用者名稱。`scripts/pbi_preview.sh` 也寫死了 repo 的完整路徑。
+- 原因：`build_pbip.py` 用 `wslpath` 把這台電腦的路徑寫進參數預設值；之前檢查「路徑不寫死」只看程式有沒有寫死，沒看程式產生、要 commit 的檔案。
+- 做法：參數預設值改成範例路徑 `C:\path\to\aw-finance-sales\pbi\`，README 寫明要改；`pbi_preview.sh` 開 Power BI 前暫時換成這台電腦的路徑，腳本結束（包括出錯）時用 `trap` 換回來。push 前搜尋使用者名稱，連產生的檔案一起搜。
+
+## 2026-12-24 check_powerbi 跑到一半就結束，沒有摘要
+
+- 現象：`uv run scripts/check_powerbi.py` 印了 122 項 OK 後就結束，最後一行是 `WSL ... ERROR: UtilAcceptVsock ... accept4 failed 110`，沒有「129 項，… 項一致」的摘要。
+- 原因：WSL 呼叫 Windows 的 powershell.exe 時連線逾時（WSL interop），不是報表的問題。同樣的指令重跑就 129 項全部一致。
+- 做法：以最後一行摘要為準；沒有摘要就是沒跑完，重跑，不要只數 OK 的行數。

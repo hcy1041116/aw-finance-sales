@@ -50,7 +50,7 @@
 
 1. `uv run fetch_data.py`、`uv run pbi_export.py`，產生 `pbi/` 的 17 個 CSV。
 2. 用 Power BI Desktop 打開 `powerbi/AWFinanceSales.pbip`。
-3. 常用 → 轉換資料 → 編輯參數，把 `DataFolder` 改成自己電腦上 `pbi/` 資料夾的完整路徑（結尾加 `\`）。
+3. 常用 → 轉換資料 → 編輯參數，把 `DataFolder` 從範例路徑 `C:\path\to\aw-finance-sales\pbi\` 改成自己電腦上 `pbi/` 資料夾的完整路徑（結尾加 `\`）。
 4. 按「重新整理」。第一次會問隱私等級，選「組織」（Organizational）。
 
 報表的設計參考微軟官方範例報表 Corporate Spend 和 IBCS：數字一律黑色；差異照財務報表的慣例換算成對利潤的影響，正數有利、括號不利，長條藍色有利、橘色不利；本年、實際用深灰，彩色只留給差異（[ADR-0011](docs/adr/0011-variance-colors-blue-orange.md)）。預算達成頁用預算橋說明營業利益少在哪裡（[ADR-0012](docs/adr/0012-budget-bridge-stacked-column.md)）。

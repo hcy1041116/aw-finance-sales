@@ -12,6 +12,22 @@ p = pathlib.Path(sys.argv[1]) / "powerbi/AWFinanceSales.Report/definition/pages/
 d = json.loads(p.read_text(encoding="utf-8")); d["activePageName"] = sys.argv[2]
 p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 PY
+# repo 裡的 DataFolder 是範例路徑（build_pbip.py），開之前暫時換成這台電腦 pbi/ 的路徑；腳本結束（包括出錯）就換回來
+EXPR="$ROOT/powerbi/AWFinanceSales.SemanticModel/definition/expressions.tmdl"
+swap() {  # swap <從> <換成>：只換 DataFolder 那一行的值
+  python3 - "$EXPR" "$1" "$2" <<'PY'
+import sys, pathlib
+p, a, b = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+s = p.read_text(encoding="utf-8")
+old = f'expression DataFolder = "{a}"'
+assert s.count(old) == 1, f"expressions.tmdl 裡找不到 DataFolder = {a}"
+p.write_text(s.replace(old, f'expression DataFolder = "{b}"'), encoding="utf-8")
+PY
+}
+EXAMPLE='C:\path\to\aw-finance-sales\pbi\'
+LOCAL="$(wslpath -w "$ROOT/pbi")\\"
+swap "$EXAMPLE" "$LOCAL"
+trap 'swap "$LOCAL" "$EXAMPLE"' EXIT
 PIDFILE="$ROOT/.pbi_preview.pid"
 if [ -f "$PIDFILE" ]; then
   old=$(cat "$PIDFILE")

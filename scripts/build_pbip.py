@@ -17,7 +17,6 @@ import re
 import csv
 import json
 import shutil
-import subprocess
 import uuid
 from pathlib import Path
 
@@ -25,16 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PBI = ROOT / "pbi"
 OUT = ROOT / "powerbi"
 NAME = "AWFinanceSales"
-def windows_path(p: Path) -> str:
-    """WSL 裡的路徑換成 Windows 讀得到的路徑（\\\\wsl.localhost\\...）；不在 WSL 就照原樣。"""
-    try:
-        return subprocess.run(["wslpath", "-w", str(p)], capture_output=True, text=True, check=True).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        return str(p)
-
-
-# Power Query 的 DataFolder 參數預設值：這台電腦上 pbi/ 的路徑。別台電腦打開後到「編輯參數」改成自己的路徑
-DATA_FOLDER = windows_path(PBI) + "\\"
+# Power Query 的 DataFolder 參數預設值。repo 是公開的，所以放範例路徑，不放開發者電腦上的路徑。
+# 打開後到「編輯參數」改成自己電腦上 pbi/ 的路徑；scripts/pbi_preview.sh 預覽時會暫時換成這台電腦的路徑
+DATA_FOLDER = "C:\\path\\to\\aw-finance-sales\\pbi\\"
 CN_TABLES = ("損益科目", "財務期間", "配額期間", "報表列", "預算橋")
 
 
