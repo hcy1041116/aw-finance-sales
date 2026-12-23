@@ -251,8 +251,13 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#252423'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FactSalesQuota"
+                        }
+                      },
+                      "Property": "配額差額 字色"
                     }
                   }
                 }
@@ -323,7 +328,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'經銷銷售額'"
+                  "Value": "'配額期間的經銷銷售額'"
                 }
               }
             },
@@ -428,7 +433,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'經銷銷售額'"
+                  "Value": "'配額期間的經銷銷售額'"
                 }
               }
             }

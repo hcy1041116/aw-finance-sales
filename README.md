@@ -53,7 +53,7 @@
 3. 常用 → 轉換資料 → 編輯參數，把 `DataFolder` 從範例路徑 `C:\path\to\aw-finance-sales\pbi\` 改成自己電腦上 `pbi/` 資料夾的完整路徑（結尾加 `\`）。
 4. 按「重新整理」。第一次會問隱私等級，選「組織」（Organizational）。
 
-報表的設計參考微軟官方範例報表 Corporate Spend 和 IBCS：數字一律黑色；差異照財務報表的慣例換算成對利潤的影響，正數有利、括號不利，長條藍色有利、橘色不利；本年、實際用深灰，彩色只留給差異（[ADR-0011](docs/adr/0011-variance-colors-blue-orange.md)）。預算達成頁用預算橋說明營業利益少在哪裡（[ADR-0012](docs/adr/0012-budget-bridge-stacked-column.md)）。
+報表的設計參考 Tableau Exchange 的損益表範本和微軟官方範例報表 Corporate Spend：金額用黑字；差異照財務報表的慣例換算成對利潤的影響，正數有利、括號不利；差異的數字和長條用藍色表示有利、橘色表示不利（[ADR-0011](docs/adr/0011-variance-colors-blue-orange.md)）。預算達成頁用預算橋說明營業利益少在哪裡（[ADR-0012](docs/adr/0012-budget-bridge-stacked-column.md)）。
 
 | 銷售分析 | 業務配額 |
 |---|---|
@@ -139,7 +139,7 @@ uv run pytest -q             # 對帳測試
 - [ADR-0008](docs/adr/0008-sales-years-2011-2013.md)：銷售頁的年度只保留 2011–2013
 - [ADR-0009](docs/adr/0009-python-prepares-powerbi-computes.md)：Python 只準備檔案，換算、模型和指標都在 Power BI 做
 - [ADR-0010](docs/adr/0010-verify-dax-logic-with-pandas.md)：用 pandas 照 DAX 公式重算，和答案比對
-- [ADR-0011](docs/adr/0011-variance-colors-blue-orange.md)：差異用藍色（有利）、橘色（不利）的長條表示，數字一律黑色
+- [ADR-0011](docs/adr/0011-variance-colors-blue-orange.md)：差異用藍色（有利）、橘色（不利）表示，數字和長條直接上色
 - [ADR-0012](docs/adr/0012-budget-bridge-stacked-column.md)：預算達成頁用預算橋說明營業利益差在哪裡
 - [ADR-0013](docs/adr/0013-opex-top5-and-other.md)：營業費用圖列前 5 大科目，其餘合併成「其他 5 項」
 - [ADR-0014](docs/adr/0014-quota-periods-by-date-order.md)：配額期間依配額日期的先後劃分，不用日曆季

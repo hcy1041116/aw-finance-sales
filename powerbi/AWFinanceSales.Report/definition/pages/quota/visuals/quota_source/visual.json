@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "資料來源：微軟 AdventureWorksDW 範例資料倉儲（MIT 授權）　金額單位：美元　｜　配額期間：從一筆配額日期起，到下一筆配額日期的前一天",
+                    "value": "資料來源：微軟 AdventureWorksDW 範例資料倉儲（MIT 授權）　金額單位：美元　｜　配額期間：從一筆配額日期起，到下一筆的前一天。2013 配額年度從 2012-12-28 起算，所以比銷售分析頁的 2013 年經銷多一批訂單",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10px",

@@ -177,7 +177,7 @@ flowchart LR
 | [ADR-0008](adr/0008-sales-years-2011-2013.md) | 銷售頁的年度只保留 2011–2013 |
 | [ADR-0009](adr/0009-python-prepares-powerbi-computes.md) | Python 只準備檔案，換算、模型和指標都在 Power BI 做 |
 | [ADR-0010](adr/0010-verify-dax-logic-with-pandas.md) | 用 pandas 照 DAX 公式重算，和答案比對 |
-| [ADR-0011](adr/0011-variance-colors-blue-orange.md) | 差異用藍色（有利）、橘色（不利）的長條表示，數字一律黑色 |
+| [ADR-0011](adr/0011-variance-colors-blue-orange.md) | 差異用藍色（有利）、橘色（不利）表示，數字和長條直接上色 |
 | [ADR-0012](adr/0012-budget-bridge-stacked-column.md) | 預算達成頁用預算橋說明營業利益差在哪裡 |
 | [ADR-0013](adr/0013-opex-top5-and-other.md) | 營業費用圖列前 5 大科目，其餘合併成「其他 5 項」 |
 | [ADR-0014](adr/0014-quota-periods-by-date-order.md) | 配額期間依配額日期的先後劃分，不用日曆季 |

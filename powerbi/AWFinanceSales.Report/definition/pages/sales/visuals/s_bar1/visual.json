@@ -50,6 +50,25 @@
               "displayName": "銷售額"
             }
           ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactSales"
+                    }
+                  },
+                  "Property": "銷售額 年增率"
+                }
+              },
+              "queryRef": "FactSales.銷售額 年增率",
+              "nativeQueryRef": "銷售額 年增率",
+              "displayName": "年增率"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -72,6 +91,39 @@
       }
     },
     "drillFilterOtherVisuals": true,
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FactSales"
+                        }
+                      },
+                      "Property": "銷售額 年增率 長條顏色"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "title": [
         {
@@ -106,7 +158,40 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'依區域'"
+                  "Value": "'依區域；藍色比去年多，橘色比去年少'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showTooltipButton": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeaderTooltip": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'長條長度是所選年度的銷售額，顏色是和去年比：藍色成長，橘色衰退，去年沒有資料（2011 年）時灰色。經銷訂單一個月一批，日期被整批往前位移過：第一批落在 2010-12-29，最後一批是 2013-11-29。所以日曆年 2013 只有 11 批（2012 年 12 批），年增率會偏低；2011 年 2、4、6 月沒有批次，3、5、8 月各有兩批。'"
                 }
               }
             }

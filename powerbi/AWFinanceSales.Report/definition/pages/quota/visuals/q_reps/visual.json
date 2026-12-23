@@ -180,62 +180,64 @@
               }
             }
           }
-        }
-      ],
-      "columnFormatting": [
+        },
         {
           "properties": {
-            "dataBars": {
-              "positiveColor": {
-                "solid": {
-                  "color": {
-                    "expr": {
-                      "Literal": {
-                        "Value": "'#A0D1FF'"
-                      }
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FactSalesQuota"
+                        }
+                      },
+                      "Property": "配額差額 字色"
                     }
-                  }
-                }
-              },
-              "negativeColor": {
-                "solid": {
-                  "color": {
-                    "expr": {
-                      "Literal": {
-                        "Value": "'#F5C4AF'"
-                      }
-                    }
-                  }
-                }
-              },
-              "axisColor": {
-                "solid": {
-                  "color": {
-                    "expr": {
-                      "Literal": {
-                        "Value": "'#E6E6E6'"
-                      }
-                    }
-                  }
-                }
-              },
-              "reverseDirection": {
-                "expr": {
-                  "Literal": {
-                    "Value": "false"
-                  }
-                }
-              },
-              "hideText": {
-                "expr": {
-                  "Literal": {
-                    "Value": "true"
                   }
                 }
               }
             }
           },
           "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "FactSalesQuota.配額達成率"
+          }
+        },
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FactSalesQuota"
+                        }
+                      },
+                      "Property": "配額差額 字色"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
             "metadata": "FactSalesQuota.配額差額"
           }
         }
@@ -308,7 +310,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'「差額」欄的長條是實際減配額：藍色超過配額，橘色未達；長度依這一欄絕對值最大的數字等比例縮放。配額達成率＝有配額那幾期的經銷銷售額 ÷ 配額。每一期從這筆配額的日期起，到下一筆配額日期的前一天，不用日曆季：資料的日期整批往前位移了幾天，用日曆季的話 2011 Q3 會有兩筆配額。'"
+                  "Value": "'「差額」是實際減配額。達成率和差額的數字藍色是達成，橘色是未達。配額達成率＝有配額那幾期的經銷銷售額 ÷ 配額。每一期從這筆配額的日期起，到下一筆配額日期的前一天，不用日曆季：資料的日期整批往前位移了幾天，用日曆季的話 2011 Q3 會有兩筆配額。'"
                 }
               }
             }

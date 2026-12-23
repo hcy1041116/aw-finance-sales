@@ -29,8 +29,15 @@ table FactSales
 
 	/// 今年沒有銷售就不算年增率：7 個子類別 2012-11 之後停賣，不然會顯示 -100%
 	measure '銷售額 年增率' = IF ( NOT ISBLANK ( [銷售額] ), DIVIDE ( [銷售額] - [銷售額 去年], [銷售額 去年] ) )
-		formatString: +0.0%;-0.0%;0.0%
+		formatString: ▲ +0.0%;▼ -0.0%;0.0%
 		lineageTag: 087eac1a-e5f3-5e7f-bfec-5f78dc6d58bf
+
+	/// 比去年多是藍、比去年少是橘；去年沒有資料是灰
+	measure '銷售額 年增率 字色' = VAR x = [銷售額 年增率] RETURN IF ( x > 0, "#0F6CBD", IF ( x < 0, "#B84A12", "#5F6875" ) )
+		lineageTag: 38c841f8-2bde-5fa2-8df5-7d905a336c9d
+
+	measure '銷售額 年增率 長條顏色' = VAR x = [銷售額 年增率] RETURN IF ( x > 0, "#118DFF", IF ( x < 0, "#E66C37", "#8A93A0" ) )
+		lineageTag: d364047a-15ec-5b4f-a19c-a481ea1fcb69
 
 	measure '經銷銷售額' = CALCULATE ( [銷售額], FactSales[通路] = "經銷" )
 		formatString: \$#,0;(\$#,0);\$0

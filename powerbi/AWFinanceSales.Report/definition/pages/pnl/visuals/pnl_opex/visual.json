@@ -50,6 +50,25 @@
               "displayName": "金額"
             }
           ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactFinance"
+                    }
+                  },
+                  "Property": "損益差異 影響 合計"
+                }
+              },
+              "queryRef": "FactFinance.損益差異 影響 合計",
+              "nativeQueryRef": "損益差異 影響 合計",
+              "displayName": "有利(不利)"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -72,6 +91,39 @@
       }
     },
     "drillFilterOtherVisuals": true,
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FactFinance"
+                        }
+                      },
+                      "Property": "損益差異 合計 長條顏色"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "title": [
         {
@@ -106,7 +158,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'本年，前 5 大科目和其他'"
+                  "Value": "'本年；藍色比去年省，橘色比去年多花'"
                 }
               }
             }
@@ -139,7 +191,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'營業費用有 10 個科目，金額最大的 5 個（依全部年度合計）各列一行，其餘 5 個（租金、辦公用品、專業服務費、行銷費用、其他費用）合併成「其他 5 項」。'"
+                  "Value": "'營業費用有 10 個科目，金額最大的 5 個（依全部年度合計）各列一行，其餘 5 個（租金、辦公用品、專業服務費、行銷費用、其他費用）合併成「其他 5 項」。長條長度是本年金額，顏色是和去年比：藍色費用減少（有利），橘色費用增加（不利），去年沒有資料時灰色。'"
                 }
               }
             }

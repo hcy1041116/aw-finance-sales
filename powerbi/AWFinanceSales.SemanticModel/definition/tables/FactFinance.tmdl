@@ -63,8 +63,12 @@ table FactFinance
 
 	/// 去年是虧損（0 或負數）時不算年增率（財報寫 n.m.），否則由虧轉盈會顯示成負成長
 	measure '營業收入淨額 年增率' = IF ( [營業收入淨額 去年] > 0, DIVIDE ( [營業收入淨額] - [營業收入淨額 去年], [營業收入淨額 去年] ) )
-		formatString: +0.0%;-0.0%;0.0%
+		formatString: ▲ +0.0%;▼ -0.0%;0.0%
 		lineageTag: c762af3f-8a06-59c5-8388-eb5d66d057d2
+
+	/// 卡片上年增率的字色：費用增加是不利（橘）
+	measure '營業收入淨額 年增率 字色' = VAR x = [營業收入淨額 年增率] RETURN IF ( x > 0, "#0F6CBD", IF ( x < 0, "#B84A12", "#5F6875" ) )
+		lineageTag: c69617b8-7f09-5544-bf8c-33c1b136e242
 
 	/// 會計年度不是真的日期，不能用 SAMEPERIODLASTYEAR：改成年度序減 1，保留期間的篩選
 	measure '營業費用 去年' =
@@ -75,8 +79,12 @@ table FactFinance
 
 	/// 去年是虧損（0 或負數）時不算年增率（財報寫 n.m.），否則由虧轉盈會顯示成負成長
 	measure '營業費用 年增率' = IF ( [營業費用 去年] > 0, DIVIDE ( [營業費用] - [營業費用 去年], [營業費用 去年] ) )
-		formatString: +0.0%;-0.0%;0.0%
+		formatString: ▲ +0.0%;▼ -0.0%;0.0%
 		lineageTag: 4da97269-d3d8-5750-a271-8dcaddd86cf7
+
+	/// 卡片上年增率的字色：費用增加是不利（橘）
+	measure '營業費用 年增率 字色' = VAR x = [營業費用 年增率] RETURN IF ( x > 0, "#B84A12", IF ( x < 0, "#0F6CBD", "#5F6875" ) )
+		lineageTag: 52d7c1fd-80ae-5985-b223-95299c3674b7
 
 	/// 會計年度不是真的日期，不能用 SAMEPERIODLASTYEAR：改成年度序減 1，保留期間的篩選
 	measure '營業利益 去年' =
@@ -87,8 +95,12 @@ table FactFinance
 
 	/// 去年是虧損（0 或負數）時不算年增率（財報寫 n.m.），否則由虧轉盈會顯示成負成長
 	measure '營業利益 年增率' = IF ( [營業利益 去年] > 0, DIVIDE ( [營業利益] - [營業利益 去年], [營業利益 去年] ) )
-		formatString: +0.0%;-0.0%;0.0%
+		formatString: ▲ +0.0%;▼ -0.0%;0.0%
 		lineageTag: bca04123-f90b-598d-8b55-6757c95a5074
+
+	/// 卡片上年增率的字色：費用增加是不利（橘）
+	measure '營業利益 年增率 字色' = VAR x = [營業利益 年增率] RETURN IF ( x > 0, "#0F6CBD", IF ( x < 0, "#B84A12", "#5F6875" ) )
+		lineageTag: 44733210-1efc-52bf-9981-df974371b272
 
 	/// 會計年度不是真的日期，不能用 SAMEPERIODLASTYEAR：改成年度序減 1，保留期間的篩選
 	measure '本期淨利 去年' =
@@ -99,8 +111,12 @@ table FactFinance
 
 	/// 去年是虧損（0 或負數）時不算年增率（財報寫 n.m.），否則由虧轉盈會顯示成負成長
 	measure '本期淨利 年增率' = IF ( [本期淨利 去年] > 0, DIVIDE ( [本期淨利] - [本期淨利 去年], [本期淨利 去年] ) )
-		formatString: +0.0%;-0.0%;0.0%
+		formatString: ▲ +0.0%;▼ -0.0%;0.0%
 		lineageTag: c87e3aee-5f95-5f79-8385-30d7d3189448
+
+	/// 卡片上年增率的字色：費用增加是不利（橘）
+	measure '本期淨利 年增率 字色' = VAR x = [本期淨利 年增率] RETURN IF ( x > 0, "#0F6CBD", IF ( x < 0, "#B84A12", "#5F6875" ) )
+		lineageTag: 79fc39e3-a80d-51c3-9cc6-64342c571a2a
 
 	/// 會計年度不是真的日期，不能用 SAMEPERIODLASTYEAR：改成年度序減 1，保留期間的篩選
 	measure '毛利率 去年' =
@@ -166,7 +182,7 @@ table FactFinance
 		formatString: +0.0%;-0.0%;0.0%
 		lineageTag: 04a31de6-a2b9-5334-ae2d-8d79dde16b94
 
-	/// 差異換算成對淨利的影響：正數有利、負數不利（費用增加是負數）。表格裡的藍、橘長條畫的是這個
+	/// 差異換算成對淨利的影響：正數有利、負數不利（費用增加是負數）
 	measure '損益差異 影響' = [損益金額 差異] * SELECTEDVALUE ( '報表列'[對淨利方向] )
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: 514e456e-71f4-54e8-94ed-c9731404f3c3
@@ -175,14 +191,25 @@ table FactFinance
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: d7a1a3c6-dfdf-5ff1-9f40-e73ff9419d4b
 
-	/// 表格的長條只畫最底層的明細科目，大家用同一把尺比；小計列不畫，否則小計會把明細壓扁
-	measure '損益影響 長條' = IF ( SELECTEDVALUE ( '報表列'[末層] ), [損益差異 影響] )
-		formatString: \$#,0;(\$#,0);\$0
-		lineageTag: 537db57e-9628-5642-91da-9894ea5c90fa
+	/// 表格「有利(不利)」兩欄的字色
+	measure '損益差異 字色' = VAR x = [損益差異 影響] RETURN IF ( x > 0, "#0F6CBD", IF ( x < 0, "#B84A12", "#5F6875" ) )
+		lineageTag: b50410fb-331e-5fd9-ac43-081774498046
 
-	measure '預算影響 長條' = IF ( SELECTEDVALUE ( '報表列'[末層] ), [預算差異 影響] )
+	measure '預算差異 字色' = VAR x = [預算差異 影響] RETURN IF ( x > 0, "#0F6CBD", IF ( x < 0, "#B84A12", "#5F6875" ) )
+		lineageTag: 219a0dbe-857a-5cb2-abca-bcc4dba1a178
+
+	/// 依組織、依部門的長條圖
+	measure '預算差異 長條顏色' = VAR x = [預算差異 影響] RETURN IF ( x > 0, "#118DFF", IF ( x < 0, "#E66C37", "#8A93A0" ) )
+		lineageTag: fd92711e-5073-56d1-967c-1fa1f8107c0d
+
+	/// 一列包含好幾個科目時（營業費用的「其他 5 項」）逐科目加總
+	measure '損益差異 影響 合計' = SUMX ( VALUES ( '報表列'[科目鍵] ), [損益差異 影響] )
 		formatString: \$#,0;(\$#,0);\$0
-		lineageTag: dcec3400-48c5-5180-aaab-447c1b9ff14b
+		lineageTag: ff94ad04-d240-5219-ba67-57f06c221d5e
+
+	/// 營業費用長條圖：比去年省是藍、比去年多花是橘
+	measure '損益差異 合計 長條顏色' = VAR x = [損益差異 影響 合計] RETURN IF ( x > 0, "#118DFF", IF ( x < 0, "#E66C37", "#8A93A0" ) )
+		lineageTag: bd501c66-b4c4-5a2f-89c2-3bf1a1790e51
 
 	/// 預算橋中間三步：營收、銷貨成本、營業費用的差異對營業利益的影響
 	measure '橋 影響' =

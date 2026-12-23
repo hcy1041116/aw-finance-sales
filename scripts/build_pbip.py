@@ -173,6 +173,18 @@ MONEY = r"\$#,0;(\$#,0);\$0"   # 完整金額，負數加括號；卡片、圖�
 MONEY_K = MONEY
 PCT = "0.0%;-0.0%;0.0%"
 PCT_SIGNED = "+0.0%;-0.0%;0.0%"
+PCT_TREND = "▲ +0.0%;▼ -0.0%;0.0%"   # 年增率：三角形表示漲跌方向（照 Tableau 的損益表範本），顏色另外表示有利或不利
+# 差異的顏色（ADR-0011）：藍有利、橘不利，沒有差異或不能比較時灰色。都由量值回傳，報表依欄位值設定格式。
+# 同一個色相分深淺兩組：字小，要深一點才看得清楚（白底和淺灰底的對比都在 4.5:1 以上）；長條面積大，用亮一點的
+TEXT = ("#0F6CBD", "#B84A12", "#5F6875")   # 有利、不利、沒有差異
+BAR = ("#118DFF", "#E66C37", "#8A93A0")
+
+
+def tone(expr: str, up_is_good: bool = True, colors: tuple = TEXT) -> str:
+    """依數字的正負回傳顏色：正數有利（藍）、負數不利（橘）；費用這類「增加是不利」的反過來。"""
+    fav, unfav, neutral = colors
+    good, bad = (fav, unfav) if up_is_good else (unfav, fav)
+    return f'VAR x = {expr} RETURN IF ( x > 0, "{good}", IF ( x < 0, "{bad}", "{neutral}" ) )'
 
 
 KPI = {"營業收入淨額": 50, "毛利": 49, "營業費用": 58, "營業利益": 48, "本期淨利": 47}
@@ -206,7 +218,9 @@ RETURN
                   "會計年度不是真的日期，不能用 SAMEPERIODLASTYEAR：改成年度序減 1，保留期間的篩選"))
         if not name.endswith("率"):
             m.append((f"{name} 年增率", f"IF ( [{name} 去年] > 0, DIVIDE ( [{name}] - [{name} 去年], [{name} 去年] ) )",
-                      PCT_SIGNED, "去年是虧損（0 或負數）時不算年增率（財報寫 n.m.），否則由虧轉盈會顯示成負成長"))
+                      PCT_TREND, "去年是虧損（0 或負數）時不算年增率（財報寫 n.m.），否則由虧轉盈會顯示成負成長"))
+            m.append((f"{name} 年增率 字色", tone(f"[{name} 年增率]", up_is_good=name != "營業費用"), "",
+                      "卡片上年增率的字色：費用增加是不利（橘）"))
     m += [("損益金額 去年", last_year("損益金額"), MONEY, ""),
           ("損益金額 差異", "IF ( NOT ISBLANK ( [損益金額 去年] ), [損益金額] - [損益金額 去年] )", MONEY,
            "去年沒有資料（FY2011、新加入的組織）時是空白，不然差異會等於整個本年金額"),
@@ -224,11 +238,14 @@ RETURN CALCULATE ( [損益金額], DimScenario[情境] = "實際", KEEPFILTERS (
            "差異率照財務報表的慣例：正數有利、負數不利"),
           ("預算差異率 影響", "DIVIDE ( [預算差異 影響], ABS ( [預算] ) )", PCT_SIGNED, "差異率照財務報表的慣例：正數有利、負數不利"),
           ("損益差異 影響", "[損益金額 差異] * SELECTEDVALUE ( 報表列[對淨利方向] )", MONEY,
-           "差異換算成對淨利的影響：正數有利、負數不利（費用增加是負數）。表格裡的藍、橘長條畫的是這個"),
+           "差異換算成對淨利的影響：正數有利、負數不利（費用增加是負數）"),
           ("預算差異 影響", "[預算差異] * SELECTEDVALUE ( 報表列[對淨利方向] )", MONEY, ""),
-          ("損益影響 長條", "IF ( SELECTEDVALUE ( 報表列[末層] ), [損益差異 影響] )", MONEY,
-           "表格的長條只畫最底層的明細科目，大家用同一把尺比；小計列不畫，否則小計會把明細壓扁"),
-          ("預算影響 長條", "IF ( SELECTEDVALUE ( 報表列[末層] ), [預算差異 影響] )", MONEY, ""),
+          ("損益差異 字色", tone("[損益差異 影響]"), "", "表格「有利(不利)」兩欄的字色"),
+          ("預算差異 字色", tone("[預算差異 影響]"), "", ""),
+          ("預算差異 長條顏色", tone("[預算差異 影響]", colors=BAR), "", "依組織、依部門的長條圖"),
+          ("損益差異 影響 合計", "SUMX ( VALUES ( 報表列[科目鍵] ), [損益差異 影響] )", MONEY,
+           "一列包含好幾個科目時（營業費用的「其他 5 項」）逐科目加總"),
+          ("損益差異 合計 長條顏色", tone("[損益差異 影響 合計]", colors=BAR), "", "營業費用長條圖：比去年省是藍、比去年多花是橘"),
           ("橋 影響", """VAR s = SELECTEDVALUE ( 預算橋[順序] )
 VAR k = SELECTEDVALUE ( 預算橋[科目鍵] )
 RETURN IF ( s >= 2 && s <= 4, CALCULATE ( [預算差異 影響], 報表列[科目鍵] = k ) )""", MONEY,
@@ -261,8 +278,10 @@ SALES_MEASURES = [
     ("銷售數量", "SUM ( FactSales[OrderQuantity] )", "#,0", ""),
     ("銷售額 去年", "VAR y = MAX ( DimDate[CalendarYear] ) RETURN IF ( y - 1 >= 2011, CALCULATE ( [銷售額], SAMEPERIODLASTYEAR ( DimDate[Date] ) ) )", MONEY,
      "去年不是完整年度（2010 年只有 12/29–31）時是空白，ADR-0008"),
-    ("銷售額 年增率", "IF ( NOT ISBLANK ( [銷售額] ), DIVIDE ( [銷售額] - [銷售額 去年], [銷售額 去年] ) )", PCT_SIGNED,
+    ("銷售額 年增率", "IF ( NOT ISBLANK ( [銷售額] ), DIVIDE ( [銷售額] - [銷售額 去年], [銷售額 去年] ) )", PCT_TREND,
      "今年沒有銷售就不算年增率：7 個子類別 2012-11 之後停賣，不然會顯示 -100%"),
+    ("銷售額 年增率 字色", tone("[銷售額 年增率]"), "", "比去年多是藍、比去年少是橘；去年沒有資料是灰"),
+    ("銷售額 年增率 長條顏色", tone("[銷售額 年增率]", colors=BAR), "", ""),
     ("經銷銷售額", 'CALCULATE ( [銷售額], FactSales[通路] = "經銷" )', MONEY, ""),
     ("銷售數量 去年", "VAR y = MAX ( DimDate[CalendarYear] ) RETURN IF ( y - 1 >= 2011, CALCULATE ( [銷售數量], SAMEPERIODLASTYEAR ( DimDate[Date] ) ) )", "#,0", ""),
     ("銷售毛利率 去年", "VAR y = MAX ( DimDate[CalendarYear] ) RETURN IF ( y - 1 >= 2011, CALCULATE ( [銷售毛利率], SAMEPERIODLASTYEAR ( DimDate[Date] ) ) )", PCT, ""),
@@ -278,6 +297,9 @@ QUOTA_MEASURES = [
     ("達成人數", "IF ( NOT ISBLANK ( [配額] ), COUNTROWS ( FILTER ( VALUES ( DimEmployee[EmployeeKey] ), [配額達成率] >= 1 ) ) + 0 )",
      "0", "配額達成率 100% 以上的業務員；沒有人達成時顯示 0，不是空白"),
     ("配額差額", "[配額期間實際] - [配額]", MONEY, "實際減配額：正數超過配額（藍），負數未達（橘）"),
+    ("配額差額 字色", 'IF ( NOT ISBLANK ( [配額] ), IF ( [配額差額] >= 0, "#0F6CBD", "#B84A12" ) )', "",
+     "剛好達成也算達成（藍）"),
+    ("配額差額 長條顏色", 'IF ( NOT ISBLANK ( [配額] ), IF ( [配額差額] >= 0, "#118DFF", "#E66C37" ) )', "", ""),
 ]
 MEASURES = {"FactFinance": finance_measures(), "FactSales": SALES_MEASURES, "FactSalesQuota": QUOTA_MEASURES}
 

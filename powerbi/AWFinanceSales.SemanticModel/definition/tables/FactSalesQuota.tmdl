@@ -32,6 +32,13 @@ table FactSalesQuota
 		formatString: \$#,0;(\$#,0);\$0
 		lineageTag: e1919be6-6b03-5690-ac0e-cb9f39c85ee9
 
+	/// 剛好達成也算達成（藍）
+	measure '配額差額 字色' = IF ( NOT ISBLANK ( [配額] ), IF ( [配額差額] >= 0, "#0F6CBD", "#B84A12" ) )
+		lineageTag: 5716838d-1366-5312-9ebe-8e400bb7df58
+
+	measure '配額差額 長條顏色' = IF ( NOT ISBLANK ( [配額] ), IF ( [配額差額] >= 0, "#118DFF", "#E66C37" ) )
+		lineageTag: ff1e7011-372f-5c61-a411-e0484992eacc
+
 	column SalesQuotaKey
 		dataType: int64
 		isHidden
