@@ -31,8 +31,8 @@ done
 [ -n "$new" ] || { echo "找不到這次開的 Power BI 視窗"; exit 1; }
 echo "$new" > "$PIDFILE"
 sleep 20
-uv run --project "$ROOT" python - <<'PY'
-import sys; sys.path.insert(0, "/path/to/aw-finance-sales/scripts")
+ROOT="$ROOT" uv run --project "$ROOT" python - <<'PY'
+import os, sys; sys.path.insert(0, os.path.join(os.environ["ROOT"], "scripts"))
 from check_powerbi import run
 print(run("tmsl", '{"refresh":{"type":"full","objects":[{"database":"__DB__"}]}}').strip())
 PY
