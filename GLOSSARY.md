@@ -93,7 +93,7 @@ _Avoid_：季（單講「季」會被當成日曆季）
 整理後的資料和官方原始資料比：筆數、金額合計要一樣，損益恆等式要成立。由 `tests/` 檢查。
 
 **儀表板（Dashboard）**：
-用 `out/*.json` 做的 Claude 儀表板，是 Power BI 報表的對照答案；截圖是 `docs/screenshots/pnl.png`、`budget.png`、`sales.png`、`quota.png`、`model.png`。README 放的是 Power BI 報表的截圖（`powerbi-*.png`）。配額頁還是舊口徑（日曆季），見 ADR-0014。
+用 `out/*.json` 做的 Claude 儀表板，是 Power BI 報表的對照答案，沒有公開。配額頁還是舊口徑（日曆季），配額的答案改由 `aw_export.quota()` 重算，見 ADR-0014。
 _Avoid_：報表（留給 Power BI）
 
 **Power BI 報表（Power BI report）**：
