@@ -44,7 +44,7 @@
 
 ## Power BI 報表
 
-**只想看報表**：下載 [`powerbi/AWFinanceSales.pbix`](powerbi/AWFinanceSales.pbix)，用 Power BI Desktop 打開。資料已經在檔案裡，不用跑程式，也不用重新整理。
+**只想看報表**：下載 [`powerbi/AWFinanceSales.pbix`](powerbi/AWFinanceSales.pbix)，用 Power BI Desktop 打開。資料已經在檔案裡，不用跑程式，也不用重新整理（按「重新整理」會找不到資料檔，要先照下面的步驟產生 CSV、改 `DataFolder`）。
 
 **想看或修改模型和版面**：`powerbi/AWFinanceSales.pbip` 是同一份報表的 Power BI 專案（PBIP）：語意模型用 TMDL、報表用 PBIR，都是文字檔，可以在 Git 裡看每次改了什麼。專案不含資料，打開方式：
 
@@ -85,7 +85,7 @@ scripts/check_powerbi.py：問開著的 Power BI Desktop ◄──┘，和答�
 | `docs/powerbi.md` | Power BI 建置文件：Power Query、模型、DAX、頁面、RLS、發布 |
 | `powerbi/` | Power BI 專案（`.pbip`）：語意模型（TMDL）和 4 頁報表（PBIR）。資料快取不進 repo，打開後按「重新整理」。`AWFinanceSales.pbix` 是從這個專案另存的，含資料；專案改了要重新另存 |
 | `scripts/build_pbip.py`、`scripts/pbip_pages.py` | 照 `docs/powerbi.md` 產生 `powerbi/`：模型、DAX、主題和 4 頁的版面 |
-| `scripts/check_powerbi.py` | 連到開著的 Power BI Desktop，用模型裡的 DAX 量值和答案比對，並檢查加總和列層級安全性，共 129 項 |
+| `scripts/check_powerbi.py` | 連到開著的 Power BI Desktop，用模型裡的 DAX 量值和答案比對，並檢查加總和列層級安全性，共 129 項。要在 WSL 執行，Windows 端用 Microsoft Store 版的 Power BI Desktop |
 | `tests/` | 對帳測試：筆數、金額合計、損益恆等式、預算範圍、維度鍵完整性 |
 
 ---
