@@ -7,7 +7,7 @@
 | **目標** | 以財務與銷售資料建立管理報表：損益表、預算達成、銷售分析、業務配額達成率 |
 | **資料** | 微軟官方範例資料倉儲 [AdventureWorksDW](https://github.com/microsoft/sql-server-samples/tree/master/samples/databases/adventure-works)（MIT 授權）：財務事實表 39,409 筆、網路與經銷銷售 121,253 筆、業務配額 163 筆 |
 | **方法** | Python 整理資料並與原始資料對帳；星型模型；在 Power BI 以 Power Query 換算匯率、合併事實表，以 DAX 計算父子科目樹、會計年度年增率、預算比較與配額達成率 |
-| **成果** | 4 頁 Power BI 報表（Power BI 專案 `.pbip`，可以直接用 Power BI Desktop 打開）：損益表、預算達成、銷售分析、業務配額。報表裡的 DAX 量值和另一份程式算出來的答案比對，加上圖表加總和列層級安全性的檢查，129 項全部一致（答案的來源見〈驗證〉） |
+| **成果** | 4 頁 Power BI 報表（[`AWFinanceSales.pbix`](powerbi/AWFinanceSales.pbix) 下載後用 Power BI Desktop 打開就能看）：損益表、預算達成、銷售分析、業務配額。報表裡的 DAX 量值和另一份程式算出來的答案比對，加上圖表加總和列層級安全性的檢查，129 項全部一致（答案的來源見〈驗證〉） |
 
 ![損益表](docs/screenshots/powerbi-pnl.png)
 
@@ -44,9 +44,9 @@
 
 ## Power BI 報表
 
-`powerbi/AWFinanceSales.pbip` 是 Power BI 專案（PBIP）：語意模型用 TMDL、報表用 PBIR，都是文字檔，可以在 Git 裡看每次改了什麼。
+**只想看報表**：下載 [`powerbi/AWFinanceSales.pbix`](powerbi/AWFinanceSales.pbix)，用 Power BI Desktop 打開。資料已經在檔案裡，不用跑程式，也不用重新整理。
 
-打開方式：
+**想看或修改模型和版面**：`powerbi/AWFinanceSales.pbip` 是同一份報表的 Power BI 專案（PBIP）：語意模型用 TMDL、報表用 PBIR，都是文字檔，可以在 Git 裡看每次改了什麼。專案不含資料，打開方式：
 
 1. `uv run fetch_data.py`、`uv run pbi_export.py`，產生 `pbi/` 的 17 個 CSV。
 2. 用 Power BI Desktop 打開 `powerbi/AWFinanceSales.pbip`。
@@ -83,7 +83,7 @@ scripts/check_powerbi.py：問開著的 Power BI Desktop ◄──┘，和答�
 | `check_pbi_model.py` | 照 `docs/powerbi.md` 的 Power Query 步驟與 DAX 量值，以 pandas 重算 57 個數字並和答案比對（23 個來自儀表板頁面，34 個配額數字來自 `aw_export.quota()`） |
 | `checks/page_values_*.json` | 比對的答案：從儀表板頁面讀出的數字（預設篩選、FY2012 北美）；業務配額的數字改由 `aw_export.quota()` 重算（ADR-0014） |
 | `docs/powerbi.md` | Power BI 建置文件：Power Query、模型、DAX、頁面、RLS、發布 |
-| `powerbi/` | Power BI 專案（`.pbip`）：語意模型（TMDL）和 4 頁報表（PBIR）。資料快取不進 repo，打開後按「重新整理」 |
+| `powerbi/` | Power BI 專案（`.pbip`）：語意模型（TMDL）和 4 頁報表（PBIR）。資料快取不進 repo，打開後按「重新整理」。`AWFinanceSales.pbix` 是從這個專案另存的，含資料；專案改了要重新另存 |
 | `scripts/build_pbip.py`、`scripts/pbip_pages.py` | 照 `docs/powerbi.md` 產生 `powerbi/`：模型、DAX、主題和 4 頁的版面 |
 | `scripts/check_powerbi.py` | 連到開著的 Power BI Desktop，用模型裡的 DAX 量值和答案比對，並檢查加總和列層級安全性，共 129 項 |
 | `tests/` | 對帳測試：筆數、金額合計、損益恆等式、預算範圍、維度鍵完整性 |
@@ -119,7 +119,7 @@ uv run pytest -q             # 對帳測試
 ## 驗證
 
 - `tests/`：財務事實表的損益與非損益筆數加總等於 39,409；美國組織換匯後的金額等於原始金額；銷售額合計等於兩張銷售事實表的原始合計；每個會計年度都符合「毛利 = 營收 − 成本」「營業利益 = 毛利 − 費用」「淨利 = 營業利益 + 營業外收支 − 所得稅」；所有事實表的日期鍵與產品鍵都對得到維度表。
-- Power BI：`powerbi/` 的專案在 Power BI Desktop 重新整理後，用模型裡實際的 DAX 量值和 116 個答案比對，再加上 3 項加總檢查（營業費用圖 6 列合計等於營業費用、預算橋的預算加差異等於實際、各部門的預算差異合計等於營業費用差異），1 項「去年虧損時年增率空白」（德國 FY2013 營業利益由虧轉盈），以及 3 個區域角色的列層級安全性 9 項，129 項全部一致（`scripts/check_powerbi.py`，2026-12-23）。
+- Power BI：`powerbi/` 的專案在 Power BI Desktop 重新整理後，用模型裡實際的 DAX 量值和 116 個答案比對，再加上 3 項加總檢查（營業費用圖 6 列合計等於營業費用、預算橋的預算加差異等於實際、各部門的預算差異合計等於營業費用差異），1 項「去年虧損時年增率空白」（德國 FY2013 營業利益由虧轉盈），以及 3 個區域角色的列層級安全性 9 項，129 項全部一致（`scripts/check_powerbi.py`，2026-12-23；`AWFinanceSales.pbix` 於 2026-12-27 直接打開、不重新整理，同樣 129 項一致）。
 - `check_pbi_model.py`：Power BI 文件中的量值邏輯（父子科目加總、會計年度去年、預算範圍、SAMEPERIODLASTYEAR、配額期間實際）以 pandas 重算 57 個數字，和答案一致（23 個來自儀表板頁面，34 個配額數字來自 `aw_export.quota()`）。這一層只驗證公式邏輯；DAX 語法由上一條在 Power BI 裡驗證。
 - 答案從哪裡來：check_powerbi 的 116 個答案裡，65 個是從對照用的儀表板（Claude 製作，讀 `out/*.json`）頁面讀出來的；業務配額的 51 個在 2026-12-23 改口徑（ADR-0014）時改由 `aw_export.quota()` 重算，因為儀表板還是舊口徑。check_pbi_model 的 57 個裡也有 34 個是這樣。所以配額這部分比的是 Python 和 DAX（或 Python 和 pandas 重算）兩份實作，兩邊共用同一張配額期間表。三份實作一致不代表口徑一定對：配額用日曆季歸類的錯誤，就是三份都一致時，由獨立審查找到的。
 
